@@ -143,8 +143,9 @@ const SECTIONS = [
         </p>
         <p>
           <strong>Chat-Assistent.</strong> Standardmässig beantwortet der Assistent Ihre Fragen direkt in Ihrem
-          Browser aus den Angaben dieser Website; Ihre Nachrichten werden nicht übermittelt. Fragen Sie nach
-          freien Daten der Casa Reto, wird nur der Belegungskalender abgefragt (siehe oben). Der Gesprächsverlauf
+          Browser aus den Angaben dieser Website; Ihre Nachrichten werden nicht übermittelt. Für manche Antworten
+          lädt der Assistent den Belegungskalender der Casa Reto (siehe oben) oder unsere häufigen Fragen von
+          Supabase; Ihre Nachricht selbst wird dabei nicht mitgeschickt. Der Gesprächsverlauf
           bleibt im Session Storage Ihres Browser-Tabs und wird beim Schliessen des Tabs gelöscht.
         </p>
         <p>

@@ -98,11 +98,27 @@ class ErrorBoundary extends React.Component {
   }
 }
 
+/** New page: start at the top, or at the #section in the link once the (lazy) page has rendered it. */
 const ScrollToTop = () => {
-  const { pathname } = useLocation();
+  const { pathname, search, hash } = useLocation();
+  // a changed query string alone (filters) must not scroll; together with a #section it should
+  const target = hash ? `${search}${hash}` : '';
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' });
-  }, [pathname]);
+    if (!target) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      return undefined;
+    }
+    const id = decodeURIComponent(target.slice(target.indexOf('#') + 1));
+    let tries = 0;
+    let timer;
+    const find = () => {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      else if (tries++ < 40) timer = setTimeout(find, 100);
+    };
+    find();
+    return () => clearTimeout(timer);
+  }, [pathname, target]);
   return null;
 };
 

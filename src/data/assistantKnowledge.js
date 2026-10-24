@@ -7,6 +7,8 @@ import { CR_FACTS, CR_RATING, CR_RULES, CR_DISTANCES, CR_AMENITIES, CR_FAQ, CR_R
 import { OFFICE_HOURS } from './officeHours.js';
 import { rentalData } from './rentalData.js';
 
+const chf = (n) => `CHF ${Number(n).toLocaleString('de-CH')}`;
+
 export const COMPANY = {
   name: 'Hans Amonn AG',
   address: 'Blümlisalpstrasse 4, 3074 Muri bei Bern',
@@ -147,6 +149,68 @@ export const PAGES = {
   faq: '/faq',
 };
 
+/**
+ * Frequently asked questions, shown on /faq while no FAQs are maintained in the admin area,
+ * and searched by the chat when it has no other answer. Plain text, facts from above only.
+ */
+export const FAQ_DEFAULTS = [
+  {
+    id: 'd1', category: 'Long Stay',
+    question: 'Wie lange muss ich mindestens bleiben?',
+    answer: 'Beim Long Stay mindestens einen Monat. Beim N\'s Hotel und bei der Casa Reto sehen Sie die Bedingungen beim Buchen. Für Mietwohnungen gilt der Mietvertrag.',
+  },
+  {
+    id: 'd2', category: 'Long Stay',
+    question: 'Was ist im Mietpreis inbegriffen?',
+    answer: `Beim Long Stay sind ${LONG_STAY[0].includes.join(', ').replace('1× Woche', 'einmal pro Woche')} inbegriffen, die Zimmer sind voll möbliert. In Kerzers können Sie einen Parkplatz für ${chf(LONG_STAY.find((l) => l.key === 'kerzers').parking)} pro Monat dazumieten. Bei Mietwohnungen steht es im Inserat und im Mietvertrag.`,
+  },
+  {
+    id: 'd3', category: 'Long Stay',
+    question: 'Welche Angaben und Unterlagen brauche ich für eine Mietanfrage?',
+    answer: 'In der Online-Mietanfrage geben Sie Wunschort, Einzugsdatum, Personalien, Beruf und Kontaktdaten an. Eine Ausweiskopie und weitere Dokumente wie Lohnausweis, Arbeitsvertrag oder Referenzschreiben können Sie freiwillig hochladen.',
+  },
+  {
+    id: 'd4', category: 'Long Stay',
+    question: 'Wie erfahre ich, ob ein Zimmer frei ist?',
+    answer: 'Freie Long-Stay-Zimmer prüfen wir persönlich. Senden Sie eine Mietanfrage mit Wunschort und Einzugsdatum oder rufen Sie uns an, wir melden uns mit der Verfügbarkeit.',
+  },
+  {
+    id: 'd5', category: 'Allgemein',
+    question: 'Sind Haustiere erlaubt?',
+    answer: 'In der Casa Reto sind Haustiere willkommen, bitte geben Sie sie bei der Anfrage an. Beim Long Stay hängt es vom Zimmer ab, erwähnen Sie Ihr Tier bitte in der Mietanfrage.',
+  },
+  {
+    id: 'd6', category: 'Allgemein',
+    question: 'Wie kann ich eine Besichtigung vereinbaren?',
+    answer: `Schlagen Sie online unter «Termin vereinbaren» einen Termin vor oder rufen Sie uns an: ${COMPANY.phone}.`,
+  },
+  {
+    id: 'd7', category: 'Allgemein',
+    question: 'Wann sind Sie erreichbar?',
+    answer: `Telefon ${COMPANY.phone}: ${COMPANY.phoneHours}. Büro in Muri bei Bern: ${COMPANY.officeHours}. ${COMPANY.urgent} E-Mail: ${COMPANY.email}.`,
+  },
+  {
+    id: 'd8', category: 'Allgemein',
+    question: 'Gibt es Parkplätze?',
+    answer: `Long Stay Kerzers: Parkplatz für ${chf(LONG_STAY.find((l) => l.key === 'kerzers').parking)} pro Monat. N's Hotel: kostenlose Parkplätze beim Haus. Casa Reto: zwei Parkplätze beim Haus und eine Ladestation für Elektroautos.`,
+  },
+  {
+    id: 'd9', category: 'Casa Reto',
+    question: 'Wie buche ich die Casa Reto?',
+    answer: 'Über das Anfrageformular auf der Seite der Casa Reto oder über Airbnb und Booking.com. Freie Daten zeigt der Kalender auf der Seite, und der Chat-Assistent prüft sie auf Wunsch.',
+  },
+  {
+    id: 'd10', category: 'Allgemein',
+    question: 'Wie kann ich stornieren?',
+    answer: 'Bei Buchungen über Airbnb, Booking.com oder my.ns-hotel.ch gelten die Bedingungen der Plattform, bei direkten Buchungen unsere schriftliche Offerte, beim Long Stay der Mietvertrag. Einzelheiten stehen auf der Seite «Stornierung & Rückerstattung».',
+  },
+  {
+    id: 'd11', category: 'Architektur',
+    question: 'Planen Sie auch mein Bauprojekt?',
+    answer: 'Ja. AMONN ARCHITEKTUR plant Neubauten, Umbauten und Sanierungen in der Region Bern und begleitet die Ausführung bis zur Bauleitung. Am besten vereinbaren Sie ein erstes Gespräch.',
+  },
+];
+
 /** Every internal path the assistant may link to (the AI mode is told to use only these). */
 export const ALLOWED_LINKS = [
   ...Object.values(PAGES),
@@ -159,7 +223,6 @@ export const ALLOWED_LINKS = [
   ...PROJECTS.map((p) => p.link),
 ];
 
-const chf = (n) => `CHF ${Number(n).toLocaleString('de-CH')}`;
 const roomLine = (r) => `${r.label}${r.size ? ` (${r.size} m²)` : ''}: ${r.from ? 'ab ' : ''}${chf(r.price)} pro Monat`;
 
 /** The knowledge as German Markdown, used as reference text in the AI mode. */

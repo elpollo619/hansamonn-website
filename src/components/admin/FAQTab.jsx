@@ -119,6 +119,11 @@ export default function FAQTab() {
             {faqs.filter((f) => f.visible).length} sichtbar &middot;{' '}
             {faqs.filter((f) => !f.visible).length} verborgen
           </p>
+          <p className="mt-1 max-w-xl text-sm text-gray-500">
+            Sichtbare Fragen erscheinen auf der Seite «Häufige Fragen», und der Chat-Assistent beantwortet damit
+            Fragen, zu denen er sonst nichts weiss (etwa «Gibt es eine Sauna?»). Ohne eigene Einträge zeigt die
+            Seite Standardfragen aus den Angaben der Website.
+          </p>
         </div>
         <button
           onClick={openCreate}

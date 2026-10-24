@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import FormPrivacyNote from '@/components/FormPrivacyNote';
 import { Calendar, Users, User, Mail, Phone, MessageSquare, Check, Loader2, AlertCircle } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
@@ -8,13 +9,25 @@ const lbl = 'block text-sm font-semibold text-gray-700 mb-1.5';
 
 const INIT = { ankunft: '', abreise: '', gaeste: 2, vorname: '', nachname: '', email: '', telefon: '', nachricht: '' };
 
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
 export default function CasaRetoAnfrageForm() {
+  const [searchParams] = useSearchParams();
   const [form, setForm]   = useState(INIT);
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
   const [done, setDone]   = useState(false);
 
   const set = (k, v) => { setForm(f => ({ ...f, [k]: v })); setErrors(e => ({ ...e, [k]: '' })); };
+
+  // Dates handed over by a link, e.g. from the chat: ?anreise=2027-07-10&abreise=2027-07-17
+  useEffect(() => {
+    const anreise = searchParams.get('anreise');
+    const abreise = searchParams.get('abreise');
+    const gaeste = Number(searchParams.get('gaeste'));
+    if (!ISO_DATE.test(anreise || '') || !ISO_DATE.test(abreise || '') || abreise <= anreise) return;
+    setForm((f) => ({ ...f, ankunft: anreise, abreise, ...(gaeste >= 1 && gaeste <= 8 ? { gaeste } : {}) }));
+  }, [searchParams]);
 
   function validate() {
     const e = {};

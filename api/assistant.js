@@ -14,6 +14,8 @@
 /* global process */
 import Anthropic from '@anthropic-ai/sdk';
 import { knowledgeText, ALLOWED_LINKS, CASA_RETO } from '../src/data/assistantKnowledge.js';
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from '../src/lib/supabaseConfig.js';
+import { freeWindows } from '../src/lib/assistantEngine.js';
 
 export const config = { maxDuration: 60 };
 
@@ -34,12 +36,37 @@ So antworten Sie:
 - Sie können nichts buchen, reservieren oder bestätigen. Verbindlich sind nur Bestätigungen der Hans Amonn AG oder der Buchungsplattform.
 - Verfügbarkeit: Für die Casa Reto prüfen Sie Daten mit dem Werkzeug casa_reto_verfuegbarkeit und erwähnen, dass es der Airbnb-Kalender ist und die Hans Amonn AG die Anfrage bestätigt. Für Long Stay und das Hotel können Sie keine Verfügbarkeit prüfen; verweisen Sie auf die Mietanfrage oder die Buchungsseite.
 - Links auf diese Website schreiben Sie als Markdown-Link mit einem dieser Pfade: ${ALLOWED_LINKS.join(', ')}. Externe Links nur, wenn sie in der Referenz stehen. Pro Antwort höchstens zwei Links.
+- Hat das Werkzeug freie Daten für die Casa Reto bestätigt, verlinken Sie die Anfrage mit den Daten: /immobilien/casa-reto?anreise=YYYY-MM-DD&abreise=YYYY-MM-DD#anfrage. Für eine Long-Stay-Anfrage an einem bestimmten Ort: /immobilien/anfrage?objekt=Kerzers (oder Münchenbuchsee, Muri%20bei%20Bern).
 - Fragen Sie nicht nach Personendaten wie Name, Geburtsdatum, Ausweis oder Adresse. Möchte jemand eine Anfrage stellen, verweisen Sie auf das passende Formular.
 - Bei Themen, die nichts mit der Hans Amonn AG oder ihren Angeboten zu tun haben, sagen Sie freundlich, dass Sie dabei nicht helfen können, und bieten Hilfe zu den Angeboten an.
 
 Referenz (Stand der Website):
 
 ${knowledgeText()}`;
+
+// FAQs the office maintains in the admin area; they extend the reference (cached per instance)
+const FAQ_TTL = 10 * 60 * 1000;
+let faqCache = { at: 0, text: '' };
+async function officeFaqs() {
+  if (Date.now() - faqCache.at < FAQ_TTL) return faqCache.text;
+  let text = faqCache.text;
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/faqs?select=question,answer&visible=eq.true&order=sort_order`, {
+      headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` },
+      signal: AbortSignal.timeout(3000),
+    });
+    if (res.ok) {
+      const clean = (v) => String(v || '').replace(/\s+/g, ' ').trim();
+      text = (await res.json())
+        .filter((f) => clean(f.question) && clean(f.answer))
+        .map((f) => `- ${clean(f.question)} ${clean(f.answer)}`)
+        .join('\n')
+        .slice(0, 8000);
+    }
+  } catch { /* keep the last known FAQs */ }
+  faqCache = { at: Date.now(), text };
+  return text;
+}
 
 const TOOLS = [
   {
@@ -128,20 +155,23 @@ async function casaRetoAvailability(input) {
     const res = await fetch(CASA_RETO.icalUrl, { signal: AbortSignal.timeout(8000) });
     if (!res.ok) return { ok: false, text: 'Der Kalender konnte nicht geladen werden.' };
     const ics = await res.text();
-    const busy = [];
+    const events = [];
     for (const block of ics.split('BEGIN:VEVENT').slice(1)) {
       const s = block.match(/DTSTART[^:]*:(\d{8})/)?.[1];
       const e = block.match(/DTEND[^:]*:(\d{8})/)?.[1];
       if (!s || !e) continue;
       const start = `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}`;
       const end = `${e.slice(0, 4)}-${e.slice(4, 6)}-${e.slice(6, 8)}`;
-      if (start < abreise && end > anreise) busy.push({ von: start, bis: end });
+      events.push({ start, end });
     }
+    const busy = events.filter((b) => b.start < abreise && b.end > anreise);
+    if (!busy.length) return { ok: true, text: `Laut Airbnb-Kalender ist die Casa Reto vom ${anreise} bis ${abreise} frei.` };
+    const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' });
+    const alts = freeWindows({ from: anreise, to: abreise }, events, today);
     return {
       ok: true,
-      text: busy.length
-        ? `Im Zeitraum ${anreise} bis ${abreise} sind laut Airbnb-Kalender belegt: ${busy.map((b) => `${b.von} bis ${b.bis}`).join(', ')}.`
-        : `Laut Airbnb-Kalender ist die Casa Reto vom ${anreise} bis ${abreise} frei.`,
+      text: `Im Zeitraum ${anreise} bis ${abreise} sind laut Airbnb-Kalender belegt: ${busy.map((b) => `${b.start} bis ${b.end}`).join(', ')}.`
+        + (alts.length ? ` Gleich lange freie Zeiträume in der Nähe: ${alts.map((a) => `${a.from} bis ${a.to}`).join(', ')}.` : ''),
     };
   } catch {
     return { ok: false, text: 'Der Kalender konnte nicht geladen werden.' };
@@ -175,6 +205,8 @@ export default async function handler(req, res) {
   });
   const send = (obj) => res.write(`data: ${JSON.stringify(obj)}\n\n`);
 
+  const faqs = await officeFaqs();
+  const system = faqs ? `${SYSTEM}\n\n## Häufige Fragen, vom Büro gepflegt\n${faqs}` : SYSTEM;
   const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' });
   const turn = [{ role: 'system', content: `Heutiges Datum: ${today}.` }];
   const messages = [...history, ...turn];
@@ -188,7 +220,7 @@ export default async function handler(req, res) {
         fallbacks: 'default',
         output_config: { effort: 'low' },
         cache_control: { type: 'ephemeral' },
-        system: SYSTEM,
+        system,
         tools: TOOLS,
         messages,
       });

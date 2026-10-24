@@ -5,8 +5,9 @@ import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from '@/i18n';
 import { supabase } from '@/lib/supabase';
 import { getSetting } from '@/data/settingsStore';
-import { ALLOWED_LINKS, CASA_RETO, COMPANY, HOTEL } from '@/data/assistantKnowledge';
-import { answer, availabilityText, chipsFor, pageSubject, subjectOf } from '@/lib/assistantEngine';
+import { getFaqs } from '@/data/faqStore';
+import { ALLOWED_LINKS, CASA_RETO, COMPANY, FAQ_DEFAULTS, HOTEL } from '@/data/assistantKnowledge';
+import { answer, calendarAnswer, chipsFor, faqAnswer, matchFaq, pageSubject, subjectOf } from '@/lib/assistantEngine';
 
 /**
  * Chat panel of the website assistant (loaded on first use, see VirtualAgent).
@@ -124,7 +125,7 @@ const WELCOME_GROUP = { ls: 'ls', kerzers: 'ls', muenchenbuchsee: 'ls', muri: 'l
 const EXTERNAL_HOSTS = new Set(
   [...HOTEL.booking, ...CASA_RETO.booking].map((b) => { try { return new URL(b.url).hostname; } catch { return null; } }).filter(Boolean),
 );
-const internalAllowed = (href) => ALLOWED_LINKS.includes(href) || ALLOWED_LINKS.includes(href.split('#')[0]);
+const internalAllowed = (href) => ALLOWED_LINKS.includes(href) || ALLOWED_LINKS.includes(href.split(/[?#]/)[0]);
 
 const todayZurich = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' });
 let idSeq = 0;
@@ -151,20 +152,26 @@ function trimHistory(history) {
   return h;
 }
 
-async function bookedRanges(stay) {
+/** All booked periods of Casa Reto from the Airbnb calendar, or null when it can't be loaded. */
+async function bookedPeriods() {
   if (!CASA_RETO.icalUrl) return null;
   try {
     const call = supabase.functions.invoke('ical-proxy', { body: { url: CASA_RETO.icalUrl } });
     const timeout = new Promise((resolve) => setTimeout(() => resolve({ error: 'timeout' }), 9000));
     const { data, error } = await Promise.race([call, timeout]);
     if (error || !data) return null;
-    return (data.events || [])
-      .filter((ev) => ev.start < stay.to && ev.end > stay.from)
-      .sort((a, b) => a.start.localeCompare(b.start));
+    return (data.events || []).filter((ev) => ev?.start && ev?.end);
   } catch {
     return null;
   }
 }
+
+/** FAQs maintained by the office in the admin area (loaded once, empty when unavailable). */
+let adminFaqs = null;
+const loadAdminFaqs = () => {
+  adminFaqs ??= getFaqs().catch(() => []);
+  return adminFaqs;
+};
 
 // ─── Text rendering (a small, safe subset of Markdown) ─────────────────────────
 
@@ -400,12 +407,19 @@ export default function AssistantPanel({ open, onClose, panelId }) {
     // Local answer (a short pause reads more naturally than an instant wall of text)
     const ctx = { ...convRef.current.ctx, lang: convRef.current.ctx.lang || siteLang, path: pathname, today: todayZurich() };
     let a = answer(question, ctx, chip ? { subject: chip.subject, intent: chip.intent } : null);
-    if (a.check) {
+    const checked = Boolean(a.check);
+    if (checked) {
       setStatus('calendar');
-      const busyRanges = await bookedRanges(a.check);
+      const events = await bookedPeriods();
       setStatus(null);
-      a = { ...availabilityText(a.check, busyRanges, a.lang), intent: 'avail', lang: a.lang };
-    } else if (!reduceMotion) {
+      a = { ...calendarAnswer(a.check, events, a.lang, ctx.today), intent: 'avail', lang: a.lang };
+    } else if ((a.unknown || a.faqFirst) && !chip) {
+      // Questions the office answered in the admin FAQ come first; the built-in FAQ only
+      // when the question is not about a specific offer (that answer would be too general)
+      const faq = matchFaq(question, await loadAdminFaqs()) || (a.unknown && !a.subject && matchFaq(question, FAQ_DEFAULTS));
+      if (faq) a = { ...faqAnswer(faq, a.lang), lang: a.lang, subject: a.subject };
+    }
+    if (!checked && !reduceMotion) {
       await new Promise((r) => setTimeout(r, 380));
     }
     pushMessage({ id: newId(), role: 'bot', text: a.text, links: a.links || [] });

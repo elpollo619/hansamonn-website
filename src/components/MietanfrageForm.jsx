@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import FormPrivacyNote from '@/components/FormPrivacyNote';
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { jsPDF } from "jspdf";
 import { useTranslation } from "@/i18n";
@@ -580,6 +580,7 @@ export default function MietanfrageForm() {
                 <button
                   key={ort}
                   type="button"
+                  aria-pressed={form.mietort.includes(ort)}
                   onClick={() => toggleMietort(ort)}
                   className={`flex items-center gap-2 px-4 py-2 text-sm font-medium border-2 transition ${
                     form.mietort.includes(ort)

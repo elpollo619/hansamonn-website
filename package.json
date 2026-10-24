@@ -9,7 +9,8 @@
     "build": "node tools/generate-llms.js || true && vite build",
     "preview": "vite preview --host :: --port 3000",
     "lint": "eslint . --quiet",
-    "sitemap": "node scripts/generate-sitemap.js"
+    "sitemap": "node scripts/generate-sitemap.js",
+    "test:assistant": "node --test scripts/test-assistant.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.1.0",

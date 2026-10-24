@@ -187,7 +187,7 @@ function lsPlace(key, lang) {
   if (l.parking) lines.push(`- ${pick(W.parking, lang)} ${chf(l.parking)} ${pick(W.perMonth, lang)}`);
   if (l.deposit) lines.push(`- ${pick(W.deposit, lang)} ${chf(l.deposit)}`);
   const head = pick(L(`Long Stay in ${l.place}, möblierte Zimmer ab einem Monat:`, `Long Stay in ${l.place}, furnished rooms from one month:`, `Long Stay à ${l.place}, chambres meublées dès un mois :`, `Long Stay a ${l.place}, camere arredate da un mese:`, `Long Stay en ${l.place}, habitaciones amuebladas desde un mes:`, `Long Stay em ${l.place}, quartos mobilados a partir de um mês:`), lang);
-  return { text: `${head}\n${lines.join('\n')}\n${pick(W.included, lang)}: ${inclText(lang)}.`, links: [{ to: l.link, label: `Long Stay ${l.place}` }, link(PAGES.anfrage, 'anfrage', lang)] };
+  return { text: `${head}\n${lines.join('\n')}\n${pick(W.included, lang)}: ${inclText(lang)}.`, links: [{ to: l.link, label: `Long Stay ${l.place}` }, link(`${PAGES.anfrage}?objekt=${encodeURIComponent(l.place)}`, 'anfrage', lang)] };
 }
 
 function lsPrices(lang) {
@@ -242,6 +242,7 @@ function unknownFor(subject, lang) {
     links: [link(PAGES.kontakt, 'kontakt', lang), ...(sl ? [link(sl[0], sl[1], lang)] : [])],
     subject,
     handoff: true,
+    unknown: true,
   };
 }
 
@@ -286,18 +287,23 @@ function answerFor(subject, intent, lang) {
   // Long Stay
   if (isLs) {
     const place = S !== 'ls' ? S : null;
-    if (place && ['overview', 'price', 'includes', 'deposit', 'where'].includes(intent)) return { ...lsPlace(place, lang), subject: place };
+    const anfrageLink = link(place ? `${PAGES.anfrage}?objekt=${encodeURIComponent(lsByKey(place).place)}` : PAGES.anfrage, 'anfrage', lang);
+    if (place && intent === 'where') {
+      const l = lsByKey(place);
+      return { text: pick(L(`Long Stay ${l.place}: ${l.address}.`, `Long Stay ${l.place}: ${l.address}.`, `Long Stay ${l.place} : ${l.address}.`, `Long Stay ${l.place}: ${l.address}.`, `Long Stay ${l.place}: ${l.address}.`, `Long Stay ${l.place}: ${l.address}.`), lang) + (place === 'muri' ? '' : ` ${pick(L('Die genaue Adresse nennen wir Ihnen gern auf Anfrage.', 'We are happy to give you the exact address on request.', 'Nous vous indiquons volontiers l’adresse exacte sur demande.', 'Le comunichiamo volentieri l’indirizzo esatto su richiesta.', 'Le indicamos con gusto la dirección exacta si la solicita.', 'Indicamos com gosto a morada exata a pedido.'), lang)}`), links: [{ to: l.link, label: `Long Stay ${l.place}` }, link(PAGES.karte, 'karte', lang)], subject: place };
+    }
+    if (place && ['overview', 'price', 'includes'].includes(intent)) return { ...lsPlace(place, lang), subject: place };
     switch (intent) {
-      case 'price': return { ...lsPrices(lang), subject: 'ls' };
-      case 'includes': return { text: pick(L(`Beim Long Stay sind ${inclText('de')} im Mietpreis inbegriffen. Die Zimmer sind voll möbliert. In Kerzers können Sie einen Parkplatz für ${chf(lsByKey('kerzers').parking)} pro Monat dazumieten.`, `Long Stay rent includes ${inclText('en')}. The rooms are fully furnished. In Kerzers you can add a parking space for ${chf(lsByKey('kerzers').parking)} per month.`, `Le loyer Long Stay comprend ${inclText('fr')}. Les chambres sont entièrement meublées. À Kerzers, une place de parc coûte ${chf(lsByKey('kerzers').parking)} par mois en plus.`, `L’affitto Long Stay comprende ${inclText('it')}. Le camere sono completamente arredate. A Kerzers si può aggiungere un posto auto per ${chf(lsByKey('kerzers').parking)} al mese.`, `El alquiler Long Stay incluye ${inclText('es')}. Las habitaciones están totalmente amuebladas. En Kerzers puede añadir una plaza de aparcamiento por ${chf(lsByKey('kerzers').parking)} al mes.`, `A renda Long Stay inclui ${inclText('pt')}. Os quartos estão totalmente mobilados. Em Kerzers pode juntar um lugar de estacionamento por ${chf(lsByKey('kerzers').parking)} por mês.`), lang), links: [link(PAGES.longStay, 'longStay', lang)], subject: 'ls' };
-      case 'deposit': return { text: pick(L(`In Münchenbuchsee beträgt die Kaution ${chf(lsByKey('muenchenbuchsee').deposit)}. Für Kerzers und Muri steht sie im Mietvertrag, wir nennen sie Ihnen gern bei der Anfrage.`, `In Münchenbuchsee the deposit is ${chf(lsByKey('muenchenbuchsee').deposit)}. For Kerzers and Muri it is set in the rental contract; we will tell you with your request.`, `À Münchenbuchsee, la caution est de ${chf(lsByKey('muenchenbuchsee').deposit)}. Pour Kerzers et Muri, elle figure dans le contrat ; nous vous l’indiquons lors de la demande.`, `A Münchenbuchsee la cauzione è di ${chf(lsByKey('muenchenbuchsee').deposit)}. Per Kerzers e Muri è indicata nel contratto; gliela comunichiamo con la richiesta.`, `En Münchenbuchsee la fianza es de ${chf(lsByKey('muenchenbuchsee').deposit)}. Para Kerzers y Muri figura en el contrato; se la indicamos con la solicitud.`, `Em Münchenbuchsee a caução é de ${chf(lsByKey('muenchenbuchsee').deposit)}. Para Kerzers e Muri consta do contrato; indicamos-lha com o pedido.`), lang), links: [link(PAGES.anfrage, 'anfrage', lang)], subject: 'ls' };
-      case 'contract': return { text: pick(L('Der Mindestaufenthalt beim Long Stay ist ein Monat. Kündigungsfristen und Bedingungen stehen im schriftlichen Mietvertrag.', 'The minimum Long Stay is one month. Notice periods and conditions are set out in the written rental contract.', 'Le séjour minimum Long Stay est d’un mois. Les délais de résiliation et les conditions figurent dans le contrat écrit.', 'Il soggiorno minimo Long Stay è di un mese. Termini di disdetta e condizioni sono nel contratto scritto.', 'La estancia mínima Long Stay es de un mes. Los plazos de preaviso y las condiciones figuran en el contrato escrito.', 'A estadia mínima Long Stay é de um mês. Prazos de rescisão e condições constam do contrato escrito.'), lang), links: [link(PAGES.anfrage, 'anfrage', lang)], subject: 'ls' };
-      case 'avail': case 'book': case 'docs': return { text: pick(L('Freie Zimmer prüfen wir persönlich. Stellen Sie online eine Mietanfrage mit Wunschort und Einzugsdatum, wir melden uns mit der Verfügbarkeit. Welche Angaben und Unterlagen wir brauchen, zeigt Ihnen das Formular.', 'We check free rooms personally. Send an online rental request with your preferred location and move-in date and we will reply with availability. The form shows which details and documents we need.', 'Nous vérifions personnellement les chambres libres. Envoyez une demande en ligne avec le lieu et la date d’arrivée souhaités ; nous vous répondons avec les disponibilités. Le formulaire indique les informations et documents nécessaires.', 'Verifichiamo di persona le camere libere. Invii una richiesta online con luogo e data di arrivo desiderati; le risponderemo con la disponibilità. Il modulo indica dati e documenti necessari.', 'Comprobamos personalmente las habitaciones libres. Envíe una solicitud en línea con el lugar y la fecha de entrada deseados y le responderemos con la disponibilidad. El formulario indica los datos y documentos necesarios.', 'Verificamos pessoalmente os quartos livres. Envie um pedido online com o local e a data de entrada pretendidos e responderemos com a disponibilidade. O formulário indica os dados e documentos necessários.'), lang), links: [link(PAGES.anfrage, 'anfrage', lang), link(PAGES.longStay, 'longStay', lang)], subject: 'ls' };
-      case 'viewing': return { text: pick(L('Besichtigungen sind nach Vereinbarung möglich. Schlagen Sie online einen Termin vor oder rufen Sie uns an.', 'Viewings are possible by appointment. Suggest a date online or give us a call.', 'Les visites sont possibles sur rendez-vous. Proposez une date en ligne ou appelez-nous.', 'Le visite sono possibili su appuntamento. Proponga una data online o ci chiami.', 'Las visitas son posibles con cita previa. Proponga una fecha en línea o llámenos.', 'As visitas são possíveis por marcação. Proponha uma data online ou ligue-nos.'), lang), links: [link(PAGES.termin, 'termin', lang)], subject: 'ls' };
-      case 'company': return { text: pick(L('Für Mitarbeitende oder Teams können Sie mehrere Zimmer anfragen. Schreiben Sie in der Mietanfrage, wie viele Personen ab wann und wie lange wohnen, wir machen Ihnen ein Angebot.', 'You can request several rooms for employees or teams. Tell us in the rental request how many people, from when and for how long, and we will make you an offer.', 'Vous pouvez demander plusieurs chambres pour vos collaborateurs. Indiquez dans la demande le nombre de personnes, la date et la durée ; nous vous ferons une offre.', 'Può richiedere più camere per collaboratori o team. Indichi nella richiesta quante persone, da quando e per quanto tempo; le faremo un’offerta.', 'Puede solicitar varias habitaciones para empleados o equipos. Indique en la solicitud cuántas personas, desde cuándo y por cuánto tiempo, y le haremos una oferta.', 'Pode pedir vários quartos para colaboradores ou equipas. Indique no pedido quantas pessoas, desde quando e por quanto tempo, e faremos uma proposta.'), lang), links: [link(PAGES.anfrage, 'anfrage', lang)], subject: 'ls' };
-      case 'parking': return { text: pick(L(`In Kerzers kostet ein Parkplatz ${chf(lsByKey('kerzers').parking)} pro Monat. In Muri und Münchenbuchsee gibt es Parkplätze nach Verfügbarkeit, bitte erwähnen Sie Ihr Auto in der Anfrage.`, `In Kerzers a parking space costs ${chf(lsByKey('kerzers').parking)} per month. In Muri and Münchenbuchsee parking depends on availability; please mention your car in the request.`, `À Kerzers, une place de parc coûte ${chf(lsByKey('kerzers').parking)} par mois. À Muri et Münchenbuchsee, selon disponibilité ; mentionnez votre voiture dans la demande.`, `A Kerzers un posto auto costa ${chf(lsByKey('kerzers').parking)} al mese. A Muri e Münchenbuchsee secondo disponibilità; indichi l’auto nella richiesta.`, `En Kerzers, una plaza cuesta ${chf(lsByKey('kerzers').parking)} al mes. En Muri y Münchenbuchsee según disponibilidad; mencione su coche en la solicitud.`, `Em Kerzers, um lugar custa ${chf(lsByKey('kerzers').parking)} por mês. Em Muri e Münchenbuchsee conforme disponibilidade; mencione o carro no pedido.`), lang), links: [link(PAGES.anfrage, 'anfrage', lang)], subject: 'ls' };
-      case 'pets': return { text: pick(L('Ob Haustiere möglich sind, klären wir je nach Zimmer. Bitte erwähnen Sie Ihr Tier in der Anfrage.', 'Whether pets are possible depends on the room. Please mention your pet in the request.', 'Les animaux sont possibles selon la chambre. Mentionnez votre animal dans la demande.', 'Gli animali sono possibili a seconda della camera. Indichi l’animale nella richiesta.', 'Las mascotas dependen de la habitación. Mencione su mascota en la solicitud.', 'Os animais dependem do quarto. Mencione o seu animal no pedido.'), lang), links: [link(PAGES.anfrage, 'anfrage', lang)], subject: 'ls' };
-      default: return { text: pick(L(`Long Stay sind möblierte Zimmer ab einem Monat in Kerzers, Münchenbuchsee und Muri bei Bern, ab ${chf(LONG_STAY_FROM)} pro Monat. ${W.included.de}: ${inclText('de')}. Ideal für Berufspendler, Projektteams oder die Zeit zwischen zwei Wohnungen.`, `Long Stay means furnished rooms from one month in Kerzers, Münchenbuchsee and Muri near Bern, from ${chf(LONG_STAY_FROM)} per month. ${W.included.en}: ${inclText('en')}. Ideal for commuters, project teams or the time between two flats.`, `Le Long Stay, ce sont des chambres meublées dès un mois à Kerzers, Münchenbuchsee et Muri près de Berne, dès ${chf(LONG_STAY_FROM)} par mois. ${W.included.fr} : ${inclText('fr')}.`, `Long Stay sono camere arredate da un mese a Kerzers, Münchenbuchsee e Muri presso Berna, da ${chf(LONG_STAY_FROM)} al mese. ${W.included.it}: ${inclText('it')}.`, `Long Stay son habitaciones amuebladas desde un mes en Kerzers, Münchenbuchsee y Muri bei Bern, desde ${chf(LONG_STAY_FROM)} al mes. ${W.included.es}: ${inclText('es')}.`, `Long Stay são quartos mobilados a partir de um mês em Kerzers, Münchenbuchsee e Muri bei Bern, desde ${chf(LONG_STAY_FROM)} por mês. ${W.included.pt}: ${inclText('pt')}.`), lang), links: [link(PAGES.longStay, 'longStay', lang), link(PAGES.anfrage, 'anfrage', lang)], subject: 'ls' };
+      case 'price': return { ...lsPrices(lang), subject: S };
+      case 'includes': return { text: pick(L(`Beim Long Stay sind ${inclText('de')} im Mietpreis inbegriffen. Die Zimmer sind voll möbliert. In Kerzers können Sie einen Parkplatz für ${chf(lsByKey('kerzers').parking)} pro Monat dazumieten.`, `Long Stay rent includes ${inclText('en')}. The rooms are fully furnished. In Kerzers you can add a parking space for ${chf(lsByKey('kerzers').parking)} per month.`, `Le loyer Long Stay comprend ${inclText('fr')}. Les chambres sont entièrement meublées. À Kerzers, une place de parc coûte ${chf(lsByKey('kerzers').parking)} par mois en plus.`, `L’affitto Long Stay comprende ${inclText('it')}. Le camere sono completamente arredate. A Kerzers si può aggiungere un posto auto per ${chf(lsByKey('kerzers').parking)} al mese.`, `El alquiler Long Stay incluye ${inclText('es')}. Las habitaciones están totalmente amuebladas. En Kerzers puede añadir una plaza de aparcamiento por ${chf(lsByKey('kerzers').parking)} al mes.`, `A renda Long Stay inclui ${inclText('pt')}. Os quartos estão totalmente mobilados. Em Kerzers pode juntar um lugar de estacionamento por ${chf(lsByKey('kerzers').parking)} por mês.`), lang), links: [link(PAGES.longStay, 'longStay', lang)], subject: S };
+      case 'deposit': return { text: pick(L(`In Münchenbuchsee beträgt die Kaution ${chf(lsByKey('muenchenbuchsee').deposit)}. Für Kerzers und Muri steht sie im Mietvertrag, wir nennen sie Ihnen gern bei der Anfrage.`, `In Münchenbuchsee the deposit is ${chf(lsByKey('muenchenbuchsee').deposit)}. For Kerzers and Muri it is set in the rental contract; we will tell you with your request.`, `À Münchenbuchsee, la caution est de ${chf(lsByKey('muenchenbuchsee').deposit)}. Pour Kerzers et Muri, elle figure dans le contrat ; nous vous l’indiquons lors de la demande.`, `A Münchenbuchsee la cauzione è di ${chf(lsByKey('muenchenbuchsee').deposit)}. Per Kerzers e Muri è indicata nel contratto; gliela comunichiamo con la richiesta.`, `En Münchenbuchsee la fianza es de ${chf(lsByKey('muenchenbuchsee').deposit)}. Para Kerzers y Muri figura en el contrato; se la indicamos con la solicitud.`, `Em Münchenbuchsee a caução é de ${chf(lsByKey('muenchenbuchsee').deposit)}. Para Kerzers e Muri consta do contrato; indicamos-lha com o pedido.`), lang), links: [anfrageLink], subject: S };
+      case 'contract': return { text: pick(L('Der Mindestaufenthalt beim Long Stay ist ein Monat. Kündigungsfristen und Bedingungen stehen im schriftlichen Mietvertrag.', 'The minimum Long Stay is one month. Notice periods and conditions are set out in the written rental contract.', 'Le séjour minimum Long Stay est d’un mois. Les délais de résiliation et les conditions figurent dans le contrat écrit.', 'Il soggiorno minimo Long Stay è di un mese. Termini di disdetta e condizioni sono nel contratto scritto.', 'La estancia mínima Long Stay es de un mes. Los plazos de preaviso y las condiciones figuran en el contrato escrito.', 'A estadia mínima Long Stay é de um mês. Prazos de rescisão e condições constam do contrato escrito.'), lang), links: [anfrageLink], subject: S };
+      case 'avail': case 'book': case 'docs': return { text: pick(L('Freie Zimmer prüfen wir persönlich. Stellen Sie online eine Mietanfrage mit Wunschort und Einzugsdatum, wir melden uns mit der Verfügbarkeit. Welche Angaben und Unterlagen wir brauchen, zeigt Ihnen das Formular.', 'We check free rooms personally. Send an online rental request with your preferred location and move-in date and we will reply with availability. The form shows which details and documents we need.', 'Nous vérifions personnellement les chambres libres. Envoyez une demande en ligne avec le lieu et la date d’arrivée souhaités ; nous vous répondons avec les disponibilités. Le formulaire indique les informations et documents nécessaires.', 'Verifichiamo di persona le camere libere. Invii una richiesta online con luogo e data di arrivo desiderati; le risponderemo con la disponibilità. Il modulo indica dati e documenti necessari.', 'Comprobamos personalmente las habitaciones libres. Envíe una solicitud en línea con el lugar y la fecha de entrada deseados y le responderemos con la disponibilidad. El formulario indica los datos y documentos necesarios.', 'Verificamos pessoalmente os quartos livres. Envie um pedido online com o local e a data de entrada pretendidos e responderemos com a disponibilidade. O formulário indica os dados e documentos necessários.'), lang), links: [anfrageLink, link(PAGES.longStay, 'longStay', lang)], subject: S };
+      case 'viewing': return { text: pick(L('Besichtigungen sind nach Vereinbarung möglich. Schlagen Sie online einen Termin vor oder rufen Sie uns an.', 'Viewings are possible by appointment. Suggest a date online or give us a call.', 'Les visites sont possibles sur rendez-vous. Proposez une date en ligne ou appelez-nous.', 'Le visite sono possibili su appuntamento. Proponga una data online o ci chiami.', 'Las visitas son posibles con cita previa. Proponga una fecha en línea o llámenos.', 'As visitas são possíveis por marcação. Proponha uma data online ou ligue-nos.'), lang), links: [link(PAGES.termin, 'termin', lang)], subject: S };
+      case 'company': return { text: pick(L('Für Mitarbeitende oder Teams können Sie mehrere Zimmer anfragen. Schreiben Sie in der Mietanfrage, wie viele Personen ab wann und wie lange wohnen, wir machen Ihnen ein Angebot.', 'You can request several rooms for employees or teams. Tell us in the rental request how many people, from when and for how long, and we will make you an offer.', 'Vous pouvez demander plusieurs chambres pour vos collaborateurs. Indiquez dans la demande le nombre de personnes, la date et la durée ; nous vous ferons une offre.', 'Può richiedere più camere per collaboratori o team. Indichi nella richiesta quante persone, da quando e per quanto tempo; le faremo un’offerta.', 'Puede solicitar varias habitaciones para empleados o equipos. Indique en la solicitud cuántas personas, desde cuándo y por cuánto tiempo, y le haremos una oferta.', 'Pode pedir vários quartos para colaboradores ou equipas. Indique no pedido quantas pessoas, desde quando e por quanto tempo, e faremos uma proposta.'), lang), links: [anfrageLink], subject: S };
+      case 'parking': return { text: pick(L(`In Kerzers kostet ein Parkplatz ${chf(lsByKey('kerzers').parking)} pro Monat. In Muri und Münchenbuchsee gibt es Parkplätze nach Verfügbarkeit, bitte erwähnen Sie Ihr Auto in der Anfrage.`, `In Kerzers a parking space costs ${chf(lsByKey('kerzers').parking)} per month. In Muri and Münchenbuchsee parking depends on availability; please mention your car in the request.`, `À Kerzers, une place de parc coûte ${chf(lsByKey('kerzers').parking)} par mois. À Muri et Münchenbuchsee, selon disponibilité ; mentionnez votre voiture dans la demande.`, `A Kerzers un posto auto costa ${chf(lsByKey('kerzers').parking)} al mese. A Muri e Münchenbuchsee secondo disponibilità; indichi l’auto nella richiesta.`, `En Kerzers, una plaza cuesta ${chf(lsByKey('kerzers').parking)} al mes. En Muri y Münchenbuchsee según disponibilidad; mencione su coche en la solicitud.`, `Em Kerzers, um lugar custa ${chf(lsByKey('kerzers').parking)} por mês. Em Muri e Münchenbuchsee conforme disponibilidade; mencione o carro no pedido.`), lang), links: [anfrageLink], subject: S };
+      case 'pets': return { text: pick(L('Ob Haustiere möglich sind, klären wir je nach Zimmer. Bitte erwähnen Sie Ihr Tier in der Anfrage.', 'Whether pets are possible depends on the room. Please mention your pet in the request.', 'Les animaux sont possibles selon la chambre. Mentionnez votre animal dans la demande.', 'Gli animali sono possibili a seconda della camera. Indichi l’animale nella richiesta.', 'Las mascotas dependen de la habitación. Mencione su mascota en la solicitud.', 'Os animais dependem do quarto. Mencione o seu animal no pedido.'), lang), links: [anfrageLink], subject: S };
+      default: return { text: pick(L(`Long Stay sind möblierte Zimmer ab einem Monat in Kerzers, Münchenbuchsee und Muri bei Bern, ab ${chf(LONG_STAY_FROM)} pro Monat. ${W.included.de}: ${inclText('de')}. Ideal für Berufspendler, Projektteams oder die Zeit zwischen zwei Wohnungen.`, `Long Stay means furnished rooms from one month in Kerzers, Münchenbuchsee and Muri near Bern, from ${chf(LONG_STAY_FROM)} per month. ${W.included.en}: ${inclText('en')}. Ideal for commuters, project teams or the time between two flats.`, `Le Long Stay, ce sont des chambres meublées dès un mois à Kerzers, Münchenbuchsee et Muri près de Berne, dès ${chf(LONG_STAY_FROM)} par mois. ${W.included.fr} : ${inclText('fr')}.`, `Long Stay sono camere arredate da un mese a Kerzers, Münchenbuchsee e Muri presso Berna, da ${chf(LONG_STAY_FROM)} al mese. ${W.included.it}: ${inclText('it')}.`, `Long Stay son habitaciones amuebladas desde un mes en Kerzers, Münchenbuchsee y Muri bei Bern, desde ${chf(LONG_STAY_FROM)} al mes. ${W.included.es}: ${inclText('es')}.`, `Long Stay são quartos mobilados a partir de um mês em Kerzers, Münchenbuchsee e Muri bei Bern, desde ${chf(LONG_STAY_FROM)} por mês. ${W.included.pt}: ${inclText('pt')}.`), lang), links: [link(PAGES.longStay, 'longStay', lang), anfrageLink], subject: S };
     }
   }
 
@@ -356,6 +362,7 @@ function answerFor(subject, intent, lang) {
 export function subjectOf(message) {
   const sc = scoreAll(norm(message), SUBJ);
   if (sc.kerzers && sc.hotel) delete sc.kerzers;
+  if (sc.ls && (sc.kerzers || sc.muenchenbuchsee || sc.muri)) delete sc.ls;
   return best(sc);
 }
 
@@ -386,12 +393,13 @@ const FALLBACK = (lang) => ({
   ), lang),
   links: [link(PAGES.kontakt, 'kontakt', lang)],
   handoff: true,
+  unknown: true,
 });
 
 /**
  * Answers one message. `ctx` = { subject, lang, path, today } from the conversation.
  * Returns { text, links, subject, lang, handoff?, check? } — `check` asks the caller to look up
- * Casa Reto availability for { from, to } and then call availabilityText().
+ * Casa Reto availability for { from, to } and then call calendarAnswer().
  */
 export function answer(message, ctx, forced = null) {
   const lang = forced ? ctx.lang : guessLang(message, ctx.lang);
@@ -401,6 +409,8 @@ export function answer(message, ctx, forced = null) {
 
   // "Kerzers" alone means the Long Stay rooms there, unless the hotel is mentioned
   if (subjScores.kerzers && subjScores.hotel) delete subjScores.kerzers;
+  // "Long Stay in Kerzers": the place is the more precise subject
+  if (subjScores.ls && (subjScores.kerzers || subjScores.muenchenbuchsee || subjScores.muri)) delete subjScores.ls;
   const named = best(subjScores);
   let subject = forced?.subject || named;
   let intent = forced?.intent || best(intScores);
@@ -425,6 +435,9 @@ export function answer(message, ctx, forced = null) {
   }
   const a = answerFor(subject, intent, lang) || answerFor(subject, 'overview', lang);
   if (!a) return { ...FALLBACK(lang), subject: ctx.subject ?? null, lang };
+  // "Hat die Casa Reto eine Sauna?": an offer plus a word we know nothing about. The overview
+  // stays the answer, but an FAQ the office wrote for it is better (the chat checks that first).
+  if (!forced && intent === 'overview' && named && extraWords(message).length) return { ...a, subject: a.subject ?? null, intent, lang, faqFirst: true };
   if (a.needDates) {
     return {
       text: pick(L('Für welche Daten möchten Sie die Casa Reto? Schreiben Sie zum Beispiel «vom 10. bis 17. Juli», dann prüfe ich den Kalender.', 'For which dates would you like Casa Reto? Write for example "from 10 to 17 July" and I will check the calendar.', 'Pour quelles dates souhaitez-vous la Casa Reto ? Écrivez par exemple « du 10 au 17 juillet » et je vérifie le calendrier.', 'Per quali date desidera la Casa Reto? Scriva ad esempio «dal 10 al 17 luglio» e controllo il calendario.', '¿Para qué fechas quiere la Casa Reto? Escriba por ejemplo «del 10 al 17 de julio» y compruebo el calendario.', 'Para que datas quer a Casa Reto? Escreva por exemplo «de 10 a 17 de julho» e verifico o calendário.'), lang),
@@ -435,19 +448,109 @@ export function answer(message, ctx, forced = null) {
   return { ...a, subject: a.subject ?? null, intent, lang };
 }
 
-const fmtDate = (isoDate, lang) => new Date(`${isoDate}T12:00:00Z`).toLocaleDateString({ de: 'de-CH', en: 'en-GB', fr: 'fr-CH', it: 'it-CH', es: 'es-ES', pt: 'pt-PT' }[lang] || 'de-CH', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
-/** Text for a calendar result. `busy` = [{ start, end }] overlapping the stay, or null on error. */
-export function availabilityText(stay, busy, lang) {
-  const from = fmtDate(stay.from, lang);
-  const to = fmtDate(stay.to, lang);
-  const links = [link(CASA_RETO.inquiry, 'crAsk', lang)];
-  if (busy === null) {
-    return { text: pick(L(`Der Kalender lässt sich gerade nicht laden. Senden Sie uns eine Anfrage für ${from} bis ${to}, wir prüfen die Daten persönlich.`, `The calendar can't be loaded right now. Send us a request for ${from} to ${to} and we will check personally.`, `Le calendrier ne se charge pas pour le moment. Envoyez-nous une demande pour le ${from} au ${to}.`, `Il calendario non si carica al momento. Ci invii una richiesta per ${from}–${to}.`, `El calendario no se puede cargar ahora. Envíenos una solicitud para ${from}–${to}.`, `O calendário não carrega neste momento. Envie-nos um pedido para ${from}–${to}.`), lang), links, subject: 'cr' };
+const DAY = 86_400_000;
+const addDays = (isoDate, n) => new Date(Date.parse(`${isoDate}T12:00:00Z`) + n * DAY).toISOString().slice(0, 10);
+const nights = (stay) => Math.round((Date.parse(stay.to) - Date.parse(stay.from)) / DAY);
+const overlaps = (ev, from, to) => ev.start < to && ev.end > from;
+
+/** Up to `max` free periods of the same length close to the wished dates (never in the past). */
+export function freeWindows(stay, events, today, max = 2) {
+  const n = nights(stay);
+  if (n < 1 || n > 28) return [];
+  const out = [];
+  for (let k = 1; k <= 60 && out.length < max; k++) {
+    for (const from of [addDays(stay.from, k), addDays(stay.from, -k)]) {
+      const to = addDays(from, n);
+      if (from <= today || out.length >= max) continue;
+      if (out.some((o) => o.from < to && o.to > from)) continue;
+      if (!events.some((ev) => overlaps(ev, from, to))) out.push({ from, to });
+    }
   }
+  return out.sort((a, b) => a.from.localeCompare(b.from));
+}
+
+const LOCALE = { de: 'de-CH', en: 'en-GB', fr: 'fr-CH', it: 'it-CH', es: 'es-ES', pt: 'pt-PT' };
+const fmtRange = (from, to, lang) => {
+  const f = new Intl.DateTimeFormat(LOCALE[lang] || 'de-CH', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const a = new Date(`${from}T12:00:00Z`);
+  const b = new Date(`${to}T12:00:00Z`);
+  return typeof f.formatRange === 'function' ? f.formatRange(a, b) : `${f.format(a)} – ${f.format(b)}`;
+};
+
+/** Link to the Casa Reto request form with the dates filled in. */
+export const crInquiryFor = (stay) => `${CASA_RETO.link}?anreise=${stay.from}&abreise=${stay.to}#anfrage`;
+
+/**
+ * Answer for a Casa Reto date check. `events` = all booked periods [{ start, end }] from the
+ * calendar, or null when it could not be loaded.
+ */
+export function calendarAnswer(stay, events, lang, today) {
+  const range = fmtRange(stay.from, stay.to, lang);
+  const n = nights(stay);
+  const ask = (label, st) => ({ to: crInquiryFor(st), label });
+  if (events === null) {
+    return {
+      text: pick(L(`Der Kalender lässt sich gerade nicht laden. Senden Sie uns eine Anfrage für ${range}, wir prüfen die Daten persönlich.`, `The calendar can't be loaded right now. Send us a request for ${range} and we will check personally.`, `Le calendrier ne se charge pas pour le moment. Envoyez-nous une demande pour ${range}.`, `Il calendario non si carica al momento. Ci invii una richiesta per ${range}.`, `El calendario no se puede cargar ahora. Envíenos una solicitud para ${range}.`, `O calendário não carrega neste momento. Envie-nos um pedido para ${range}.`), lang),
+      links: [ask(pick(LINK.crAsk, lang), stay)], subject: 'cr',
+    };
+  }
+  const busy = events.filter((ev) => overlaps(ev, stay.from, stay.to)).sort((a, b) => a.start.localeCompare(b.start));
+  const nightsText = pick(L(`${n} ${n === 1 ? 'Nacht' : 'Nächte'}`, `${n} ${n === 1 ? 'night' : 'nights'}`, `${n} ${n === 1 ? 'nuit' : 'nuits'}`, `${n} ${n === 1 ? 'notte' : 'notti'}`, `${n} ${n === 1 ? 'noche' : 'noches'}`, `${n} ${n === 1 ? 'noite' : 'noites'}`), lang);
   if (busy.length === 0) {
-    return { text: pick(L(`Gute Nachricht: Laut Airbnb-Kalender ist die Casa Reto vom ${from} bis ${to} frei. Verbindlich ist erst unsere Bestätigung, senden Sie uns dafür eine Anfrage.`, `Good news: according to the Airbnb calendar Casa Reto is free from ${from} to ${to}. Only our confirmation is binding, so please send a request.`, `Bonne nouvelle : selon le calendrier Airbnb, la Casa Reto est libre du ${from} au ${to}. Seule notre confirmation fait foi ; envoyez-nous une demande.`, `Buone notizie: secondo il calendario Airbnb la Casa Reto è libera dal ${from} al ${to}. Vale solo la nostra conferma; ci invii una richiesta.`, `Buenas noticias: según el calendario de Airbnb, la Casa Reto está libre del ${from} al ${to}. Solo nuestra confirmación es vinculante; envíenos una solicitud.`, `Boas notícias: segundo o calendário Airbnb, a Casa Reto está livre de ${from} a ${to}. Só a nossa confirmação é vinculativa; envie-nos um pedido.`), lang), links, subject: 'cr' };
+    return {
+      text: pick(L(`Gute Nachricht: Laut Airbnb-Kalender ist die Casa Reto vom ${range} frei (${nightsText}). Verbindlich ist erst unsere Bestätigung. Mit dem Knopf unten sind die Daten im Anfrageformular schon eingetragen.`, `Good news: according to the Airbnb calendar Casa Reto is free for ${range} (${nightsText}). Only our confirmation is binding. The button below opens the request form with these dates filled in.`, `Bonne nouvelle : selon le calendrier Airbnb, la Casa Reto est libre ${range} (${nightsText}). Seule notre confirmation fait foi. Le bouton ci-dessous ouvre le formulaire avec ces dates.`, `Buone notizie: secondo il calendario Airbnb la Casa Reto è libera ${range} (${nightsText}). Vale solo la nostra conferma. Il pulsante qui sotto apre il modulo con queste date.`, `Buenas noticias: según el calendario de Airbnb, la Casa Reto está libre ${range} (${nightsText}). Solo nuestra confirmación es vinculante. El botón de abajo abre el formulario con estas fechas.`, `Boas notícias: segundo o calendário Airbnb, a Casa Reto está livre ${range} (${nightsText}). Só a nossa confirmação é vinculativa. O botão abaixo abre o formulário com estas datas.`), lang),
+      links: [ask(pick(LINK.crAsk, lang), stay)], subject: 'cr',
+    };
   }
-  const list = busy.map((b) => `- ${fmtDate(b.start, lang)} – ${fmtDate(b.end, lang)}`).join('\n');
-  return { text: `${pick(L(`Im Zeitraum ${from} bis ${to} ist die Casa Reto laut Airbnb-Kalender teilweise belegt:`, `Between ${from} and ${to} Casa Reto is partly booked according to the Airbnb calendar:`, `Entre le ${from} et le ${to}, la Casa Reto est en partie réservée selon le calendrier Airbnb :`, `Tra il ${from} e il ${to} la Casa Reto è in parte occupata secondo il calendario Airbnb:`, `Entre el ${from} y el ${to} la Casa Reto está en parte ocupada según el calendario de Airbnb:`, `Entre ${from} e ${to} a Casa Reto está em parte ocupada segundo o calendário Airbnb:`), lang)}\n${list}\n${pick(L('Möchten Sie andere Daten prüfen? Schreiben Sie sie einfach.', 'Would you like to check other dates? Just type them.', 'Voulez-vous vérifier d’autres dates ? Écrivez-les simplement.', 'Vuole verificare altre date? Le scriva pure.', '¿Quiere comprobar otras fechas? Escríbalas.', 'Quer verificar outras datas? Escreva-as.'), lang)}`, links, subject: 'cr' };
+  const list = busy.map((b) => `- ${fmtRange(b.start, b.end, lang)}`).join('\n');
+  const alts = freeWindows(stay, events, today);
+  const head = pick(L(`Im Zeitraum ${range} ist die Casa Reto laut Airbnb-Kalender belegt:`, `For ${range} Casa Reto is booked according to the Airbnb calendar:`, `Pour ${range}, la Casa Reto est réservée selon le calendrier Airbnb :`, `Per ${range} la Casa Reto è occupata secondo il calendario Airbnb:`, `Para ${range} la Casa Reto está ocupada según el calendario de Airbnb:`, `Para ${range} a Casa Reto está ocupada segundo o calendário Airbnb:`), lang);
+  const altHead = pick(L(`Frei wären zum Beispiel (${nightsText}):`, `Free, for example (${nightsText}):`, `Libre par exemple (${nightsText}) :`, `Libera ad esempio (${nightsText}):`, `Libre, por ejemplo (${nightsText}):`, `Livre, por exemplo (${nightsText}):`), lang);
+  const tail = pick(L('Schreiben Sie mir gern andere Daten, dann prüfe ich sie.', 'Feel free to type other dates and I will check them.', 'Écrivez-moi d’autres dates et je les vérifie.', 'Mi scriva altre date e le controllo.', 'Escríbame otras fechas y las compruebo.', 'Escreva-me outras datas e eu verifico.'), lang);
+  return {
+    text: `${head}\n${list}\n${alts.length ? `${altHead}\n${alts.map((a) => `- ${fmtRange(a.from, a.to, lang)}`).join('\n')}\n` : ''}${tail}`,
+    links: alts.length
+      ? alts.map((a) => ask(`${pick(LINK.crAsk, lang)}: ${fmtRange(a.from, a.to, lang)}`, a))
+      : [link(CASA_RETO.inquiry, 'crAsk', lang)],
+    subject: 'cr',
+  };
+}
+
+// ─── Questions maintained as FAQ ────────────────────────────────────────────
+
+const FAQ_STOP = new Set(['eine', 'einen', 'einem', 'einer', 'haben', 'gibt', 'kann', 'konnen', 'muss', 'mussen', 'wird', 'werden', 'sind', 'auch', 'noch', 'bitte', 'danke', 'dass', 'oder', 'wenn', 'wann', 'welche', 'welcher', 'welches', 'mein', 'meine', 'ihre', 'ihren', 'ihrem', 'diese', 'dieser', 'dieses', 'hier', 'dort', 'nicht', 'mehr', 'sehr', 'schon', 'gerne', 'frage', 'fragen', 'hallo', 'guten', 'about', 'what', 'with', 'have', 'this', 'that', 'there', 'your', 'from', 'does', 'pour', 'avec', 'dans', 'vous', 'quel', 'quelle', 'come', 'sono', 'della', 'para', 'como', 'esta', 'tiene', 'tienen']);
+const stems = (text) => [...new Set(norm(text).split(/[^a-z0-9]+/).filter((w) => w.length >= 4 && !FAQ_STOP.has(w)).map((w) => w.slice(0, 6)))];
+
+const SUBJECT_WORDS = Object.values(SUBJ).flat();
+/** Words of a message that name neither an offer nor a place (stems, as in the FAQ search). */
+function extraWords(message) {
+  return stems(message).filter((w) => !SUBJECT_WORDS.some((sw) => sw.startsWith(w) || w.startsWith(sw.slice(0, 6))));
+}
+
+/** The FAQ entry that best fits a question, or null when none fits well. */
+export function matchFaq(message, faqs) {
+  const q = stems(message);
+  if (!q.length) return null;
+  let top = null;
+  for (const f of faqs || []) {
+    if (!f?.question || !f?.answer) continue;
+    const inQ = new Set(stems(f.question));
+    const inA = new Set(stems(f.answer));
+    let hit = 0;
+    let soft = 0;
+    for (const w of q) {
+      if (inQ.has(w)) hit++;
+      else if (inA.has(w)) soft++;
+    }
+    const score = (hit + soft * 0.4) / q.length;
+    if (hit >= 1 && hit + soft >= Math.min(2, q.length) && score >= 0.5 && (!top || score > top.score)) top = { f, score };
+  }
+  return top?.f || null;
+}
+
+/** Chat answer from an FAQ entry (FAQ texts are German). */
+export function faqAnswer(faq, lang) {
+  const note = lang === 'de' ? '' : `${pick(L('', 'From our FAQ (in German):', 'Extrait de notre FAQ (en allemand) :', 'Dalle nostre FAQ (in tedesco):', 'De nuestras preguntas frecuentes (en alemán):', 'Das nossas perguntas frequentes (em alemão):'), lang)}\n`;
+  return { text: `${note}${faq.answer}`, links: [{ to: PAGES.faq, label: pick(L('Häufige Fragen', 'FAQ', 'FAQ', 'FAQ', 'Preguntas frecuentes', 'Perguntas frequentes'), lang) }], subject: null, intent: 'faq' };
 }

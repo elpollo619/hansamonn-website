@@ -4,39 +4,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
 import { getFaqs } from '@/data/faqStore';
 import PageHero from '@/components/PageHero';
+import { FAQ_DEFAULTS } from '@/data/assistantKnowledge';
 
-const SAMPLE_FAQS = [
-  {
-    id: 's1',
-    question: 'Wie lange ist die Mindestmietdauer?',
-    answer: 'Die Mindestmietdauer beträgt je nach Objekt 1 Monat bis 1 Jahr.',
-    category: 'Allgemein',
-  },
-  {
-    id: 's2',
-    question: 'Welche Dokumente benötige ich für eine Mietanfrage?',
-    answer: 'Sie benötigen einen Ausweis, Betreibungsregisterauszug und Lohnausweis.',
-    category: 'Allgemein',
-  },
-  {
-    id: 's3',
-    question: 'Sind Haustiere erlaubt?',
-    answer: 'Dies hängt vom jeweiligen Objekt ab. Bitte fragen Sie direkt beim Objekt nach.',
-    category: 'Allgemein',
-  },
-  {
-    id: 's4',
-    question: 'Wie kann ich eine Besichtigung vereinbaren?',
-    answer: 'Nutzen Sie unser Kontaktformular oder rufen Sie uns direkt an.',
-    category: 'Allgemein',
-  },
-  {
-    id: 's5',
-    question: 'Was ist im Mietpreis inbegriffen?',
-    answer: 'In der Regel sind Nebenkosten separat. Details entnehmen Sie dem jeweiligen Inserat.',
-    category: 'Allgemein',
-  },
-];
 
 function FAQItem({ faq, isOpen, onToggle }) {
   return (
@@ -88,8 +57,8 @@ export default function FAQPage() {
 
   useEffect(() => {
     getFaqs()
-      .then((data) => setFaqs(data && data.length > 0 ? data : SAMPLE_FAQS))
-      .catch(() => setFaqs(SAMPLE_FAQS))
+      .then((data) => setFaqs(data && data.length > 0 ? data : FAQ_DEFAULTS))
+      .catch(() => setFaqs(FAQ_DEFAULTS))
       .finally(() => setLoading(false));
   }, []);
 
