@@ -11,7 +11,7 @@ export const projectsData = [
     year: '2024',
     description: 'Hotel mit Self Check-in an der Allmendstrasse 14 in Kerzers, geplant von AMONN ARCHITEKTUR: 36 Zimmer auf vier Geschossen, Parkplätze beim Haus, rund 22 km von Bern.',
     fullDescription: 'Das N\'s Hotel an der Allmendstrasse 14 in Kerzers wurde von AMONN ARCHITEKTUR geplant und gehört der Hans Amonn AG. Die Ausführungspläne im Massstab 1:50 entstanden 2022. Auf Untergeschoss, Erdgeschoss und zwei Obergeschossen liegen 36 Zimmer, vom Doppel- bis zum Familienzimmer, dazu eine Gemeinschaftsküche und eine Lounge. Gäste checken kontaktlos ein und parken direkt beim Haus. Das Gebäude steht an der Bahnlinie Bern–Neuchâtel, neben der Wohnüberbauung Allmendstrasse 12/12a, und hat begrünte Dächer.',
-    coverImage: '/images/ns-hotel/aussen.jpg',
+    coverImage: '/images/projekte/ns-hotel-3d.jpg',
     gallery: [
       { type: 'image', url: '/images/ns-hotel/drohne-1.jpg', alt: "N's Hotel Kerzers – Luftaufnahme" },
       { type: 'image', url: '/images/ns-hotel/aussen.jpg', alt: "N's Hotel – Aussenansicht" },
