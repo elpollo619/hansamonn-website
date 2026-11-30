@@ -1,8 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import FormPrivacyNote from '@/components/FormPrivacyNote';
 import { Link, useSearchParams } from "react-router-dom";
-import { supabase } from "../lib/supabase";
-import { jsPDF } from "jspdf";
+import { getSupabase } from "../lib/db";
 import { useTranslation } from "@/i18n";
 import {
   User, Building2, Car, PhoneCall, FileText, CheckSquare,
@@ -67,7 +66,9 @@ const INITIAL = {
 
 // ─── PDF Generator ────────────────────────────────────────────────────────────
 
-function generatePDF(data, docFiles) {
+// jsPDF is large, so it is loaded only when a request is actually sent
+async function generatePDF(data, docFiles) {
+  const { jsPDF } = await import("jspdf");
   const doc = new jsPDF({ unit: "mm", format: "a4" });
   const W = 210;
   const MARGIN = 18;
@@ -452,6 +453,7 @@ export default function MietanfrageForm() {
     }
     setLoading(true);
     try {
+      const supabase = await getSupabase();
       const allFiles = [...idFiles, ...extraFiles];
       const uploadedUrls = [];
 
@@ -494,10 +496,14 @@ export default function MietanfrageForm() {
         },
       }).catch(() => {});
 
-      // Generate and download PDF for the applicant
-      const pdf = generatePDF(form, allFiles);
-      const pdfName = `Mietanfrage_${form.vorname}_${form.nachname}_${new Date().toLocaleDateString("de-CH").replace(/\./g, "-")}.pdf`;
-      pdf.save(pdfName);
+      // Generate and download PDF for the applicant (a copy only: the request is already saved)
+      try {
+        const pdf = await generatePDF(form, allFiles);
+        const pdfName = `Mietanfrage_${form.vorname}_${form.nachname}_${new Date().toLocaleDateString("de-CH").replace(/\./g, "-")}.pdf`;
+        pdf.save(pdfName);
+      } catch {
+        // no PDF copy, the request itself went through
+      }
 
       setDone(true);
       window.scrollTo({ top: 0, behavior: "smooth" });

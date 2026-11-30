@@ -1,7 +1,8 @@
-import { supabase } from '@/lib/supabase';
+import { getSupabase } from '@/lib/db';
 
 // ── Public: only published posts, newest first ──────────────────────────────
 export async function getBlogPosts() {
+  const supabase = await getSupabase();
   const { data, error } = await supabase
     .from('blog_posts')
     .select('*')
@@ -13,6 +14,7 @@ export async function getBlogPosts() {
 
 // ── Public: single post by slug ─────────────────────────────────────────────
 export async function getBlogPostBySlug(slug) {
+  const supabase = await getSupabase();
   const { data, error } = await supabase
     .from('blog_posts')
     .select('*')
@@ -25,6 +27,7 @@ export async function getBlogPostBySlug(slug) {
 
 // ── Admin: all posts (published + drafts) ───────────────────────────────────
 export async function getAllBlogPosts() {
+  const supabase = await getSupabase();
   const { data, error } = await supabase
     .from('blog_posts')
     .select('*')
@@ -42,6 +45,7 @@ export async function createBlogPost(postData) {
     content_it: postData.content_it ?? null,
     updated_at: new Date().toISOString(),
   };
+  const supabase = await getSupabase();
   const { data, error } = await supabase
     .from('blog_posts')
     .insert([payload])
@@ -60,6 +64,7 @@ export async function updateBlogPost(id, postData) {
     content_it: postData.content_it ?? null,
     updated_at: new Date().toISOString(),
   };
+  const supabase = await getSupabase();
   const { data, error } = await supabase
     .from('blog_posts')
     .update(payload)
@@ -72,6 +77,7 @@ export async function updateBlogPost(id, postData) {
 
 // ── Admin: delete ────────────────────────────────────────────────────────────
 export async function deleteBlogPost(id) {
+  const supabase = await getSupabase();
   const { error } = await supabase
     .from('blog_posts')
     .delete()

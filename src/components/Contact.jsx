@@ -7,7 +7,7 @@ import { MapPin, Phone, Mail, Clock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/use-toast';
 import { useTranslation } from '@/i18n';
-import { supabase } from '@/lib/supabase';
+import { getSupabase } from '@/lib/db';
 import { getSetting } from '@/data/settingsStore';
 import PageHero from '@/components/PageHero';
 
@@ -75,6 +75,7 @@ const Contact = () => {
     setSubmitting(true);
     try {
       // 1. Save to Supabase
+      const supabase = await getSupabase();
       const { error } = await supabase.from('kontakt_anfragen').insert([{
         name, email, telefon, betreff, nachricht,
       }]);

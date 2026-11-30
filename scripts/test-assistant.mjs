@@ -6,7 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { findStay } from '../src/lib/assistantDates.js';
-import { answer, calendarAnswer, freeWindows, guessLang, matchFaq, crInquiryFor } from '../src/lib/assistantEngine.js';
+import { answer, calendarAnswer, freeWindows, guessLang, matchFaq, crInquiryFor, pageSubject } from '../src/lib/assistantEngine.js';
 import { FAQ_DEFAULTS, HOTEL, LONG_STAY } from '../src/data/assistantKnowledge.js';
 
 const TODAY = '2026-10-22';
@@ -119,4 +119,13 @@ test('an offer plus an unknown detail asks the FAQ first', () => {
   assert.ok(!plain.faqFirst);
   const [interest] = talk(['Ich interessiere mich für Long Stay in Kerzers']);
   assert.equal(interest.subject, 'kerzers');
+});
+
+test('page context from the address', () => {
+  assert.equal(pageSubject('/immobilien/kerzers-ls'), 'kerzers');
+  assert.equal(pageSubject('/immobilien/muri-ls'), 'muri');
+  assert.equal(pageSubject('/immobilien/munchenbuchsee-ls'), 'muenchenbuchsee');
+  assert.equal(pageSubject('/immobilien/long-stay'), 'ls');
+  assert.equal(pageSubject('/immobilien/casa-reto'), 'cr');
+  assert.equal(pageSubject('/ns-hotel'), 'hotel');
 });

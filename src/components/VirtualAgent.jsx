@@ -41,7 +41,7 @@ const HINTS = {
 const HINT_KEY = 'ha_assistant_hint';
 const HINT_DELAY = 15_000;
 const HINT_DURATION = 15_000;
-const hintFor = (path) => (/casa-reto/.test(path) ? 'cr' : /ns-hotel|short-stay/.test(path) ? 'hotel' : /long-stay|vermietung/.test(path) ? 'ls' : null);
+const hintFor = (path) => (/casa-reto/.test(path) ? 'cr' : /ns-hotel|short-stay/.test(path) ? 'hotel' : /long-stay|-ls$|vermietung/.test(path) ? 'ls' : null);
 const storage = {
   get: (k) => { try { return sessionStorage.getItem(k); } catch { return '1'; } },
   set: (k) => { try { sessionStorage.setItem(k, '1'); } catch { /* ignore */ } },

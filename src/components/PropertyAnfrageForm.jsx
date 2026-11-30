@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import FormPrivacyNote from '@/components/FormPrivacyNote';
 import { User, Mail, Phone, MessageSquare, Check, Loader2, AlertCircle, Calendar } from 'lucide-react';
-import { supabase } from '@/lib/supabase';
+import { getSupabase } from '@/lib/db';
 
 const inp = 'w-full border border-gray-300 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-gray-400 focus:border-transparent transition';
 const lbl = 'block text-sm font-semibold text-gray-700 mb-1.5';
@@ -74,6 +74,7 @@ ${form.nachricht ? `<tr><td style="padding:4px 12px 4px 0;color:#666;vertical-al
 
     try {
       // Save to mietanfragen table (visible in admin dashboard)
+      const supabase = await getSupabase();
       supabase.from('mietanfragen').insert([{
         vorname:  form.vorname,
         nachname: form.nachname,

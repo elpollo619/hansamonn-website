@@ -18,13 +18,13 @@ function cfg(type) { return TYPE_CFG[type] || TYPE_CFG['long-stay']; }
 
 // Resolve the detail-page link for a listing
 function detailLink(item) {
-  if (item.type === 'project' && item.slug === 'casa-reto') return '/casa-reto';
+  if (item.type === 'project' && item.slug === 'casa-reto') return '/immobilien/casa-reto';
   if (item.type === 'hotel'   && item.slug === 'ns-hotel-kerzers') return '/ns-hotel';
   if (item.type === 'long-stay') {
     const slugMap = {
-      'long-stay-kerzers':        '/long-stay/kerzers',
-      'long-stay-munchenbuchsee': '/long-stay/munchenbuchsee',
-      'long-stay-muri':           '/long-stay/muri',
+      'long-stay-kerzers':        '/immobilien/kerzers-ls',
+      'long-stay-munchenbuchsee': '/immobilien/munchenbuchsee-ls',
+      'long-stay-muri':           '/immobilien/muri-ls',
     };
     return slugMap[item.slug] || `/immobilien/${item.slug}`;
   }

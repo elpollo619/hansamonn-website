@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, Navigate } from 'react-router-dom';
-import { supabase } from '@/lib/supabase';
+import { getSupabase } from '@/lib/db';
 import PriceCalculatorWidget from '@/components/PriceCalculatorWidget';
-import SkeletonDetail from '@/components/SkeletonDetail';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import { Helmet } from 'react-helmet';
 import { motion } from 'framer-motion';
@@ -522,11 +521,8 @@ function PropertyTestimonials({ propertyTitle }) {
   const [items, setItems] = useState([]);
 
   useEffect(() => {
-    supabase
-      .from('testimonials')
-      .select('*')
-      .eq('visible', true)
-      .order('sort_order', { ascending: true })
+    getSupabase()
+      .then((supabase) => supabase.from('testimonials').select('*').eq('visible', true).order('sort_order', { ascending: true }))
       .then(({ data }) => {
         if (!data) return;
         // Filter by property name match (case insensitive) or show all if none match
@@ -607,17 +603,10 @@ const ApartmentDetailPage = () => {
   const { t }       = useTranslation();
   const [lightbox, setLightbox] = useState({ open: false, index: 0 });
   const [showForm, setShowForm] = useState(false);
-  const [loading, setLoading]   = useState(true);
 
   const fromStore  = getPropertyById(slug);
   const fromRental = !fromStore ? getListingBySlug(slug) : null;
   const apt = fromStore ? normalizeStoreProperty(fromStore) : (fromRental ?? null);
-
-  useEffect(() => {
-    setLoading(true);
-    const timer = setTimeout(() => setLoading(false), 400);
-    return () => clearTimeout(timer);
-  }, [slug]);
 
   useEffect(() => {
     if (apt) {
@@ -627,7 +616,6 @@ const ApartmentDetailPage = () => {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [slug]);
 
-  if (loading) return <SkeletonDetail />;
   if (!apt) return <Navigate to="/immobilien/vermietung" replace />;
 
   const openLightbox  = (i) => setLightbox({ open: true, index: i });

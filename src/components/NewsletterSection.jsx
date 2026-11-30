@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { supabase } from '@/lib/supabase';
+import { getSupabase } from '@/lib/db';
 
 /** E-mail field, consent and messages; used in the newsletter section and on the home page. */
 export function NewsletterForm({ id = 'newsletter-email' }) {
@@ -24,9 +24,15 @@ export function NewsletterForm({ id = 'newsletter-email' }) {
 
     setStatus('loading');
 
-    const { error } = await supabase
-      .from('newsletter_subscribers')
-      .insert({ email: email.trim().toLowerCase() });
+    let error;
+    try {
+      const supabase = await getSupabase();
+      ({ error } = await supabase
+        .from('newsletter_subscribers')
+        .insert({ email: email.trim().toLowerCase() }));
+    } catch (err) {
+      error = err || new Error('network');
+    }
 
     // Same answer for new and already registered addresses, so nobody can probe who is subscribed
     if (!error || error.code === '23505' || (error.message && error.message.includes('unique'))) {

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Star, Quote } from 'lucide-react';
-import { supabase } from '@/lib/supabase';
+import { getSupabase } from '@/lib/db';
 import Marquee from '@/components/Marquee';
 
 function StarRating({ rating }) {
@@ -44,15 +44,13 @@ export default function TestimonialsSection() {
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    supabase
-      .from('testimonials')
-      .select('*')
-      .eq('visible', true)
-      .order('sort_order')
+    getSupabase()
+      .then((supabase) => supabase.from('testimonials').select('*').eq('visible', true).order('sort_order'))
       .then(({ data }) => {
         setTestimonials(data ?? []);
         setLoaded(true);
-      });
+      })
+      .catch(() => setLoaded(true));
   }, []);
 
   if (!loaded || testimonials.length === 0) return null;

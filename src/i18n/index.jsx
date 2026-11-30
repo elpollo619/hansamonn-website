@@ -1,10 +1,5 @@
 import React, { createContext, useContext, useState, useCallback } from 'react';
 import de from './de';
-import fr from './fr';
-import it from './it';
-import en from './en';
-import es from './es';
-import pt from './pt';
 
 export const LANGUAGES = [
   { code: 'de', label: 'DE', flag: '🇩🇪', name: 'Deutsch' },
@@ -15,14 +10,33 @@ export const LANGUAGES = [
   { code: 'pt', label: 'PT', flag: '🇵🇹', name: 'Português' },
 ];
 
-const translations = { de, fr, it, en, es, pt };
+// German is always bundled (default and fallback); the other languages load on demand,
+// so every visitor downloads only the language they read.
+const translations = { de };
+const LOADERS = {
+  fr: () => import('./fr'),
+  it: () => import('./it'),
+  en: () => import('./en'),
+  es: () => import('./es'),
+  pt: () => import('./pt'),
+};
+const CODES = ['de', ...Object.keys(LOADERS)];
+
+/** Loads a language (once). Resolves when its texts are available; falls back to German. */
+export function loadLanguage(code) {
+  if (translations[code] || !LOADERS[code]) return Promise.resolve();
+  return LOADERS[code]()
+    .then((m) => { translations[code] = m.default; })
+    .catch(() => {});
+}
 
 const STORAGE_KEY = 'ha_lang';
 
 /** Detect a sensible default from the browser locale */
-function detectDefaultLang() {
-  const stored = localStorage.getItem(STORAGE_KEY);
-  if (stored && translations[stored]) return stored;
+export function detectDefaultLang() {
+  let stored = null;
+  try { stored = localStorage.getItem(STORAGE_KEY); } catch { /* storage blocked */ }
+  if (stored && CODES.includes(stored)) return stored;
 
   const browser = (navigator.language || navigator.userLanguage || '').toLowerCase();
   if (browser.startsWith('fr')) return 'fr';
@@ -39,9 +53,11 @@ export const LanguageProvider = ({ children }) => {
   const [lang, setLang] = useState(detectDefaultLang);
 
   const switchLang = useCallback((code) => {
-    if (!translations[code]) return;
-    setLang(code);
-    localStorage.setItem(STORAGE_KEY, code);
+    if (!CODES.includes(code)) return;
+    loadLanguage(code).then(() => {
+      setLang(code);
+      try { localStorage.setItem(STORAGE_KEY, code); } catch { /* storage blocked */ }
+    });
   }, []);
 
   /** Resolves a dot-separated key, e.g. t('vermietung.card.rooms') */

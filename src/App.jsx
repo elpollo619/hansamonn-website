@@ -64,14 +64,22 @@ const VergleichPage          = lazy(() => import('@/pages/VergleichPage'));
 const KartePage              = lazy(() => import('@/pages/KartePage'));
 const HyporechnerPage        = lazy(() => import('@/pages/HyporechnerPage'));
 
-// Minimal page-transition loader shown while a lazy chunk is loading
+// Minimal page-transition loader shown while a lazy chunk is loading. It fills the screen so the
+// footer stays below the fold instead of flashing up and jumping down when the page arrives.
 function PageLoader() {
   return (
-    <div className="min-h-[60vh] flex items-center justify-center">
+    <div className="min-h-screen flex items-center justify-center">
       <div className="w-6 h-6 border-2 border-gray-200 border-t-gray-500 rounded-full animate-spin" />
     </div>
   );
 }
+
+// Old addresses: the redirect keeps the page as tall as the loader, so the footer does not flash up
+const Redirect = ({ to }) => (
+  <div className="min-h-screen">
+    <Navigate to={to} replace />
+  </div>
+);
 
 class ErrorBoundary extends React.Component {
   constructor(props) {
@@ -181,21 +189,21 @@ function AppRoutes() {
           <Route path="/immobilien/:slug" element={<ApartmentDetailPage />} />
 
           {/* SPECIAL PAGES */}
-          <Route path="/casa-reto" element={<Navigate to="/immobilien/casa-reto" replace />} />
+          <Route path="/casa-reto" element={<Redirect to="/immobilien/casa-reto" />} />
           <Route path="/ns-hotel" element={<NsHotelPage />} />
 
           {/* LONG STAY LOCATIONS — redirect to unified detail pages */}
-          <Route path="/long-stay/kerzers" element={<Navigate to="/immobilien/kerzers-ls" replace />} />
-          <Route path="/long-stay/munchenbuchsee" element={<Navigate to="/immobilien/munchenbuchsee-ls" replace />} />
-          <Route path="/long-stay/muri" element={<Navigate to="/immobilien/muri-ls" replace />} />
+          <Route path="/long-stay/kerzers" element={<Redirect to="/immobilien/kerzers-ls" />} />
+          <Route path="/long-stay/munchenbuchsee" element={<Redirect to="/immobilien/munchenbuchsee-ls" />} />
+          <Route path="/long-stay/muri" element={<Redirect to="/immobilien/muri-ls" />} />
 
           {/* LEGACY REDIRECTS — old /vermietung/* → new /immobilien/* */}
-          <Route path="/vermietung" element={<Navigate to="/immobilien/vermietung" replace />} />
-          <Route path="/vermietung/long-stay" element={<Navigate to="/immobilien/long-stay" replace />} />
-          <Route path="/vermietung/short-stay" element={<Navigate to="/immobilien/short-stay" replace />} />
-          <Route path="/vermietung/apartments" element={<Navigate to="/immobilien/apartments" replace />} />
-          <Route path="/vermietung/:slug" element={<Navigate to="/immobilien" replace />} />
-          <Route path="/vermieten" element={<Navigate to="/immobilien/anfrage" replace />} />
+          <Route path="/vermietung" element={<Redirect to="/immobilien/vermietung" />} />
+          <Route path="/vermietung/long-stay" element={<Redirect to="/immobilien/long-stay" />} />
+          <Route path="/vermietung/short-stay" element={<Redirect to="/immobilien/short-stay" />} />
+          <Route path="/vermietung/apartments" element={<Redirect to="/immobilien/apartments" />} />
+          <Route path="/vermietung/:slug" element={<Redirect to="/immobilien" />} />
+          <Route path="/vermieten" element={<Redirect to="/immobilien/anfrage" />} />
 
           {/* NEUIGKEITEN / BLOG */}
           <Route path="/neuigkeiten" element={<NeuigkeitenPage />} />

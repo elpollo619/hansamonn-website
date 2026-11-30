@@ -372,10 +372,10 @@ const DEFAULT_SUBJECT = { price: 'ls', includes: 'ls', deposit: 'ls', contract: 
 export function pageSubject(pathname) {
   if (/casa-reto/.test(pathname)) return 'cr';
   if (/ns-hotel|short-stay/.test(pathname)) return 'hotel';
-  if (/long-stay\/kerzers/.test(pathname)) return 'kerzers';
-  if (/long-stay\/munchenbuchsee/.test(pathname)) return 'muenchenbuchsee';
-  if (/long-stay\/muri/.test(pathname)) return 'muri';
-  if (/long-stay|vermietung|anfrage/.test(pathname)) return 'ls';
+  if (/long-stay\/kerzers|kerzers-ls/.test(pathname)) return 'kerzers';
+  if (/long-stay\/munchenbuchsee|munchenbuchsee-ls/.test(pathname)) return 'muenchenbuchsee';
+  if (/long-stay\/muri|muri-ls/.test(pathname)) return 'muri';
+  if (/long-stay|-ls$|vermietung|anfrage/.test(pathname)) return 'ls';
   if (/apartments/.test(pathname)) return 'apt';
   if (/verkauf|hyporechner/.test(pathname)) return 'sale';
   if (/architektur|leistungen|projekte|neuigkeiten/.test(pathname)) return 'arch';

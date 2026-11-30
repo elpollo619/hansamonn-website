@@ -45,9 +45,9 @@ const longStay = (slug, key, place, link) => {
 };
 
 export const LONG_STAY = [
-  longStay('long-stay-kerzers', 'kerzers', 'Kerzers', '/long-stay/kerzers'),
-  longStay('long-stay-munchenbuchsee', 'muenchenbuchsee', 'Münchenbuchsee', '/long-stay/munchenbuchsee'),
-  longStay('long-stay-muri', 'muri', 'Muri bei Bern', '/long-stay/muri'),
+  longStay('long-stay-kerzers', 'kerzers', 'Kerzers', '/immobilien/kerzers-ls'),
+  longStay('long-stay-munchenbuchsee', 'muenchenbuchsee', 'Münchenbuchsee', '/immobilien/munchenbuchsee-ls'),
+  longStay('long-stay-muri', 'muri', 'Muri bei Bern', '/immobilien/muri-ls'),
 ];
 
 export const LONG_STAY_FROM = Math.min(...LONG_STAY.flatMap((l) => l.rooms.map((r) => r.price)));

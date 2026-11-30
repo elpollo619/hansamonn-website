@@ -135,7 +135,7 @@ export default function ShortStayPage() {
               </div>
               <div className="space-y-3">
                 <Link
-                  to="/casa-reto"
+                  to="/immobilien/casa-reto"
                   className="w-full flex items-center justify-center gap-2 text-white font-semibold text-sm py-3 px-6 transition-colors"
                   style={{ backgroundColor: BRAND }}
                   onMouseOver={e => e.currentTarget.style.setProperty('background-color', 'var(--brand-color-dark, #173963)')}

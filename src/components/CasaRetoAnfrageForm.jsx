@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import FormPrivacyNote from '@/components/FormPrivacyNote';
 import { Calendar, Users, User, Mail, Phone, MessageSquare, Check, Loader2, AlertCircle } from 'lucide-react';
-import { supabase } from '@/lib/supabase';
+import { getSupabase } from '@/lib/db';
 
 const inp = 'w-full border border-gray-300 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-gray-400 focus:border-transparent transition';
 const lbl = 'block text-sm font-semibold text-gray-700 mb-1.5';
@@ -47,6 +47,7 @@ export default function CasaRetoAnfrageForm() {
     setLoading(true);
     try {
       // Save to mietanfragen (visible in admin dashboard)
+      const supabase = await getSupabase();
       const { error: insertError } = await supabase.from('mietanfragen').insert([{
         vorname:  form.vorname,
         nachname: form.nachname,

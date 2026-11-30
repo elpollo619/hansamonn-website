@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import FormPrivacyNote from '@/components/FormPrivacyNote';
 import { Calendar, Clock, User, Mail, Phone, MessageSquare, CheckCircle2, Loader2 } from 'lucide-react';
-import { supabase } from '@/lib/supabase';
+import { getSupabase } from '@/lib/db';
 
 const ART_OPTIONS = ['Besichtigung', 'Beratungsgespräch', 'Online-Meeting'];
 const UHRZEIT_OPTIONS = ['08:00–10:00', '10:00–12:00', '13:00–15:00', '15:00–17:00'];
@@ -32,6 +32,7 @@ export default function TerminbuchungForm({ propertyId = '', propertyName = '' }
     setError('');
 
     try {
+      const supabase = await getSupabase();
       const { error: dbError } = await supabase.from('termine').insert([
         {
           property_id: propertyId || null,

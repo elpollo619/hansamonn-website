@@ -114,10 +114,10 @@ export default function FAQPage() {
             </div>
           )}
 
-          {/* Loading */}
+          {/* Loading: about as tall as the list, so the footer does not jump when it arrives */}
           {loading && (
-            <div className="space-y-3">
-              {[1, 2, 3, 4].map((i) => (
+            <div className="min-h-[90vh] space-y-3">
+              {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
                 <div key={i} className="h-16 surface-warm animate-pulse" />
               ))}
             </div>

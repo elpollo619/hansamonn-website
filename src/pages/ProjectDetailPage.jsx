@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet';
 import { motion } from 'framer-motion';
@@ -15,14 +15,9 @@ import Model3DSection, { PROJECT_MODELS } from '@/components/Model3DSection';
 const ProjectDetailPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [project, setProject] = useState(null);
+  // Looked up during render, so the page never flashes "not found" first (scrolling is done by the router)
+  const project = useMemo(() => getProjectById(id), [id]);
   const [lightboxImage, setLightboxImage] = useState(null);
-
-  useEffect(() => {
-    const foundProject = getProjectById(id);
-    setProject(foundProject);
-    window.scrollTo(0, 0);
-  }, [id]);
 
   const openLightbox = (imageUrl) => {
     setLightboxImage(imageUrl);

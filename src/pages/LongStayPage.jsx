@@ -31,7 +31,7 @@ const locations = [
     subtitle: 'Möblierte Zimmer im Herzen des Seelandes',
     address: 'Kerzers, 3210',
     image: '/images/kerzers/titel.jpg',
-    link: '/long-stay/kerzers',
+    link: '/immobilien/kerzers-ls',
     rooms: [
       { label: 'Einzelzimmer', detail: '12 m²', price: 'ab CHF 900 / Mt.' },
       { label: 'Doppelzimmer', detail: '', price: 'ab CHF 1150 / Mt.' },
@@ -43,7 +43,7 @@ const locations = [
     subtitle: 'Ruhige Lage, gute Anbindung an Bern',
     address: 'Münchenbuchsee, 3053',
     image: '/images/muenchenbuchsee/titel.jpg',
-    link: '/long-stay/munchenbuchsee',
+    link: '/immobilien/munchenbuchsee-ls',
     rooms: [
       { label: 'Einzelzimmer', detail: '', price: 'ab CHF 750 / Mt.' },
       { label: 'Doppelzimmer', detail: '', price: 'ab CHF 1250 / Mt.' },
@@ -55,7 +55,7 @@ const locations = [
     subtitle: 'Komfortables Wohnen in der Agglomeration Bern',
     address: 'Blümlisalpstrasse 4, 3074 Muri bei Bern',
     image: '/images/muri/titel.jpg',
-    link: '/long-stay/muri',
+    link: '/immobilien/muri-ls',
     rooms: [
       { label: 'Einzelzimmer', detail: '', price: 'ab CHF 900 / Mt.' },
       { label: 'Doppelzimmer', detail: '', price: 'ab CHF 1250 / Mt.' },
