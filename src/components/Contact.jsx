@@ -10,6 +10,7 @@ import { useTranslation } from '@/i18n';
 import { getSupabase } from '@/lib/db';
 import { getSetting } from '@/data/settingsStore';
 import PageHero from '@/components/PageHero';
+import { escapeHtml as esc } from '@/lib/escapeHtml';
 
 const BRAND = 'var(--brand-color, #1F497D)';
 const fadeUp = {
@@ -88,12 +89,12 @@ const Contact = () => {
           replyTo: email,
           html: `
             <h2>Neue Kontaktanfrage</h2>
-            <p><strong>Name:</strong> ${name}</p>
-            <p><strong>E-Mail:</strong> ${email}</p>
-            ${telefon ? `<p><strong>Telefon:</strong> ${telefon}</p>` : ''}
+            <p><strong>Name:</strong> ${esc(name)}</p>
+            <p><strong>E-Mail:</strong> ${esc(email)}</p>
+            ${telefon ? `<p><strong>Telefon:</strong> ${esc(telefon)}</p>` : ''}
             ${betreff ? `<p><strong>Betreff:</strong> ${betreff}</p>` : ''}
             <p><strong>Nachricht:</strong></p>
-            <p>${nachricht.replace(/\n/g, '<br>')}</p>
+            <p>${esc(nachricht).replace(/\n/g, '<br>')}</p>
           `,
         },
       }).catch(() => { /* ignore email errors */ });

@@ -3,6 +3,7 @@ import { Helmet } from 'react-helmet';
 import { Link, useParams, Navigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Calendar, User, ArrowLeft, Tag } from 'lucide-react';
+import DOMPurify from 'dompurify';
 import { getBlogPostBySlug, getBlogPosts } from '@/data/blogStore';
 import { useTranslation } from '@/i18n';
 import PageHero from '@/components/PageHero';
@@ -54,7 +55,10 @@ export default function BlogPostPage() {
 
   const displayTitle   = (lang === 'it' && post.title_it)   || post.title;
   const displayExcerpt = (lang === 'it' && post.excerpt_it) || post.excerpt;
-  const displayContent = (lang === 'it' && post.content_it) || post.content;
+  // Posts are HTML from the database: only formatting survives (no scripts, event handlers or frames)
+  const displayContent = DOMPurify.sanitize((lang === 'it' && post.content_it) || post.content || '', {
+    FORBID_TAGS: ['style', 'form', 'input', 'button', 'iframe'],
+  });
 
   return (
     <>

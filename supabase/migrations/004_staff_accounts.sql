@@ -5,9 +5,8 @@
 -- requests and change content; the public key the website carries keeps only what visitors
 -- need: send the forms and read published content. Replaces parts A to C of 003.
 --
--- Order: 1. publish the website version with the new admin login,
---        2. create the office accounts (Authentication > Users > Add user),
---        3. put their e-mail addresses into step 4 below, 4. run this whole script.
+-- The website with the new admin login is published: run this script now. Step 4 (roles) can
+-- be run again later, once the office accounts exist (Authentication > Users > Add user).
 -- It can be run again safely.
 
 -- 1. Who counts as office staff: an account whose app_metadata.role is admin or staff.
@@ -32,11 +31,25 @@ begin
   end loop;
 end $$;
 
--- Files: team photos, property documents and application documents (one bucket)
+-- Files: team photos and property documents stay in the public bucket "bewerber-dokumente"
 drop policy if exists "staff all bewerber-dokumente" on storage.objects;
 create policy "staff all bewerber-dokumente" on storage.objects for all to authenticated
   using (bucket_id = 'bewerber-dokumente' and public.is_staff())
   with check (bucket_id = 'bewerber-dokumente' and public.is_staff());
+
+-- Application documents (ID copies, salary slips) go to the private bucket "bewerbungen":
+-- visitors can only upload, the office opens them with links that expire after 5 minutes
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('bewerbungen', 'bewerbungen', false, 15728640,
+        array['application/pdf', 'image/jpeg', 'image/png', 'image/gif', 'image/heic', 'image/heif', 'image/webp'])
+on conflict (id) do update set public = false;
+drop policy if exists "Visitors upload applications" on storage.objects;
+create policy "Visitors upload applications" on storage.objects for insert to anon, authenticated
+  with check (bucket_id = 'bewerbungen');
+drop policy if exists "staff all bewerbungen" on storage.objects;
+create policy "staff all bewerbungen" on storage.objects for all to authenticated
+  using (bucket_id = 'bewerbungen' and public.is_staff())
+  with check (bucket_id = 'bewerbungen' and public.is_staff());
 
 -- 3. Everyone else: no reading or changing of personal data (whatever the old rules were called)
 do $$

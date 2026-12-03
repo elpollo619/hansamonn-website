@@ -3,6 +3,7 @@ import FormPrivacyNote from '@/components/FormPrivacyNote';
 import { Link, useSearchParams } from "react-router-dom";
 import { getSupabase } from "../lib/db";
 import { useTranslation, msg } from "@/i18n";
+import { escapeHtml as esc } from '@/lib/escapeHtml';
 import {
   User, Building2, Car, PhoneCall, FileText, CheckSquare,
   Upload, X, AlertCircle, CheckCircle2, Loader2, CalendarDays,
@@ -461,11 +462,14 @@ export default function MietanfrageForm() {
 
       // Upload all documents to Supabase storage
       for (const file of allFiles) {
-        // A random name: the files lie in a storage bucket that serves anything whose name is known
+        // Private bucket "bewerbungen": only the office can open the files. Until it exists
+        // (supabase/migrations/004_staff_accounts.sql), the old public bucket, with a random name.
         const random = window.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2, 14)}`;
         const fname = `${random}-${file.name.replace(/[^\w.-]+/g, "_").slice(-80)}`;
-        const { error } = await supabase.storage.from("bewerber-dokumente").upload(fname, file);
-        if (!error) uploadedUrls.push(fname);
+        const { error } = await supabase.storage.from("bewerbungen").upload(fname, file);
+        if (!error) { uploadedUrls.push(`bewerbungen/${fname}`); continue; }
+        const { error: oldError } = await supabase.storage.from("bewerber-dokumente").upload(fname, file);
+        if (!oldError) uploadedUrls.push(fname);
       }
 
       // Save to Supabase
@@ -487,12 +491,12 @@ export default function MietanfrageForm() {
           subject: `Neue Mietanfrage: ${form.vorname} ${form.nachname}`,
           html: `<h2>Neue Mietanfrage eingegangen</h2>
 <table style="border-collapse:collapse;font-family:sans-serif;font-size:14px">
-<tr><td style="padding:4px 12px 4px 0;color:#666">Name</td><td><strong>${form.vorname} ${form.nachname}</strong></td></tr>
-<tr><td style="padding:4px 12px 4px 0;color:#666">E-Mail</td><td>${form.email}</td></tr>
-<tr><td style="padding:4px 12px 4px 0;color:#666">Telefon</td><td>${form.handynummer}</td></tr>
-<tr><td style="padding:4px 12px 4px 0;color:#666">Objekt</td><td>${form.mietort.join(', ')}</td></tr>
-<tr><td style="padding:4px 12px 4px 0;color:#666">Mietbeginn</td><td>${form.mietbeginn}</td></tr>
-<tr><td style="padding:4px 12px 4px 0;color:#666">Beruf</td><td>${form.beruf}</td></tr>
+<tr><td style="padding:4px 12px 4px 0;color:#666">Name</td><td><strong>${esc(form.vorname)} ${esc(form.nachname)}</strong></td></tr>
+<tr><td style="padding:4px 12px 4px 0;color:#666">E-Mail</td><td>${esc(form.email)}</td></tr>
+<tr><td style="padding:4px 12px 4px 0;color:#666">Telefon</td><td>${esc(form.handynummer)}</td></tr>
+<tr><td style="padding:4px 12px 4px 0;color:#666">Objekt</td><td>${esc(form.mietort.join(', '))}</td></tr>
+<tr><td style="padding:4px 12px 4px 0;color:#666">Mietbeginn</td><td>${esc(form.mietbeginn)}</td></tr>
+<tr><td style="padding:4px 12px 4px 0;color:#666">Beruf</td><td>${esc(form.beruf)}</td></tr>
 </table>
 <p style="margin-top:16px;color:#666;font-size:12px">Vollständige Anfrage im Admin-Panel einsehen.</p>`,
           replyTo: form.email,
@@ -528,7 +532,7 @@ export default function MietanfrageForm() {
           <CheckCircle2 size={40} style={{ color: 'var(--brand-color, #1F497D)' }} />
         </div>
         <h2 className="text-3xl font-bold text-gray-900 mb-3">{t('mietanfrage.successTitle')}</h2>
-        <p className="text-gray-600 mb-4 leading-relaxed" dangerouslySetInnerHTML={{ __html: successText.replace('\n', '<br />') }} />
+        <p className="text-gray-600 mb-4 leading-relaxed whitespace-pre-line">{successText}</p>
         <div className="bg-gray-50 border border-gray-200 p-5 text-left mb-6">
           <p className="text-sm font-semibold text-gray-800 mb-2">{t('mietanfrage.successNext') || tr('Was passiert als nächstes?')}</p>
           <ul className="text-sm text-gray-700 space-y-1.5 list-disc list-inside">
