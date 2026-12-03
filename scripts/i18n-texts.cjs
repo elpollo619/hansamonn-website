@@ -41,9 +41,13 @@ const NOT_TEXT_KEYS = new Set([
   'lat', 'lng', 'coords', '@type', 'dayOfWeek', 'opens', 'closes', 'propertyId', 'status_code',
 ]);
 
+// 3D models (src/data/models/*.json): floor names, room lists, facts and plan sources
+const MODEL_DIR = 'src/data/models';
+const MODEL_FIELDS = new Set(['label', 'rooms', 'value', 'source']);
+
 const normalize = (s) => s.replace(/\s+/g, ' ').trim();
 const looksLikeText = (s) =>
-  /[a-zß-ÿ]{3,}/.test(s) &&
+  (/[a-zß-ÿ]{3,}/.test(s) || /^ca\. /.test(s)) &&
   (/\s/.test(s.trim()) || /^[A-ZÄÖÜ]/.test(s)) &&
   !/^(https?:|\/|#|mailto:|tel:|data:)/.test(s) &&
   !/^[\w.+-]+@[\w-]+\./.test(s) &&
@@ -108,6 +112,16 @@ function collect() {
         add(p.node.value, file);
       },
     });
+  }
+  // Floor names like "1. OG" or "DG" count too; bare measures ("17.75 m", "101–118") do not
+  const modelDir = path.join(ROOT, MODEL_DIR);
+  for (const name of fs.readdirSync(modelDir).filter((n) => n.endsWith('.json'))) {
+    const file = path.join(modelDir, name);
+    (function walk(node, key) {
+      if (Array.isArray(node)) node.forEach((v) => walk(v, key));
+      else if (node && typeof node === 'object') Object.entries(node).forEach(([k, v]) => walk(v, k));
+      else if (typeof node === 'string' && MODEL_FIELDS.has(key) && /[A-Za-zÄÖÜäöü]{2,}/.test(node.replace(/\b\d+(\.\d+)? ?m\b/g, ''))) add(node, file);
+    })(JSON.parse(fs.readFileSync(file, 'utf8')));
   }
   return catalog;
 }
