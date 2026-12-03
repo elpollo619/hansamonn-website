@@ -461,8 +461,9 @@ export default function MietanfrageForm() {
 
       // Upload all documents to Supabase storage
       for (const file of allFiles) {
-        const ext = file.name.split(".").pop();
-        const fname = `${Date.now()}-${form.vorname.replace(/\s/g, "-")}-${form.nachname.replace(/\s/g, "-")}-${file.name}`;
+        // A random name: the files lie in a storage bucket that serves anything whose name is known
+        const random = window.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2, 14)}`;
+        const fname = `${random}-${file.name.replace(/[^\w.-]+/g, "_").slice(-80)}`;
         const { error } = await supabase.storage.from("bewerber-dokumente").upload(fname, file);
         if (!error) uploadedUrls.push(fname);
       }

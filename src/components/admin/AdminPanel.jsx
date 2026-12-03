@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { LogOut, Building2, Users, FolderOpen, ImageIcon, Shield, Settings, Star, FileText, Inbox, Home, BarChart2, MessageSquare, HelpCircle, Calendar, Activity, KeyRound, X, Eye, EyeOff, Check, ExternalLink, AlertTriangle } from 'lucide-react';
-import { getUsers } from '@/data/usersStore';
-import { changeOwnPassword } from '@/data/usersStore';
+import { LogOut, Building2, Users, FolderOpen, ImageIcon, Shield, Settings, Star, FileText, Inbox, Home, BarChart2, MessageSquare, HelpCircle, Calendar, Activity, KeyRound, X, Eye, EyeOff, Check, ExternalLink } from 'lucide-react';
+import { changeOwnPassword } from '@/data/staffAuth';
 import { toast } from '@/components/ui/use-toast';
 import PropertiesTab from '@/components/admin/PropertiesTab';
 import TeamEditTab from '@/components/admin/TeamEditTab';
@@ -36,7 +35,7 @@ const TABS = [
   { id: 'termine',      label: 'Termine',       icon: Calendar },
 ];
 
-function ChangePasswordModal({ userId, onClose }) {
+function ChangePasswordModal({ email, onClose }) {
   const [form, setForm] = useState({ current: '', next: '', confirm: '' });
   const [show, setShow] = useState({ current: false, next: false, confirm: false });
   const [loading, setLoading] = useState(false);
@@ -48,7 +47,7 @@ function ChangePasswordModal({ userId, onClose }) {
     }
     setLoading(true);
     try {
-      await changeOwnPassword(userId, form.current, form.next);
+      await changeOwnPassword(email, form.current, form.next);
       toast({ title: '✓ Passwort geändert', description: 'Ihr Passwort wurde erfolgreich aktualisiert.' });
       onClose();
     } catch (err) {
@@ -90,7 +89,7 @@ function ChangePasswordModal({ userId, onClose }) {
         </div>
         <form onSubmit={submit} className="p-6 space-y-4">
           <PasswordField field="current" label="Aktuelles Passwort *" />
-          <PasswordField field="next" label="Neues Passwort * (min. 6 Zeichen)" />
+          <PasswordField field="next" label="Neues Passwort * (min. 10 Zeichen)" />
           <PasswordField field="confirm" label="Neues Passwort bestätigen *" />
           <div className="flex gap-3 pt-2">
             <button type="submit" disabled={loading}
@@ -117,17 +116,6 @@ export default function AdminPanel() {
   const [activeTab, setActiveTab]     = useState('stats');
   const [quickStats, setQuickStats]   = useState({ mietanfragen: 0, termine: 0, kontakt: 0 });
   const [showChangePw, setShowChangePw] = useState(false);
-  const [usingDefaultPw, setUsingDefaultPw] = useState(false);
-
-  // Check if the logged-in user still has the default admin password
-  useEffect(() => {
-    if (!user) return;
-    try {
-      const users = getUsers();
-      const found = users.find(u => u.id === user.id);
-      if (found && found.password === 'HansAmonn2024!') setUsingDefaultPw(true);
-    } catch { /* ignore */ }
-  }, [user]);
 
   useEffect(() => {
     async function loadQuickStats() {
@@ -201,22 +189,6 @@ export default function AdminPanel() {
       </div>
 
       <div className="max-w-6xl mx-auto px-6 py-8">
-        {/* Default password warning */}
-        {usingDefaultPw && (
-          <div className="mb-6 flex items-start gap-3 border border-yellow-300 bg-yellow-50 px-4 py-3 text-sm text-yellow-800">
-            <AlertTriangle size={16} className="flex-shrink-0 mt-0.5 text-yellow-600" />
-            <span>
-              <strong>Sicherheitshinweis:</strong> Sie verwenden noch das Standard-Passwort. Bitte ändern Sie es sofort über{' '}
-              <button
-                onClick={() => setShowChangePw(true)}
-                className="underline font-semibold hover:text-yellow-900"
-              >
-                Passwort ändern
-              </button>.
-            </span>
-          </div>
-        )}
-
         <div className="mb-6">
           <h1 className="text-2xl font-bold text-gray-900">Inhaltsverwaltung</h1>
           <p className="text-sm text-gray-500 mt-1">Verwalten Sie alle Inhalte Ihrer Website</p>
@@ -290,7 +262,7 @@ export default function AdminPanel() {
       </div>
 
       {showChangePw && user && (
-        <ChangePasswordModal userId={user.id} onClose={() => setShowChangePw(false)} />
+        <ChangePasswordModal email={user.email} onClose={() => setShowChangePw(false)} />
       )}
     </div>
   );

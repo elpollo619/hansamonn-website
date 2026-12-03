@@ -21,7 +21,11 @@ export default function AdminLoginScreen() {
     const result = await login(email.trim(), password);
 
     if (!result.ok) {
-      if (result.locked) {
+      if (result.noAccess) {
+        setError('Dieses Konto hat keinen Zugang zum Admin-Bereich. Die Rolle wird in Supabase vergeben.');
+      } else if (result.unreachable) {
+        setError('Die Anmeldung ist zurzeit nicht möglich (Supabase nicht erreichbar). Bitte später erneut versuchen.');
+      } else if (result.locked) {
         setError(`Zu viele Fehlversuche. Zugang gesperrt für ${result.remainingMinutes} Minute(n). Bitte später erneut versuchen.`);
       } else if (result.attemptsLeft !== undefined && result.attemptsLeft <= 2) {
         setError(`Ungültige Anmeldedaten. Noch ${result.attemptsLeft} Versuch(e) bevor der Zugang vorübergehend gesperrt wird.`);

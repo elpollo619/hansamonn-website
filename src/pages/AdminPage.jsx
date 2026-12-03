@@ -4,7 +4,8 @@ import AdminLoginScreen from '@/components/admin/AdminLoginScreen';
 import AdminPanel from '@/components/admin/AdminPanel';
 
 function AdminContent() {
-  const { isAuthenticated } = useAdminAuth();
+  const { ready, isAuthenticated } = useAdminAuth();
+  if (!ready) return <div className="min-h-screen" style={{ backgroundColor: '#141B25' }} />;
   return isAuthenticated ? <AdminPanel /> : <AdminLoginScreen />;
 }
 
