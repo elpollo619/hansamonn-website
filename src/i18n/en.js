@@ -40,9 +40,9 @@ const en = {
 
   vermietung: {
     meta: {
-      title: 'Apartments for Rent – Hans Amonn AG',
+      title: "Rentals and stays – Hans Amonn AG",
       description:
-        'Modern apartments for rent in Kerzers and surroundings. Hans Amonn AG, your real estate partner since 1968.',
+        "Furnished rooms from one month, N's Hotel in Kerzers, apartments and Casa Reto in Ticino: all rentals of Hans Amonn AG at a glance.",
     },
     hero: {
       title: 'Stay & Live in Kerzers',

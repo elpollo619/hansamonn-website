@@ -37,7 +37,7 @@ const HomePage = () => {
     <>
       <Helmet>
         <title>Hans Amonn AG – Architektur und Wohnraum in Muri bei Bern</title>
-        <meta name="description" content="Familienunternehmen seit 1968: AMONN ARCHITEKTUR plant Neubauten und Umbauten in der Region Bern. Dazu möblierte Zimmer ab einem Monat, das N's Hotel in Kerzers und die Casa Reto im Tessin." />
+        <meta name="description" content="Seit 1968 in Muri bei Bern: Architektur für Neubau und Umbau, möblierte Zimmer ab einem Monat, das N's Hotel in Kerzers und die Casa Reto im Tessin." />
         <meta property="og:type" content="website" />
         <meta property="og:title" content="Hans Amonn AG – Architektur und Wohnraum aus einer Hand" />
         <meta property="og:description" content="Wir planen Gebäude und bieten möblierte Zimmer, ein Hotel und ein Ferienhaus im Tessin an. Seit 1968 in Muri bei Bern." />

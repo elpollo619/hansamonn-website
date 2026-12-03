@@ -7,7 +7,7 @@ const ServicesPage = () => {
     <>
       <Helmet>
         <title>Leistungen - Hans Amonn AG | Architektur & Immobilien</title>
-        <meta name="description" content="Umfassende Architektur- und Immobiliendienstleistungen von Hans Amonn AG. Von der Planung bis zur Bauleitung, Immobilienvermittlung und Projektentwicklung in Muri bei Bern." />
+        <meta name="description" content="Architektur und Immobilien aus einer Hand: Planung, Neubau, Umbau und Bauleitung, dazu Vermietung, Verkauf und Projektentwicklung in der Region Bern." />
       </Helmet>
       
       <Services />

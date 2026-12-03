@@ -11,6 +11,7 @@ import { ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import PageHero from '@/components/PageHero';
 import Model3DSection, { PROJECT_MODELS } from '@/components/Model3DSection';
+import { metaDescription } from '@/lib/seo';
 
 const ProjectDetailPage = () => {
   const { id } = useParams();
@@ -43,7 +44,7 @@ const ProjectDetailPage = () => {
     <>
       <Helmet>
         <title>{project.title} - Hans Amonn AG</title>
-        <meta name="description" content={project.description} />
+        <meta name="description" content={metaDescription(project.description)} />
       </Helmet>
 
       <motion.div

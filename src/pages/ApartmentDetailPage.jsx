@@ -31,6 +31,7 @@ import BeforeAfterSlider from '@/components/BeforeAfterSlider';
 import TerminbuchungForm from '@/components/TerminbuchungForm';
 import PropertyAnfrageForm from '@/components/PropertyAnfrageForm';
 import LocationMap from '@/components/LocationMap';
+import { metaDescription } from '@/lib/seo';
 
 // Normalize a propertiesStore property to the format ApartmentDetailPage expects
 function normalizeStoreProperty(p) {
@@ -804,7 +805,9 @@ const ApartmentDetailPage = () => {
     }
   };
 
-  const pageTitle = `${apt.title} – ${apt.location} | Hans Amonn AG`;
+  // Long addresses make the title too long for search results; then the name alone is enough
+  const fullTitle = `${apt.title} – ${apt.location} | Hans Amonn AG`;
+  const pageTitle = fullTitle.length <= 65 ? fullTitle : `${apt.title} | Hans Amonn AG`;
   const pageUrl   = `https://www.hansamonn.ch/immobilien/${apt.slug}`;
 
   const schemaType = apt.type === 'hotel' ? 'LodgingBusiness'
@@ -858,7 +861,7 @@ const ApartmentDetailPage = () => {
     <>
       <Helmet>
         <title>{pageTitle}</title>
-        <meta name="description" content={apt.description?.slice(0, 160)} />
+        <meta name="description" content={metaDescription(apt.description)} />
         <meta property="og:type" content="website" />
         <meta property="og:title" content={`${apt.title} – Hans Amonn AG`} />
         <meta property="og:description" content={apt.description?.slice(0, 160)} />

@@ -41,9 +41,9 @@ const de = {
   // ─── Vermietung ─────────────────────────────────────────────────
   vermietung: {
     meta: {
-      title: 'Mietwohnungen – Hans Amonn AG',
+      title: "Mieten und übernachten – Hans Amonn AG",
       description:
-        'Moderne Mietwohnungen in Kerzers und Umgebung. Hans Amonn AG, Ihr Partner für Wohnen seit 1968.',
+        "Möblierte Zimmer ab einem Monat, das N's Hotel in Kerzers, Mietwohnungen und die Casa Reto im Tessin: alle Angebote der Hans Amonn AG im Überblick.",
     },
     hero: {
       title: 'Wohnen & Übernachten',

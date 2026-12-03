@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight, Mail, GraduationCap, Award, Briefcase } from 'lu
 import PageHero from '@/components/PageHero';
 import MemberPortrait from '@/components/MemberPortrait';
 import { getMemberBySlug, getVisibleTeam } from '@/data/teamStore';
+import { metaDescription } from '@/lib/seo';
 
 const TeamMemberPage = () => {
   const { slug } = useParams();
@@ -29,7 +30,7 @@ const TeamMemberPage = () => {
         <title>{member.name} – {member.position} | Hans Amonn AG</title>
         <meta
           name="description"
-          content={`${member.name}, ${member.position} bei Hans Amonn AG. ${member.description}`}
+          content={metaDescription(`${member.name}, ${member.position} bei der Hans Amonn AG in Muri bei Bern. ${member.description}`)}
         />
       </Helmet>
 

@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import { ArrowLeft, CheckCircle2, Phone, Mail } from 'lucide-react';
 import { servicesData } from '@/components/servicesData';
 import PageHero from '@/components/PageHero';
+import { metaDescription } from '@/lib/seo';
 
 const ServiceDetailPage = () => {
   const { slug } = useParams();
@@ -24,7 +25,7 @@ const ServiceDetailPage = () => {
     <>
       <Helmet>
         <title>{service.title} - Hans Amonn AG</title>
-        <meta name="description" content={service.shortDescription} />
+        <meta name="description" content={metaDescription(service.shortDescription)} />
       </Helmet>
 
       {/* Hero */}

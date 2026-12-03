@@ -40,9 +40,9 @@ const it = {
 
   vermietung: {
     meta: {
-      title: 'Appartamenti in affitto – Hans Amonn AG',
+      title: "Affitti e soggiorni – Hans Amonn AG",
       description:
-        'Appartamenti moderni in affitto a Kerzers e dintorni. Hans Amonn AG, il vostro partner immobiliare dal 1968.',
+        "Camere arredate da un mese, il N's Hotel a Kerzers, appartamenti e la Casa Reto in Ticino: tutte le nostre offerte di affitto.",
     },
     hero: {
       title: 'Alloggio & Soggiorno',

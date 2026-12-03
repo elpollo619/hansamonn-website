@@ -40,9 +40,9 @@ const es = {
 
   vermietung: {
     meta: {
-      title: 'Apartamentos en alquiler – Hans Amonn AG',
+      title: "Alquiler y estancias – Hans Amonn AG",
       description:
-        'Modernos apartamentos en alquiler en Kerzers y alrededores. Hans Amonn AG, su socio inmobiliario desde 1968.',
+        "Habitaciones amuebladas desde un mes, el N's Hotel en Kerzers, apartamentos y la Casa Reto en el Tesino: todas nuestras ofertas.",
     },
     hero: {
       title: 'Alojamiento & Estancia',

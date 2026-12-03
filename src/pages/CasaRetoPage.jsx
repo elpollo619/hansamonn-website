@@ -73,7 +73,7 @@ export default function CasaRetoPage() {
     <div className="bg-white text-gray-900">
       <Helmet>
         <title>Casa Reto | Ferienhaus mit Seeblick im Tessin | Hans Amonn AG</title>
-        <meta name="description" content="Casa Reto in Gordemo oberhalb von Tenero: Ferienhaus für bis zu 8 Gäste, 4 Schlafzimmer, Garten mit Pergola und Blick auf den Lago Maggiore. Virtueller Rundgang, Verfügbarkeit und Anfrage." />
+        <meta name="description" content="Ferienhaus in Gordemo oberhalb von Tenero für bis zu 8 Gäste: 4 Schlafzimmer, Garten mit Pergola, Blick auf den Lago Maggiore. Freie Daten prüfen und anfragen." />
         <meta property="og:type" content="website" />
         <meta property="og:title" content="Casa Reto, Ferienhaus mit Seeblick im Tessin" />
         <meta property="og:description" content="4 Schlafzimmer, Garten mit Pergola, Holzofen und Blick auf den Lago Maggiore. Für bis zu 8 Gäste." />
