@@ -43,7 +43,8 @@ export const teamMembers = [
     specialization: 'Innovative Materialien, Berechnungen, Nachhaltiges Bauen',
     description: 'Beatriz Soares Araujo bringt als frischgebackene Architektin (Abschluss Juni 2023) neue Energie und innovative Ideen ins Team. Ihre Leidenschaft für neue Materialien und präzise Berechnungen bereichert unsere Projekte mit zukunftsweisenden Lösungen und modernen Ansätzen.',
     icon: Calculator,
-    hasPhoto: false
+    hasPhoto: true,
+    photoUrl: '/images/team/beatriz.jpg'
   },
   {
     id: 5,
