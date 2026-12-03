@@ -56,7 +56,10 @@ const HomePage = () => {
       <Home3D />
       <TestimonialsSection />
       <HomeFirma />
-      <RecentlyViewedSection />
+      {/* Same side margins as the other sections (the row was stuck to the left edge) */}
+      <div className="container mx-auto px-6">
+        <RecentlyViewedSection />
+      </div>
       <HomeKontakt />
     </>
   );

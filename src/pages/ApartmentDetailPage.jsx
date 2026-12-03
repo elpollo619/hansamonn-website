@@ -957,7 +957,7 @@ const ApartmentDetailPage = () => {
       )}
 
       <div className="container mx-auto px-4 sm:px-6 max-w-6xl py-8">
-        <div className="grid lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
 
           {/* ── Main content ── */}
           <div className="lg:col-span-2 space-y-8">
