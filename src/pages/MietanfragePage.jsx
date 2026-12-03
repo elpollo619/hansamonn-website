@@ -4,20 +4,22 @@ import { Phone, Mail } from 'lucide-react';
 import MietanfrageForm from '@/components/MietanfrageForm';
 import { Helmet } from 'react-helmet';
 import PageHero from '@/components/PageHero';
+import { useTranslation } from '@/i18n';
 
 export default function MietanfragePage() {
+  const { tr } = useTranslation();
   return (
     <div className="bg-white min-h-screen">
       <Helmet>
-        <title>Mietanfrage – Hans Amonn AG</title>
-        <meta name="description" content="Senden Sie uns Ihre Mietanfrage. Wir melden uns innerhalb von 24 Stunden mit einer Antwort." />
+        <title>{`${tr('Mietanfrage')} – Hans Amonn AG`}</title>
+        <meta name="description" content={tr('Senden Sie uns Ihre Mietanfrage. Wir melden uns innerhalb von 24 Stunden mit einer Antwort.')} />
       </Helmet>
       {/* Header */}
       <PageHero
-        back={{ to: '/immobilien', label: 'Immobilien' }}
-        eyebrow="Vermietung"
-        title="Mietanfrage stellen"
-        subtitle="Wir antworten innerhalb von 24 Stunden."
+        back={{ to: '/immobilien', label: tr('Immobilien') }}
+        eyebrow={tr('Vermietung')}
+        title={tr('Mietanfrage stellen')}
+        subtitle={tr('Wir antworten innerhalb von 24 Stunden.')}
         size="sm"
       >
         <a

@@ -6,6 +6,7 @@ import { Helmet } from 'react-helmet';
 import { getNormalizedVisibleProperties } from '@/data/propertiesStore';
 import OccupancyBadge from '@/components/OccupancyBadge';
 import PageHero from '@/components/PageHero';
+import { useTranslation } from '@/i18n';
 
 const BRAND = 'var(--brand-color, #1F497D)';
 
@@ -32,6 +33,7 @@ const AptImage = ({ src, alt, className }) => {
 // ─── Single apartment card ─────────────────────────────────────────────────────
 
 const ApartmentCard = ({ item, index }) => {
+  const { tr } = useTranslation();
   const image = item.images?.[0] || { url: '', alt: item.title };
   const detailUrl = item.link || `/immobilien/${item.id}`;
 
@@ -47,14 +49,14 @@ const ApartmentCard = ({ item, index }) => {
       <Link to={detailUrl} className="relative overflow-hidden block aspect-[4/3] bg-gray-100">
         <AptImage
           src={image.url}
-          alt={image.alt || item.title}
+          alt={tr(image.alt || item.title)}
           className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
         />
         {/* Type badge */}
         <div className="absolute top-3 left-3">
           <span className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-white/90 text-gray-800">
             <Home size={11} />
-            Wohnung
+            {tr('Wohnung')}
           </span>
         </div>
 
@@ -64,7 +66,7 @@ const ApartmentCard = ({ item, index }) => {
             <div className="bg-white px-3 py-2">
               <span className="font-bold text-sm text-gray-900">
                 CHF {item.price.toLocaleString('de-CH')}
-                <span className="text-gray-400 font-normal text-xs"> / Mt.</span>
+                <span className="text-gray-400 font-normal text-xs"> {tr('/ Mt.')}</span>
               </span>
             </div>
           </div>
@@ -75,12 +77,12 @@ const ApartmentCard = ({ item, index }) => {
       <div className="p-6 flex flex-col flex-1">
         <div className="flex items-start justify-between gap-2 mb-2">
           <Link to={detailUrl} className="min-w-0 hover:text-[#1F497D] transition-colors">
-            <h3 className="font-display text-xl font-semibold leading-tight">{item.title}</h3>
+            <h3 className="font-display text-xl font-semibold leading-tight">{tr(item.title)}</h3>
           </Link>
           <div className="flex-shrink-0"><OccupancyBadge status={item.occupancy || 'frei'} /></div>
         </div>
         {item.subtitle && (
-          <p className="text-sm text-gray-600 mb-3 leading-relaxed">{item.subtitle}</p>
+          <p className="text-sm text-gray-600 mb-3 leading-relaxed">{tr(item.subtitle)}</p>
         )}
         {item.location && (
           <div className="flex items-center gap-1.5 text-xs text-gray-500 mb-5">
@@ -94,7 +96,7 @@ const ApartmentCard = ({ item, index }) => {
           <div className="flex flex-wrap gap-1.5 mb-4">
             {item.features.slice(0, 3).map((f) => (
               <span key={f} className="text-gray-600 text-xs px-2.5 py-1 border border-gray-200">
-                {f}
+                {tr(f)}
               </span>
             ))}
           </div>
@@ -106,7 +108,7 @@ const ApartmentCard = ({ item, index }) => {
             to={detailUrl}
             className="w-full flex items-center justify-center gap-2 text-white font-semibold py-3 px-6 transition-colors text-sm" style={{ backgroundColor: BRAND }}
           >
-            Details ansehen
+            {tr('Details ansehen')}
             <ArrowRight size={15} />
           </Link>
         </div>
@@ -117,7 +119,9 @@ const ApartmentCard = ({ item, index }) => {
 
 // ─── Empty state ───────────────────────────────────────────────────────────────
 
-const EmptyState = () => (
+const EmptyState = () => {
+  const { tr } = useTranslation();
+  return (
   <motion.div
     initial={{ opacity: 0, y: 24 }}
     animate={{ opacity: 1, y: 0 }}
@@ -125,18 +129,18 @@ const EmptyState = () => (
     className="max-w-lg mx-auto text-center"
   >
     <Home size={34} className="mx-auto mb-6" style={{ color: BRAND }} />
-    <h2 className="display-heading text-2xl md:text-3xl mb-4">Aktuell keine Wohnungen verfügbar</h2>
+    <h2 className="display-heading text-2xl md:text-3xl mb-4">{tr('Aktuell keine Wohnungen verfügbar')}</h2>
     <p className="text-gray-600 leading-relaxed mb-8">
-      Wir haben derzeit keine freien Mietwohnungen. Lassen Sie sich auf unsere Warteliste setzen, wir informieren Sie sobald etwas verfügbar wird.
+      {tr('Wir haben derzeit keine freien Mietwohnungen. Lassen Sie sich auf unsere Warteliste setzen, wir informieren Sie sobald etwas verfügbar wird.')}
     </p>
     <div className="space-y-3">
       <a
         href="mailto:office@reto-amonn.ch?subject=Warteliste%20Wohnung&body=Ich%20m%C3%B6chte%20auf%20die%20Warteliste%20f%C3%BCr%20eine%20Mietwohnung%20gesetzt%20werden."
         className="inline-flex items-center gap-2 text-white font-semibold text-sm px-6 py-3 transition-colors" style={{ backgroundColor: BRAND }}
       >
-        <Bell size={15} /> Auf Warteliste setzen
+        <Bell size={15} /> {tr('Auf Warteliste setzen')}
       </a>
-      <p className="text-xs text-gray-400 mt-2">Wir melden uns, sobald etwas frei wird.</p>
+      <p className="text-xs text-gray-400 mt-2">{tr('Wir melden uns, sobald etwas frei wird.')}</p>
     </div>
 
     <motion.div
@@ -148,42 +152,44 @@ const EmptyState = () => (
     >
       <div className="flex items-center justify-center gap-2 mb-3">
         <Clock size={18} style={{ color: BRAND }} />
-        <span className="font-display text-xl font-semibold text-[#121D2B]">Weitere Apartments folgen</span>
+        <span className="font-display text-xl font-semibold text-[#121D2B]">{tr('Weitere Apartments folgen')}</span>
       </div>
-      <p className="text-sm text-gray-600 leading-relaxed mb-6">Neue Objekte werden laufend ergänzt. Schauen Sie regelmässig vorbei oder kontaktieren Sie uns direkt.</p>
+      <p className="text-sm text-gray-600 leading-relaxed mb-6">{tr('Neue Objekte werden laufend ergänzt. Schauen Sie regelmässig vorbei oder kontaktieren Sie uns direkt.')}</p>
       <Link
         to="/immobilien/anfrage"
         className="inline-flex items-center gap-2 border border-gray-200 text-gray-700 hover:bg-gray-50 font-semibold px-6 py-3 transition-colors text-sm"
       >
-        Zur Mietanfrage <ArrowRight size={14} />
+        {tr('Zur Mietanfrage')} <ArrowRight size={14} />
       </Link>
     </motion.div>
   </motion.div>
-);
+  );
+};
 
 // ─── Page ──────────────────────────────────────────────────────────────────────
 
 export default function ApartmentsPage() {
+  const { tr } = useTranslation();
   const apartments = getNormalizedVisibleProperties().filter((p) => p.type === 'apartment');
 
   return (
     <div className="bg-white">
       <Helmet>
-        <title>Mietwohnungen – Hans Amonn AG</title>
-        <meta name="description" content="Moderne Mietwohnungen in Kerzers und Umgebung. Kontaktieren Sie uns für aktuelle Verfügbarkeit." />
+        <title>{`${tr('Mietwohnungen')} – Hans Amonn AG`}</title>
+        <meta name="description" content={tr('Moderne Mietwohnungen in Kerzers und Umgebung. Kontaktieren Sie uns für aktuelle Verfügbarkeit.')} />
       </Helmet>
 
       {/* Hero */}
       <PageHero
-        back={{ to: '/immobilien', label: 'Immobilien' }}
-        eyebrow="Vermietung"
-        title="Apartments"
+        back={{ to: '/immobilien', label: tr('Immobilien') }}
+        eyebrow={tr('Vermietung')}
+        title={tr('Apartments')}
         subtitle={
           <>
-            Mietwohnungen und Apartments in Kerzers und Umgebung.
+            {tr('Mietwohnungen und Apartments in Kerzers und Umgebung.')}
             {apartments.length > 0 && (
               <span className="ml-2 inline-flex items-center gap-1 border border-white/40 text-white text-sm font-semibold px-2.5 py-0.5 align-middle">
-                {apartments.length} verfügbar
+                {tr('{count} verfügbar', { count: apartments.length })}
               </span>
             )}
           </>

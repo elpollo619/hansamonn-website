@@ -23,7 +23,7 @@ const inputCls =
 const labelCls = 'block text-sm font-semibold text-gray-700 mb-2';
 
 const Contact = () => {
-  const { t } = useTranslation();
+  const { t, tr } = useTranslation();
   const [submitting, setSubmitting] = useState(false);
   const formRef = useRef(null);
   const phone   = getSetting('phone');
@@ -52,8 +52,8 @@ const Contact = () => {
       icon: Clock,
       title: t('common.hours'),
       details: [
-        <><span className="block text-sm text-gray-600">Büro, Montag – Freitag</span>07:30–12:00 und 13:00–17:00</>,
-        <><span className="block mt-2 text-sm text-gray-600">Telefon, Montag – Freitag</span>08:00–12:00 und 13:00–17:00</>,
+        <><span className="block text-sm text-gray-600">{tr('Büro, Montag – Freitag')}</span>{tr('07:30–12:00 und 13:00–17:00')}</>,
+        <><span className="block mt-2 text-sm text-gray-600">{tr('Telefon, Montag – Freitag')}</span>{tr('08:00–12:00 und 13:00–17:00')}</>,
       ],
       note: OFFICE_HOURS.urgent,
     }
@@ -105,8 +105,8 @@ const Contact = () => {
       e.target.reset();
     } catch (err) {
       toast({
-        title: 'Fehler beim Senden',
-        description: err.message || 'Bitte versuchen Sie es erneut.',
+        title: tr('Fehler beim Senden'),
+        description: err.message || tr('Bitte versuchen Sie es erneut.'),
         variant: 'destructive',
       });
     } finally {
@@ -158,7 +158,7 @@ const Contact = () => {
                           )}
                         </p>
                       ))}
-                      {info.note && <p className="mt-2 text-sm text-gray-600 leading-relaxed">{info.note}</p>}
+                      {info.note && <p className="mt-2 text-sm text-gray-600 leading-relaxed">{tr(info.note)}</p>}
                     </div>
                   </motion.div>
                 ))}
@@ -278,7 +278,7 @@ const Contact = () => {
                     onMouseOver={e => !e.currentTarget.disabled && e.currentTarget.style.setProperty('background-color', 'var(--brand-color-dark, #173963)')}
                     onMouseOut={e => e.currentTarget.style.setProperty('background-color', 'var(--brand-color, #1F497D)')}
                   >
-                    {submitting ? 'Wird gesendet…' : t('contact.form.submit')}
+                    {submitting ? tr('Wird gesendet…') : t('contact.form.submit')}
                   </button>
                 </form>
               </div>
@@ -294,12 +294,11 @@ const Contact = () => {
             <div className="lg:col-span-5">
               <p className="eyebrow mb-3">Muri bei Bern</p>
               <h2 className="display-heading text-3xl md:text-4xl">
-                Unser Standort
+                {tr('Unser Standort')}
               </h2>
             </div>
             <p className="lg:col-span-7 text-lg text-gray-600 leading-relaxed">
-              Besuchen Sie uns in unserem Büro in Muri bei Bern. Wir freuen uns auf ein persönliches Gespräch
-              über Ihr Bau- oder Immobilienprojekt.
+              {tr('Besuchen Sie uns in unserem Büro in Muri bei Bern. Wir freuen uns auf ein persönliches Gespräch über Ihr Bau- oder Immobilienprojekt.')}
             </p>
           </motion.div>
 
@@ -313,8 +312,8 @@ const Contact = () => {
                 <p className="text-gray-700 mt-1 leading-relaxed">Blümlisalpstrasse 4<br />3074 Muri bei Bern</p>
               </div>
               <div>
-                <h3 className="text-sm font-semibold text-gray-700 mb-1">Anfahrt</h3>
-                <p className="text-gray-700 leading-relaxed">Parkplätze vorhanden<br />ÖV: Bus Linie 21</p>
+                <h3 className="text-sm font-semibold text-gray-700 mb-1">{tr('Anfahrt')}</h3>
+                <p className="text-gray-700 leading-relaxed">{tr('Parkplätze vorhanden')}<br />{tr('ÖV: Bus Linie 21')}</p>
               </div>
               <div className="md:text-right">
                 <a
@@ -324,7 +323,7 @@ const Contact = () => {
                   className="inline-flex items-center gap-2 px-6 py-3 text-sm text-white font-semibold transition-colors bg-[#1F497D] hover:bg-[#173963]"
                 >
                   <MapPin className="w-4 h-4" />
-                  Route planen
+                  {tr('Route planen')}
                 </a>
               </div>
             </div>
@@ -340,11 +339,10 @@ const Contact = () => {
         >
           <div className="max-w-2xl">
             <h2 className="font-display font-semibold text-3xl md:text-4xl leading-tight mb-5">
-              Bereit für Ihr nächstes Projekt?
+              {tr('Bereit für Ihr nächstes Projekt?')}
             </h2>
             <p className="text-white/70 leading-relaxed text-lg">
-              Architekturplanung, Neubau, Sanierung oder Immobilienvermittlung: Wir begleiten Bau- und
-              Immobilienprojekte in der Region Bern.
+              {tr('Architekturplanung, Neubau, Sanierung oder Immobilienvermittlung: Wir begleiten Bau- und Immobilienprojekte in der Region Bern.')}
             </p>
           </div>
           <div className="flex flex-col sm:flex-row gap-3 shrink-0">
@@ -353,14 +351,14 @@ const Contact = () => {
               className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-white text-gray-900 text-sm font-semibold hover:bg-gray-100 transition-colors"
             >
               <Phone className="w-4 h-4" />
-              Jetzt anrufen
+              {tr('Jetzt anrufen')}
             </a>
             <a
               href="mailto:office@reto-amonn.ch"
               className="inline-flex items-center justify-center gap-2 px-6 py-3 border border-white/40 text-white text-sm font-semibold hover:bg-white/10 transition-colors"
             >
               <Mail className="w-4 h-4" />
-              E-Mail senden
+              {tr('E-Mail senden')}
             </a>
           </div>
         </motion.div>

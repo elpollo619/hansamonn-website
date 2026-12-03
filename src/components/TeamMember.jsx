@@ -3,8 +3,10 @@ import { motion } from 'framer-motion';
 import { Mail, GraduationCap, Award, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import MemberPortrait from '@/components/MemberPortrait';
+import { useTranslation } from '@/i18n';
 
 const TeamMember = ({ member, index }) => {
+  const { tr } = useTranslation();
   const Icon = member.icon ?? null;
 
   return (
@@ -33,7 +35,7 @@ const TeamMember = ({ member, index }) => {
             href={`mailto:${member.email || 'office@reto-amonn.ch'}`}
             onClick={(e) => e.stopPropagation()}
             className="w-10 h-10 bg-white flex items-center justify-center hover:bg-gray-100 transition-colors"
-            title={`E-Mail an ${member.name}`}
+            title={tr('E-Mail an {name}', { name: member.name })}
           >
             <Mail size={16} style={{ color: 'var(--brand-color, #1F497D)' }} />
           </a>
@@ -42,7 +44,7 @@ const TeamMember = ({ member, index }) => {
             className="flex-1 h-10 bg-white px-3 flex items-center justify-center gap-1.5 hover:bg-gray-100 transition-colors text-sm font-semibold"
             style={{ color: 'var(--brand-color, #1F497D)' }}
           >
-            Profil ansehen <ArrowRight size={12} />
+            {tr('Profil ansehen')} <ArrowRight size={12} />
           </Link>
         </div>
       </div>
@@ -50,27 +52,27 @@ const TeamMember = ({ member, index }) => {
       {/* Info */}
       <div className="p-4 sm:p-6 flex flex-col flex-1">
         <h3 className="font-display text-lg sm:text-xl font-semibold leading-tight text-[#121D2B]">{member.name}</h3>
-        <p className="text-[13px] sm:text-sm font-medium leading-snug mt-1 mb-3 sm:mb-4" style={{ color: 'var(--brand-color, #1F497D)' }}>{member.position}</p>
+        <p className="text-[13px] sm:text-sm font-medium leading-snug mt-1 mb-3 sm:mb-4" style={{ color: 'var(--brand-color, #1F497D)' }}>{tr(member.position)}</p>
 
         {(member.education || member.experience) && (
           <div className="space-y-1.5 mb-4 text-xs text-gray-600">
             {member.education && (
               <div className="flex items-center gap-2">
                 <GraduationCap size={13} className="flex-shrink-0 text-gray-400" />
-                <span>{member.education}</span>
+                <span>{tr(member.education)}</span>
               </div>
             )}
             {member.experience && (
               <div className="flex items-center gap-2">
                 <Award size={13} className="flex-shrink-0 text-gray-400" />
-                <span>{member.experience}</span>
+                <span>{tr(member.experience)}</span>
               </div>
             )}
           </div>
         )}
 
         <p className="hidden sm:block text-gray-600 text-sm leading-relaxed line-clamp-3 mb-5">
-          {member.description}
+          {tr(member.description)}
         </p>
 
         <Link
@@ -78,7 +80,7 @@ const TeamMember = ({ member, index }) => {
           className="mt-auto inline-flex items-center gap-1.5 text-[13px] sm:text-sm font-semibold hover:gap-2.5 transition-all"
           style={{ color: 'var(--brand-color, #1F497D)' }}
         >
-          Profil ansehen <ArrowRight size={14} />
+          {tr('Profil ansehen')} <ArrowRight size={14} />
         </Link>
       </div>
     </motion.div>

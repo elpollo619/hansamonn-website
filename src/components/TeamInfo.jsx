@@ -1,5 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import { useTranslation, msg } from '@/i18n';
 
 const BRAND = 'var(--brand-color, #1F497D)';
 
@@ -12,20 +13,21 @@ const fadeUp = {
 
 const PILLARS = [
   {
-    title: 'Familiäre Führung',
-    text: 'Reto und Roberta Amonn führen das Unternehmen gemeinsam mit der Erfahrung und dem Engagement eines echten Familienbetriebs, der Werte wie Vertrauen und Qualität hochhält.',
+    title: msg('Familiäre Führung'),
+    text: msg('Reto und Roberta Amonn führen das Unternehmen gemeinsam mit der Erfahrung und dem Engagement eines echten Familienbetriebs, der Werte wie Vertrauen und Qualität hochhält.'),
   },
   {
-    title: 'Bewährte Partnerschaften',
-    text: 'Martin Brand arbeitet seit fast den Anfängen mit Reto zusammen. Diese langjährige Zusammenarbeit steht für Kontinuität in unseren Projekten.',
+    title: msg('Bewährte Partnerschaften'),
+    text: msg('Martin Brand arbeitet seit fast den Anfängen mit Reto zusammen. Diese langjährige Zusammenarbeit steht für Kontinuität in unseren Projekten.'),
   },
   {
-    title: 'Vielseitige Unterstützung',
-    text: 'Mit Daniel als IT-Support sowie jungen Talenten wie Beatriz, Rayna und Sirin verbinden wir traditionelle Handwerkskunst mit modernster Technologie und umfassenden Service-Lösungen.',
+    title: msg('Vielseitige Unterstützung'),
+    text: msg('Mit Daniel als IT-Support sowie jungen Talenten wie Beatriz, Rayna und Sirin verbinden wir traditionelle Handwerkskunst mit modernster Technologie und umfassenden Service-Lösungen.'),
   },
 ];
 
 const TeamInfo = () => {
+  const { tr } = useTranslation();
 
   return (
     <>
@@ -36,15 +38,11 @@ const TeamInfo = () => {
             <div className="lg:col-span-6 min-w-0">
               <p className="eyebrow mb-3">Hans Amonn AG</p>
               <h2 className="display-heading text-3xl md:text-4xl hyphens-auto break-words">
-                Familienunternehmen mit Herz
+                {tr('Familienunternehmen mit Herz')}
               </h2>
             </div>
             <p className="lg:col-span-6 text-gray-600 leading-relaxed text-lg">
-              Die Hans Amonn AG ist ein echtes Familienunternehmen. Mit Reto und Roberta Amonn an der Spitze,
-              unterstützt von langjährigen Partnern wie Martin Brand und einem vielseitigen Team aus erfahrenen
-              Fachkräften und jungen Talenten, vereinen wir Tradition mit Innovation. Diese
-              familiäre Atmosphäre spiegelt sich in unserer persönlichen Betreuung und dem Engagement für jeden
-              einzelnen Kunden wider.
+              {tr('Die Hans Amonn AG ist ein echtes Familienunternehmen. Mit Reto und Roberta Amonn an der Spitze, unterstützt von langjährigen Partnern wie Martin Brand und einem vielseitigen Team aus erfahrenen Fachkräften und jungen Talenten, vereinen wir Tradition mit Innovation. Diese familiäre Atmosphäre spiegelt sich in unserer persönlichen Betreuung und dem Engagement für jeden einzelnen Kunden wider.')}
             </p>
           </motion.div>
 
@@ -57,9 +55,9 @@ const TeamInfo = () => {
                 className="bg-white border-t-2 border-[#1F497D] p-6 md:p-8"
               >
                 <h3 className="font-display text-xl font-semibold text-[#121D2B] mb-3">
-                  {p.title}
+                  {tr(p.title)}
                 </h3>
-                <p className="text-gray-600 leading-relaxed">{p.text}</p>
+                <p className="text-gray-600 leading-relaxed">{tr(p.text)}</p>
               </motion.div>
             ))}
           </div>
@@ -72,11 +70,10 @@ const TeamInfo = () => {
           <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-8 border-t border-gray-200 pt-12">
             <div className="max-w-2xl">
               <h2 className="display-heading text-3xl md:text-4xl mb-4">
-                Möchten Sie unser Team kennenlernen?
+                {tr('Möchten Sie unser Team kennenlernen?')}
               </h2>
               <p className="text-gray-600 leading-relaxed">
-                Vereinbaren Sie einen Termin für ein persönliches Gespräch und lernen Sie
-                die Menschen hinter Ihren zukünftigen Projekten kennen.
+                {tr('Vereinbaren Sie einen Termin für ein persönliches Gespräch und lernen Sie die Menschen hinter Ihren zukünftigen Projekten kennen.')}
               </p>
             </div>
             <a
@@ -86,7 +83,7 @@ const TeamInfo = () => {
               onMouseOver={e => e.currentTarget.style.setProperty('background-color', 'var(--brand-color-dark, #173963)')}
               onMouseOut={e => e.currentTarget.style.setProperty('background-color', 'var(--brand-color, #1F497D)')}
             >
-              Termin vereinbaren
+              {tr('Termin vereinbaren')}
             </a>
           </div>
         </motion.div>
