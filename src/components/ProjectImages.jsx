@@ -47,6 +47,7 @@ const ProjectImages = ({ project, onImageClick }) => {
                     beforeLabel={item.beforeLabel}
                     afterLabel={item.afterLabel}
                     caption={item.caption}
+                    position={item.position}
                   />
                 </div>
               );

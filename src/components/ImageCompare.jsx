@@ -9,13 +9,15 @@ const Chip = ({ children, side }) => (
   </span>
 );
 
-const ImageCompare = ({ before, after, beforeAlt, afterAlt, beforeLabel = 'Vorher', afterLabel = 'Nachher', caption }) => {
+/** `position`: where the divider starts, in percent from the left (e.g. through the gable when the two photos line up there). */
+const ImageCompare = ({ before, after, beforeAlt, afterAlt, beforeLabel = 'Vorher', afterLabel = 'Nachher', caption, position = 50 }) => {
   return (
     <figure className="m-0">
       <div className="relative aspect-[3/2] overflow-hidden bg-gray-200">
         <ReactCompareSlider
           itemOne={<ReactCompareSliderImage src={before} alt={beforeAlt} />}
           itemTwo={<ReactCompareSliderImage src={after} alt={afterAlt} />}
+          position={position}
           style={{ height: '100%', width: '100%' }}
         />
         <Chip side="left">{beforeLabel}</Chip>

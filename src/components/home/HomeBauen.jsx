@@ -43,15 +43,16 @@ export default function HomeBauen() {
 
           <div className="lg:col-span-7 min-w-0">
             <ImageCompare
-              before="/images/projekte/hoeheweg/bestand-2000-sw.jpg"
-              after="/images/projekte/hoeheweg/drohne-2024-sw.jpg"
+              before="/images/projekte/hoeheweg/vergleich-2000.jpg"
+              after="/images/projekte/hoeheweg/vergleich-2013.jpg"
               beforeLabel="2000"
-              afterLabel="2024"
-              beforeAlt="Höheweg 8 in Muri bei Bern vor dem Umbau, Fachwerkgiebel im Jahr 2000"
-              afterAlt="Höheweg 8 nach dem Umbau, derselbe Giebel 2024 aus der Luft"
+              afterLabel="2013"
+              position={30}
+              beforeAlt="Höheweg 8 in Muri bei Bern vor dem Umbau: Fachwerkgiebel und Laube im Jahr 2000"
+              afterAlt="Höheweg 8 nach dem Umbau: derselbe Giebel von der Strasse aus, 2013"
             />
             <p className="mt-3 text-sm text-gray-600">
-              Höheweg 8 in Muri bei Bern: das Bauernhaus im Jahr 2000 und nach dem Umbau. Ziehen Sie den Regler.
+              Höheweg 8 in Muri bei Bern, von der Strasse aus: das Bauernhaus im Jahr 2000 und nach dem Umbau. Ziehen Sie den Regler.
             </p>
 
             <h3 className="mt-10 text-sm font-semibold text-gray-700">Aktuelle Projekte</h3>
