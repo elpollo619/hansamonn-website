@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { ChevronLeft, ChevronRight, Loader2, AlertCircle, RefreshCw } from 'lucide-react';
 import { useAvailability } from '@/hooks/useAvailability';
+import { useTranslation, msg } from '@/i18n';
 
-const WEEKDAYS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+const WEEKDAYS = [msg('Mo'), msg('Di'), msg('Mi'), msg('Do'), msg('Fr'), msg('Sa'), msg('So')];
 const MONTHS = [
-  'Januar', 'Februar', 'März', 'April', 'Mai', 'Juni',
-  'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember',
+  msg('Januar'), msg('Februar'), msg('März'), msg('April'), msg('Mai'), msg('Juni'),
+  msg('Juli'), msg('August'), msg('September'), msg('Oktober'), msg('November'), msg('Dezember'),
 ];
 
 function toStr(y, m, d) {
@@ -13,6 +14,7 @@ function toStr(y, m, d) {
 }
 
 function MonthGrid({ year, month, isBlocked, todayStr }) {
+  const { tr } = useTranslation();
   const firstDow  = new Date(year, month, 1).getDay();          // 0=Sun
   const startOffset = (firstDow + 6) % 7;                       // Mon-based offset
   const daysInMonth = new Date(year, month + 1, 0).getDate();
@@ -23,14 +25,14 @@ function MonthGrid({ year, month, isBlocked, todayStr }) {
   return (
     <div>
       <p className="text-center text-sm font-bold text-gray-800 mb-3">
-        {MONTHS[month]} {year}
+        {tr(MONTHS[month])} {year}
       </p>
 
       {/* Weekday headers */}
       <div className="grid grid-cols-7 mb-1">
         {WEEKDAYS.map((d) => (
           <div key={d} className="text-center text-[10px] font-semibold text-gray-400 py-1">
-            {d}
+            {tr(d)}
           </div>
         ))}
       </div>
@@ -73,6 +75,7 @@ function MonthGrid({ year, month, isBlocked, todayStr }) {
  * @prop {string}          icalUrl  - Legacy single-URL prop (still supported)
  */
 export default function AvailabilityCalendar({ icalUrls, icalUrl }) {
+  const { tr } = useTranslation();
   const urls = icalUrls ?? (icalUrl ? [icalUrl] : []);
   const [offset, setOffset] = useState(0); // months from current
   const { loading, error, isBlocked } = useAvailability(urls);
@@ -91,7 +94,7 @@ export default function AvailabilityCalendar({ icalUrls, icalUrl }) {
       <div className="flex items-center justify-between mb-4">
         <h4 className="text-sm font-bold text-gray-800 flex items-center gap-2">
           <span className="w-6 h-6 rounded-lg bg-gray-100 flex items-center justify-center text-sm">📅</span>
-          Verfügbarkeit
+          {tr('Verfügbarkeit')}
         </h4>
         <div className="flex items-center gap-1">
           {loading && <Loader2 size={13} className="animate-spin text-gray-400 mr-1" />}
@@ -99,14 +102,14 @@ export default function AvailabilityCalendar({ icalUrls, icalUrl }) {
             onClick={() => setOffset((o) => Math.max(0, o - 1))}
             disabled={offset === 0}
             className="p-1.5 rounded-lg hover:bg-gray-100 disabled:opacity-30 transition-colors"
-            aria-label="Vorheriger Monat"
+            aria-label={tr('Vorheriger Monat')}
           >
             <ChevronLeft size={15} />
           </button>
           <button
             onClick={() => setOffset((o) => o + 1)}
             className="p-1.5 rounded-lg hover:bg-gray-100 transition-colors"
-            aria-label="Nächster Monat"
+            aria-label={tr('Nächster Monat')}
           >
             <ChevronRight size={15} />
           </button>
@@ -117,12 +120,12 @@ export default function AvailabilityCalendar({ icalUrls, icalUrl }) {
       {loading ? (
         <div className="flex flex-col items-center justify-center py-10 gap-3 text-gray-400">
           <Loader2 size={22} className="animate-spin" />
-          <span className="text-sm">Lade Verfügbarkeit…</span>
+          <span className="text-sm">{tr('Lade Verfügbarkeit…')}</span>
         </div>
       ) : error ? (
         <div className="flex items-start gap-2 text-sm text-gray-700 bg-gray-50 border border-gray-200 px-4 py-3">
           <AlertCircle size={15} className="flex-shrink-0 mt-0.5" />
-          <span>Verfügbarkeit konnte nicht geladen werden. Bitte versuchen Sie es später erneut.</span>
+          <span>{tr('Verfügbarkeit konnte nicht geladen werden. Bitte versuchen Sie es später erneut.')}</span>
         </div>
       ) : (
         <div className="space-y-6">
@@ -143,23 +146,23 @@ export default function AvailabilityCalendar({ icalUrls, icalUrl }) {
         <div className="flex items-center gap-5 mt-5 pt-4 border-t border-gray-100">
           <div className="flex items-center gap-1.5">
             <div className="w-3 h-3 rounded bg-gray-200 border border-gray-300" />
-            <span className="text-xs text-gray-500">Verfügbar</span>
+            <span className="text-xs text-gray-500">{tr('Verfügbar')}</span>
           </div>
           <div className="flex items-center gap-1.5">
             <div className="w-3 h-3 rounded bg-red-50 border border-red-200" />
-            <span className="text-xs text-gray-500">Gebucht</span>
+            <span className="text-xs text-gray-500">{tr('Gebucht')}</span>
           </div>
           <div className="flex items-center gap-1.5">
             <div className="w-3 h-3 rounded bg-gray-100 border border-gray-200" />
-            <span className="text-xs text-gray-500">Vergangen</span>
+            <span className="text-xs text-gray-500">{tr('Vergangen')}</span>
           </div>
         </div>
       )}
 
       <p className="text-[10px] text-gray-500 mt-3 text-center">
         {urls.length > 1
-          ? `Synchronisiert mit ${urls.length} Plattformen · Airbnb · Booking.com · Fewo-direkt`
-          : 'Synchronisiert mit Airbnb · Booking.com · Alle Plattformen'}
+          ? tr('Synchronisiert mit {count} Plattformen · Airbnb · Booking.com · Fewo-direkt', { count: urls.length })
+          : tr('Synchronisiert mit Airbnb · Booking.com · Alle Plattformen')}
       </p>
     </div>
   );

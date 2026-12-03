@@ -1,6 +1,8 @@
 import React from 'react';
+import { useTranslation } from '@/i18n';
 
 const ProjectGallery = ({ project, onImageClick }) => {
+  const { tr } = useTranslation();
   const gallery = project.gallery || [];
   const mainImage = gallery.find(item => item.type === 'image');
   const sideImages = gallery.filter(item => item.type === 'image').slice(1, 3);
@@ -14,7 +16,7 @@ const ProjectGallery = ({ project, onImageClick }) => {
           <div className="relative overflow-hidden h-72 md:h-96 lg:h-[30rem] cursor-pointer group bg-gray-100" onClick={() => onImageClick(mainImage.url)}>
             <img
               src={mainImage.url}
-              alt={mainImage.alt}
+              alt={tr(mainImage.alt)}
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
               loading="lazy"
               decoding="async"
@@ -27,7 +29,7 @@ const ProjectGallery = ({ project, onImageClick }) => {
             <div key={index} className="relative overflow-hidden h-40 md:h-48 lg:h-auto cursor-pointer group bg-gray-100" onClick={() => onImageClick(image.url)}>
               <img
                 src={image.url}
-                alt={image.alt}
+                alt={tr(image.alt)}
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                 loading="lazy"
                 decoding="async"

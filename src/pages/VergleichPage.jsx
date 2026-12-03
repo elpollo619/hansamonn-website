@@ -6,6 +6,7 @@ import { ArrowLeft, Check, X, RotateCcw, GitCompare } from 'lucide-react';
 import { useComparison } from '@/context/ComparisonContext';
 import PageHero from '@/components/PageHero';
 import { getPropertyById, getNormalizedVisibleProperties } from '@/data/propertiesStore';
+import { useTranslation, msg } from '@/i18n';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -27,17 +28,21 @@ function getImageSrc(prop) {
   return first.url || null;
 }
 
-function formatPrice(prop) {
+function formatPrice(prop, tr) {
   if (!prop) return '—';
   const price = prop.priceFrom || prop.price;
-  if (!price) return 'Auf Anfrage';
-  const period = prop.pricePeriod || 'Mt.';
+  if (!price) return tr('Auf Anfrage');
+  const period = tr(prop.pricePeriod || 'Mt.');
   return `CHF ${price.toLocaleString('de-CH')} / ${period}`;
 }
 
 function getStatus(prop) {
   return prop?.status || '—';
 }
+
+// Status and type values from the admin area are shown as they are; marked here for translation
+const SHOWN_VALUES = [msg('verfügbar'), msg('nicht-verfügbar'), msg('frei'), msg('reserviert'), msg('vermietet'), msg('ferienhaus')];
+const shownValue = (value, tr) => (SHOWN_VALUES.includes(value) ? tr(value) : value);
 
 function getFeatures(prop) {
   return Array.isArray(prop?.features) ? prop.features : [];
@@ -78,6 +83,7 @@ function FeatureCell({ hasFeature }) {
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 const VergleichPage = () => {
+  const { tr } = useTranslation();
   const { compared, clearComparison } = useComparison();
 
   const properties = compared.map(getPropertyData);
@@ -88,14 +94,14 @@ const VergleichPage = () => {
   return (
     <>
       <Helmet>
-        <title>Objektvergleich | Hans Amonn AG</title>
-        <meta name="description" content="Vergleichen Sie unsere Mietobjekte direkt nebeneinander." />
+        <title>{`${tr('Objektvergleich')} | Hans Amonn AG`}</title>
+        <meta name="description" content={tr('Vergleichen Sie unsere Mietobjekte direkt nebeneinander.')} />
       </Helmet>
 
       {/* Hero */}
       <PageHero
-        title="Objektvergleich"
-        back={{ to: '/immobilien/vermietung', label: 'Zurück zu Vermietung' }}
+        title={tr('Objektvergleich')}
+        back={{ to: '/immobilien/vermietung', label: tr('Zurück zu Vermietung') }}
         size="sm"
       >
         {compared.length > 0 && (
@@ -104,7 +110,7 @@ const VergleichPage = () => {
             className="inline-flex items-center gap-2 bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 px-6 py-3 text-sm font-semibold transition-colors"
           >
             <RotateCcw size={14} />
-            Zurücksetzen
+            {tr('Zurücksetzen')}
           </button>
         )}
       </PageHero>
@@ -121,11 +127,10 @@ const VergleichPage = () => {
               <GitCompare size={28} style={{ color: 'var(--brand-color, #1F497D)' }} />
             </div>
             <h2 className="font-display text-2xl md:text-3xl font-semibold text-[#121D2B] leading-tight mb-4">
-              Bitte wählen Sie mindestens 2 Objekte zum Vergleichen aus
+              {tr('Bitte wählen Sie mindestens 2 Objekte zum Vergleichen aus')}
             </h2>
             <p className="text-gray-600 mb-8 leading-relaxed">
-              Gehen Sie zurück zur Übersicht und klicken Sie bei den gewünschten Objekten auf
-              «Vergleichen».
+              {tr('Gehen Sie zurück zur Übersicht und klicken Sie bei den gewünschten Objekten auf «Vergleichen».')}
             </p>
             <Link
               to="/immobilien/vermietung"
@@ -135,7 +140,7 @@ const VergleichPage = () => {
               onMouseOut={e => e.currentTarget.style.setProperty('background-color', 'var(--brand-color, #1F497D)')}
             >
               <ArrowLeft size={14} />
-              Zur Übersicht
+              {tr('Zur Übersicht')}
             </Link>
           </motion.div>
         ) : (
@@ -162,18 +167,18 @@ const VergleichPage = () => {
                           {imgSrc ? (
                             <img
                               src={imgSrc}
-                              alt={prop.name || prop.title}
+                              alt={tr(prop.name || prop.title)}
                               className="w-full max-w-[200px] aspect-[4/3] object-cover"
                               loading="lazy"
                               decoding="async"
                             />
                           ) : (
                             <div className="w-full max-w-[200px] aspect-[4/3] surface-warm flex items-center justify-center">
-                              <span className="text-gray-500 text-xs">Kein Bild</span>
+                              <span className="text-gray-500 text-xs">{tr('Kein Bild')}</span>
                             </div>
                           )}
                           <span className="font-display text-lg font-semibold text-[#121D2B] text-center leading-tight">
-                            {prop.name || prop.title}
+                            {tr(prop.name || prop.title)}
                           </span>
                         </div>
                       </th>
@@ -185,17 +190,17 @@ const VergleichPage = () => {
               <tbody className="divide-y divide-gray-100 border-t border-gray-200">
                 {/* Typ */}
                 <tr className="surface-warm">
-                  <td className={ROW_LABEL_CLASS}>Typ</td>
+                  <td className={ROW_LABEL_CLASS}>{tr('Typ')}</td>
                   {properties.map((prop, i) => (
                     <td key={i} className={CELL_CLASS}>
-                      {prop?.type || '—'}
+                      {shownValue(prop?.type || '—', tr)}
                     </td>
                   ))}
                 </tr>
 
                 {/* Standort */}
                 <tr>
-                  <td className={ROW_LABEL_CLASS}>Standort</td>
+                  <td className={ROW_LABEL_CLASS}>{tr('Standort')}</td>
                   {properties.map((prop, i) => (
                     <td key={i} className={CELL_CLASS}>
                       {prop?.location || prop?.address || '—'}
@@ -205,17 +210,17 @@ const VergleichPage = () => {
 
                 {/* Preis */}
                 <tr className="surface-warm">
-                  <td className={ROW_LABEL_CLASS}>Preis</td>
+                  <td className={ROW_LABEL_CLASS}>{tr('Preis')}</td>
                   {properties.map((prop, i) => (
                     <td key={i} className={`${CELL_CLASS} font-semibold text-gray-800`}>
-                      {formatPrice(prop)}
+                      {formatPrice(prop, tr)}
                     </td>
                   ))}
                 </tr>
 
                 {/* Zimmer / Grösse */}
                 <tr>
-                  <td className={ROW_LABEL_CLASS}>Grösse</td>
+                  <td className={ROW_LABEL_CLASS}>{tr('Grösse')}</td>
                   {properties.map((prop, i) => (
                     <td key={i} className={CELL_CLASS}>
                       {prop?.size ? `${prop.size} m²` : '—'}
@@ -225,7 +230,7 @@ const VergleichPage = () => {
 
                 {/* Verfügbarkeit */}
                 <tr className="surface-warm">
-                  <td className={ROW_LABEL_CLASS}>Verfügbarkeit</td>
+                  <td className={ROW_LABEL_CLASS}>{tr('Verfügbarkeit')}</td>
                   {properties.map((prop, i) => {
                     const status = getStatus(prop);
                     const isAvail = status === 'verfügbar';
@@ -238,7 +243,7 @@ const VergleichPage = () => {
                               : 'bg-white border border-gray-100 text-gray-500'
                           }`}
                         >
-                          {status}
+                          {shownValue(status, tr)}
                         </span>
                       </td>
                     );
@@ -252,14 +257,14 @@ const VergleichPage = () => {
                       colSpan={colCount + 1}
                       className="pt-10 pb-3 pl-3 eyebrow"
                     >
-                      Ausstattung
+                      {tr('Ausstattung')}
                     </td>
                   </tr>
                 )}
 
                 {allFeatures.map((feature, fi) => (
                   <tr key={feature} className={fi % 2 === 0 ? 'surface-warm' : ''}>
-                    <td className={ROW_LABEL_CLASS}>{feature}</td>
+                    <td className={ROW_LABEL_CLASS}>{tr(feature)}</td>
                     {properties.map((prop, i) => (
                       <FeatureCell
                         key={i}
@@ -284,7 +289,7 @@ const VergleichPage = () => {
                           onMouseOver={e => e.currentTarget.style.setProperty('background-color', 'var(--brand-color-dark, #173963)')}
                           onMouseOut={e => e.currentTarget.style.setProperty('background-color', 'var(--brand-color, #1F497D)')}
                         >
-                          Details
+                          {tr('Details')}
                         </Link>
                       </td>
                     );

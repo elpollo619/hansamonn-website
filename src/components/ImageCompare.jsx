@@ -1,5 +1,6 @@
 import React from 'react';
 import { ReactCompareSlider, ReactCompareSliderImage } from 'react-compare-slider';
+import { useTranslation } from '@/i18n';
 
 const Chip = ({ children, side }) => (
   <span
@@ -10,7 +11,8 @@ const Chip = ({ children, side }) => (
 );
 
 /** `position`: where the divider starts, in percent from the left (e.g. through the gable when the two photos line up there). */
-const ImageCompare = ({ before, after, beforeAlt, afterAlt, beforeLabel = 'Vorher', afterLabel = 'Nachher', caption, position = 50 }) => {
+const ImageCompare = ({ before, after, beforeAlt, afterAlt, beforeLabel, afterLabel, caption, position = 50 }) => {
+  const { tr } = useTranslation();
   return (
     <figure className="m-0">
       <div className="relative aspect-[3/2] overflow-hidden bg-gray-200">
@@ -20,8 +22,8 @@ const ImageCompare = ({ before, after, beforeAlt, afterAlt, beforeLabel = 'Vorhe
           position={position}
           style={{ height: '100%', width: '100%' }}
         />
-        <Chip side="left">{beforeLabel}</Chip>
-        <Chip side="right">{afterLabel}</Chip>
+        <Chip side="left">{beforeLabel ?? tr('Vorher')}</Chip>
+        <Chip side="right">{afterLabel ?? tr('Nachher')}</Chip>
       </div>
       {caption && <figcaption className="mt-2 text-xs text-gray-600">{caption}</figcaption>}
     </figure>

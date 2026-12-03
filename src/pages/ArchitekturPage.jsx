@@ -12,6 +12,7 @@ import BlueprintBuilding from '@/components/BlueprintBuilding';
 import TiltCard from '@/components/TiltCard';
 import Model3DSection from '@/components/Model3DSection';
 import ProjectCover from '@/components/ProjectCover';
+import { useTranslation } from '@/i18n';
 
 const BRAND = 'var(--brand-color, #1F497D)';
 const HERO_IMAGE = '/images/ns-hotel/drohne-1.jpg';
@@ -27,11 +28,12 @@ const fadeUp = {
 };
 
 const ArchitekturPage = () => {
+  const { tr } = useTranslation();
   return (
     <div className="bg-white text-gray-900">
       <Helmet>
-        <title>Architektur – Hans Amonn AG</title>
-        <meta name="description" content="AMONN ARCHITEKTUR: Planung, Neubauten, Sanierungen und Projektbegleitung in der Region Bern. Seit über 55 Jahren." />
+        <title>{`${tr('Architektur')} – Hans Amonn AG`}</title>
+        <meta name="description" content={tr('AMONN ARCHITEKTUR: Planung, Neubauten, Sanierungen und Projektbegleitung in der Region Bern. Seit über 55 Jahren.')} />
       </Helmet>
 
       {/* ── Hero ────────────────────────────────────────────────── */}
@@ -39,8 +41,10 @@ const ArchitekturPage = () => {
         image={HERO_IMAGE}
         size="lg"
         eyebrow={<AmonnLogo variant="architektur" size="md" color="#fff" lightColor="rgba(255,255,255,0.75)" />}
-        title={<>Architektur mit <br />Verantwortung.</>}
-        subtitle="Von der ersten Skizze bis zur Schlüsselübergabe, wir begleiten Bauvorhaben mit Erfahrung, Präzision und gestalterischem Anspruch. Seit über 55 Jahren in Muri bei Bern."
+        title={<>{tr('Architektur mit \nVerantwortung.').split('\n').map((line, i) => (
+          <React.Fragment key={line}>{i > 0 && <br />}{line}</React.Fragment>
+        ))}</>}
+        subtitle={tr('Von der ersten Skizze bis zur Schlüsselübergabe, wir begleiten Bauvorhaben mit Erfahrung, Präzision und gestalterischem Anspruch. Seit über 55 Jahren in Muri bei Bern.')}
         overlay={
           <BlueprintLines className="pointer-events-none absolute right-[-10%] top-20 w-[90%] opacity-25 text-blue-100 md:right-[2%] md:top-1/2 md:-translate-y-1/2 md:w-[46%] md:opacity-60" />
         }
@@ -57,9 +61,9 @@ const ArchitekturPage = () => {
             className="flex items-end justify-between gap-6 mb-10"
           >
             <div>
-              <p className="eyebrow mb-3">Leistungen</p>
+              <p className="eyebrow mb-3">{tr('Leistungen')}</p>
               <h2 className="display-heading text-3xl md:text-4xl">
-                Was wir anbieten
+                {tr('Was wir anbieten')}
               </h2>
             </div>
             <Link
@@ -67,7 +71,7 @@ const ArchitekturPage = () => {
               className="hidden md:inline-flex items-center gap-2 text-sm font-semibold hover:gap-3 transition-all"
               style={{ color: BRAND }}
             >
-              Alle Leistungen <ArrowRight size={15} />
+              {tr('Alle Leistungen')} <ArrowRight size={15} />
             </Link>
           </motion.div>
 
@@ -93,12 +97,12 @@ const ArchitekturPage = () => {
                       className="text-gray-300 group-hover:translate-x-1 transition-transform"
                     />
                   </div>
-                  <h3 className="font-display text-2xl font-semibold text-[#121D2B] mb-3 break-words hyphens-auto">{s.title}</h3>
-                  <p className="text-gray-600 leading-relaxed">{s.shortDescription}</p>
+                  <h3 className="font-display text-2xl font-semibold text-[#121D2B] mb-3 break-words hyphens-auto">{tr(s.title)}</h3>
+                  <p className="text-gray-600 leading-relaxed">{tr(s.shortDescription)}</p>
                   <div className="flex flex-wrap gap-2 mt-6">
                     {s.features.map((f) => (
                       <span key={f} className="text-[13px] text-gray-600 bg-gray-100 px-2.5 py-1">
-                        {f}
+                        {tr(f)}
                       </span>
                     ))}
                   </div>
@@ -110,14 +114,14 @@ const ArchitekturPage = () => {
 
           <div className="mt-6 md:hidden">
             <Link to="/leistungen" className="inline-flex items-center gap-2 text-sm font-semibold" style={{ color: BRAND }}>
-              Alle Leistungen <ArrowRight size={15} />
+              {tr('Alle Leistungen')} <ArrowRight size={15} />
             </Link>
           </div>
         </div>
       </section>
 
       {/* ── Interaktive Modelle (A14 + A12) ─────────────────────── */}
-      <Model3DSection ids={['a14']} eyebrow="N's Hotel in 3D" title="Aus unseren Plänen" className="bg-white" />
+      <Model3DSection ids={['a14']} eyebrow={tr("N's Hotel in 3D")} title={tr('Aus unseren Plänen')} className="bg-white" />
 
       {/* ── Projekte ─────────────────────────────────────────────── */}
       <section className="surface-warm py-20 md:py-24">
@@ -127,9 +131,9 @@ const ArchitekturPage = () => {
             className="flex items-end justify-between gap-6 mb-10"
           >
             <div>
-              <p className="eyebrow mb-3">Referenzen</p>
+              <p className="eyebrow mb-3">{tr('Referenzen')}</p>
               <h2 className="display-heading text-3xl md:text-4xl">
-                Ausgewählte Projekte
+                {tr('Ausgewählte Projekte')}
               </h2>
             </div>
             <Link
@@ -137,7 +141,7 @@ const ArchitekturPage = () => {
               className="hidden md:inline-flex items-center gap-2 text-sm font-semibold hover:gap-3 transition-all"
               style={{ color: BRAND }}
             >
-              Alle Projekte <ArrowRight size={15} />
+              {tr('Alle Projekte')} <ArrowRight size={15} />
             </Link>
           </motion.div>
 
@@ -158,7 +162,7 @@ const ArchitekturPage = () => {
                   <div className="aspect-[4/3] overflow-hidden bg-gray-100">
                     <ProjectCover
                       src={p.coverImage}
-                      alt={p.title}
+                      alt={tr(p.title)}
                       className="transition-transform duration-700 group-hover:scale-105"
                     />
                   </div>
@@ -167,7 +171,7 @@ const ArchitekturPage = () => {
                       {p.year} · {p.category}
                     </p>
                     <h3 className="font-display text-xl font-semibold text-[#121D2B]">
-                      {p.title}
+                      {tr(p.title)}
                     </h3>
                     <p className="text-sm text-gray-500 mt-1">{p.location}</p>
                   </div>
@@ -179,7 +183,7 @@ const ArchitekturPage = () => {
 
           <div className="mt-6 md:hidden">
             <Link to="/projekte" className="inline-flex items-center gap-2 text-sm font-semibold" style={{ color: BRAND }}>
-              Alle Projekte <ArrowRight size={15} />
+              {tr('Alle Projekte')} <ArrowRight size={15} />
             </Link>
           </div>
         </div>
