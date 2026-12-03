@@ -254,7 +254,7 @@ export default function CasaRetoTour() {
       </ol>
 
       {lightbox !== null && (
-        <Lightbox images={current.images.map((im) => ({ ...im, alt: tr(im.alt) }))} initialIndex={lightbox} onClose={() => setLightbox(null)} />
+        <Lightbox images={current.images} initialIndex={lightbox} onClose={() => setLightbox(null)} />
       )}
     </div>
   );

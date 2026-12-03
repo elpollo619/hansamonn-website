@@ -223,10 +223,10 @@ export default function NsHotelPage() {
 
           <motion.div {...fadeUp} className="lg:col-span-7 grid grid-cols-6 grid-rows-2 gap-3 h-[420px] md:h-[520px]">
             {[
-              { url: `${IMG}/lounge.jpg`,        alt: tr('Lounge'),            cls: 'col-span-4 row-span-1' },
-              { url: `${IMG}/detail-blumen.jpg`, alt: tr('Essbereich'),        cls: 'col-span-2 row-span-2' },
-              { url: `${IMG}/schliessfaecher.jpg`, alt: tr('Self-Check-in Schliessfächer'), cls: 'col-span-2 row-span-1' },
-              { url: `${IMG}/kochnische.jpg`,    alt: tr('Kochnische'),        cls: 'col-span-2 row-span-1' },
+              { url: `${IMG}/lounge.jpg`,        alt: msg('Lounge'),            cls: 'col-span-4 row-span-1' },
+              { url: `${IMG}/detail-blumen.jpg`, alt: msg('Essbereich'),        cls: 'col-span-2 row-span-2' },
+              { url: `${IMG}/schliessfaecher.jpg`, alt: msg('Self-Check-in Schliessfächer'), cls: 'col-span-2 row-span-1' },
+              { url: `${IMG}/kochnische.jpg`,    alt: msg('Kochnische'),        cls: 'col-span-2 row-span-1' },
             ].map((img, i, arr) => (
               <button
                 key={img.url}
@@ -234,7 +234,7 @@ export default function NsHotelPage() {
                 onClick={() => setLightbox({ images: arr, index: i })}
                 className={`${img.cls} relative overflow-hidden group bg-gray-100`}
               >
-                <img src={img.url} alt={img.alt} loading="lazy"
+                <img src={img.url} alt={tr(img.alt)} loading="lazy"
                   className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
               </button>
             ))}
@@ -281,7 +281,7 @@ export default function NsHotelPage() {
             >
               <button
                 type="button"
-                onClick={() => setLightbox({ images: room.images.map((img) => ({ ...img, alt: tr(img.alt) })), index: 0 })}
+                onClick={() => setLightbox({ images: room.images, index: 0 })}
                 className="lg:col-span-8 relative overflow-hidden group bg-gray-200 aspect-[3/2]"
               >
                 <img src={room.images[0].url} alt={tr(room.images[0].alt)}
@@ -299,7 +299,7 @@ export default function NsHotelPage() {
                     <button
                       key={img.url + i}
                       type="button"
-                      onClick={() => setLightbox({ images: room.images.map((im) => ({ ...im, alt: tr(im.alt) })), index: i + 1 })}
+                      onClick={() => setLightbox({ images: room.images, index: i + 1 })}
                       className="relative overflow-hidden group bg-gray-200 aspect-[3/2]"
                     >
                       <img src={img.url} alt={tr(img.alt)} loading="lazy"
@@ -375,8 +375,8 @@ export default function NsHotelPage() {
           </motion.div>
           <div className="grid md:grid-cols-2 gap-3">
             {[
-              { url: `${IMG}/drohne-2.jpg`, alt: tr("Luftaufnahme N's Hotel Kerzers") },
-              { url: `${IMG}/drohne-1.jpg`, alt: tr("Luftaufnahme Allmendstrasse Kerzers") },
+              { url: `${IMG}/drohne-2.jpg`, alt: msg("Luftaufnahme N's Hotel Kerzers") },
+              { url: `${IMG}/drohne-1.jpg`, alt: msg("Luftaufnahme Allmendstrasse Kerzers") },
             ].map((img, i, arr) => (
               <motion.button
                 key={img.url}
@@ -385,7 +385,7 @@ export default function NsHotelPage() {
                 onClick={() => setLightbox({ images: arr, index: i })}
                 className="relative overflow-hidden group aspect-[16/9] bg-gray-100"
               >
-                <img src={img.url} alt={img.alt} loading="lazy"
+                <img src={img.url} alt={tr(img.alt)} loading="lazy"
                   className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
               </motion.button>
             ))}
