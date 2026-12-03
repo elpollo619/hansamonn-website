@@ -1,34 +1,75 @@
-import React, { createContext, useContext, useState, useCallback } from 'react';
+import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
 import de from './de';
 
+// In the order the office wants them offered: German first, then French, Italian, English,
+// Portuguese and Spanish
 export const LANGUAGES = [
   { code: 'de', label: 'DE', flag: '🇩🇪', name: 'Deutsch' },
   { code: 'fr', label: 'FR', flag: '🇫🇷', name: 'Français' },
   { code: 'it', label: 'IT', flag: '🇮🇹', name: 'Italiano' },
   { code: 'en', label: 'EN', flag: '🇬🇧', name: 'English' },
-  { code: 'es', label: 'ES', flag: '🇪🇸', name: 'Español' },
   { code: 'pt', label: 'PT', flag: '🇵🇹', name: 'Português' },
+  { code: 'es', label: 'ES', flag: '🇪🇸', name: 'Español' },
 ];
 
-// German is always bundled (default and fallback); the other languages load on demand,
-// so every visitor downloads only the language they read.
+/*
+ * Two kinds of texts:
+ * - t('vermietung.card.rooms'): named texts in ./de.js, ./fr.js, … (menu, footer, rental pages)
+ * - tr('Unterkunft finden'): the German text written in the page itself. Its translations are
+ *   in ./texts/<language>.json, keyed by that German text. A text without a translation stays
+ *   German, so changing a German text never breaks a page; `npm run i18n` lists what is missing.
+ *
+ * German is always bundled (default and fallback); the other languages load on demand,
+ * so every visitor downloads only the language they read.
+ */
 const translations = { de };
+const phrases = {};
 const LOADERS = {
-  fr: () => import('./fr'),
-  it: () => import('./it'),
-  en: () => import('./en'),
-  es: () => import('./es'),
-  pt: () => import('./pt'),
+  fr: () => Promise.all([import('./fr'), import('./texts/fr.json')]),
+  it: () => Promise.all([import('./it'), import('./texts/it.json')]),
+  en: () => Promise.all([import('./en'), import('./texts/en.json')]),
+  pt: () => Promise.all([import('./pt'), import('./texts/pt.json')]),
+  es: () => Promise.all([import('./es'), import('./texts/es.json')]),
 };
 const CODES = ['de', ...Object.keys(LOADERS)];
+
+/** Line breaks and double spaces in a German text do not matter when looking it up */
+export const normalizeText = (s) => s.replace(/\s+/g, ' ').trim();
 
 /** Loads a language (once). Resolves when its texts are available; falls back to German. */
 export function loadLanguage(code) {
   if (translations[code] || !LOADERS[code]) return Promise.resolve();
   return LOADERS[code]()
-    .then((m) => { translations[code] = m.default; })
+    .then(([named, texts]) => {
+      const index = new Map();
+      for (const [german, translated] of Object.entries(texts.default || {})) {
+        if (translated) index.set(normalizeText(german), translated);
+      }
+      phrases[code] = index;
+      translations[code] = named.default;
+    })
     .catch(() => {});
 }
+
+const fill = (text, vars) =>
+  vars ? text.replace(/\{(\w+)\}/g, (match, name) => (name in vars ? String(vars[name]) : match)) : text;
+
+/**
+ * The text in the given language: tr-style lookup outside React (data helpers, page titles).
+ * `vars` fill placeholders: translate('fr', 'Ab CHF {price} pro Monat', { price: 900 }).
+ */
+export function translate(lang, text, vars) {
+  if (typeof text !== 'string' || !text) return text;
+  if (typeof window !== 'undefined' && window.__trSeen) window.__trSeen.add(normalizeText(text));
+  const hit = lang !== 'de' ? phrases[lang]?.get(normalizeText(text)) : undefined;
+  return fill(hit || text, vars);
+}
+
+/**
+ * Marks a German text where it is defined (a list at the top of a file), so `npm run i18n`
+ * finds it; the place that shows it translates it with tr(): msg('Unterkunft finden').
+ */
+export const msg = (text) => text;
 
 const STORAGE_KEY = 'ha_lang';
 
@@ -41,9 +82,9 @@ export function detectDefaultLang() {
   const browser = (navigator.language || navigator.userLanguage || '').toLowerCase();
   if (browser.startsWith('fr')) return 'fr';
   if (browser.startsWith('it')) return 'it';
-  if (browser.startsWith('es')) return 'es';
-  if (browser.startsWith('pt')) return 'pt';
   if (browser.startsWith('en')) return 'en';
+  if (browser.startsWith('pt')) return 'pt';
+  if (browser.startsWith('es')) return 'es';
   return 'de'; // Swiss default
 }
 
@@ -51,6 +92,9 @@ const LanguageContext = createContext(null);
 
 export const LanguageProvider = ({ children }) => {
   const [lang, setLang] = useState(detectDefaultLang);
+
+  // Screen readers, hyphenation and the browser's own translation offer follow this
+  useEffect(() => { document.documentElement.lang = lang; }, [lang]);
 
   const switchLang = useCallback((code) => {
     if (!CODES.includes(code)) return;
@@ -87,8 +131,11 @@ export const LanguageProvider = ({ children }) => {
     [lang]
   );
 
+  /** The German text in the visitor's language: tr('Unterkunft finden'), tr('Ab CHF {price}', { price }) */
+  const tr = useCallback((text, vars) => translate(lang, text, vars), [lang]);
+
   return (
-    <LanguageContext.Provider value={{ lang, switchLang, t, languages: LANGUAGES }}>
+    <LanguageContext.Provider value={{ lang, switchLang, t, tr, languages: LANGUAGES }}>
       {children}
     </LanguageContext.Provider>
   );
