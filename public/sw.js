@@ -1,4 +1,5 @@
-const CACHE    = 'ha-v2';
+// A new name drops what browsers kept from earlier versions (images are served from this cache first)
+const CACHE    = 'ha-v3';
 const PAGES    = ['/', '/index.html'];
 const FALLBACK = '/index.html';
 
