@@ -4,6 +4,7 @@ import FormPrivacyNote from '@/components/FormPrivacyNote';
 import { Calendar, Users, User, Mail, Phone, MessageSquare, Check, Loader2, AlertCircle } from 'lucide-react';
 import { getSupabase } from '@/lib/db';
 import { useTranslation, msg } from '@/i18n';
+import { escapeHtml as esc } from '@/lib/escapeHtml';
 
 const inp = 'w-full border border-gray-300 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-gray-400 focus:border-transparent transition';
 const lbl = 'block text-sm font-semibold text-gray-700 mb-1.5';
@@ -74,14 +75,14 @@ export default function CasaRetoAnfrageForm() {
           subject: `Neue Casa Reto Anfrage: ${form.vorname} ${form.nachname}`,
           html: `<h2 style="color:#1F497D">Neue Anfrage für Casa Reto</h2>
 <table style="border-collapse:collapse;font-family:sans-serif;font-size:14px">
-<tr><td style="padding:4px 12px 4px 0;color:#666">Name</td><td><strong>${form.vorname} ${form.nachname}</strong></td></tr>
-<tr><td style="padding:4px 12px 4px 0;color:#666">E-Mail</td><td>${form.email}</td></tr>
-<tr><td style="padding:4px 12px 4px 0;color:#666">Telefon</td><td>${form.telefon || '–'}</td></tr>
+<tr><td style="padding:4px 12px 4px 0;color:#666">Name</td><td><strong>${esc(form.vorname)} ${esc(form.nachname)}</strong></td></tr>
+<tr><td style="padding:4px 12px 4px 0;color:#666">E-Mail</td><td>${esc(form.email)}</td></tr>
+<tr><td style="padding:4px 12px 4px 0;color:#666">Telefon</td><td>${esc(form.telefon || '–')}</td></tr>
 <tr><td style="padding:4px 12px 4px 0;color:#666">Ankunft</td><td>${new Date(form.ankunft).toLocaleDateString('de-CH')}</td></tr>
 <tr><td style="padding:4px 12px 4px 0;color:#666">Abreise</td><td>${new Date(form.abreise).toLocaleDateString('de-CH')}</td></tr>
 <tr><td style="padding:4px 12px 4px 0;color:#666">Nächte</td><td>${nights}</td></tr>
-<tr><td style="padding:4px 12px 4px 0;color:#666">Gäste</td><td>${form.gaeste}</td></tr>
-${form.nachricht ? `<tr><td style="padding:4px 12px 4px 0;color:#666;vertical-align:top">Nachricht</td><td>${form.nachricht}</td></tr>` : ''}
+<tr><td style="padding:4px 12px 4px 0;color:#666">Gäste</td><td>${esc(form.gaeste)}</td></tr>
+${form.nachricht ? `<tr><td style="padding:4px 12px 4px 0;color:#666;vertical-align:top">Nachricht</td><td>${esc(form.nachricht)}</td></tr>` : ''}
 </table>`,
           replyTo: form.email,
         },
@@ -91,6 +92,8 @@ ${form.nachricht ? `<tr><td style="padding:4px 12px 4px 0;color:#666;vertical-al
       supabase.functions.invoke('send-email', {
         body: {
           to: form.email,
+          // What the e-mail function uses for visitors (it sends its own fixed confirmation)
+          confirmation: { name: `${form.vorname} ${form.nachname}`, object: 'Casa Reto' },
           subject: 'Ihre Casa Reto Anfrage – Hans Amonn AG',
           html: `<div style="font-family:sans-serif;max-width:600px;margin:0 auto">
 <div style="background:#1F497D;padding:24px 32px;color:white">
@@ -99,15 +102,15 @@ ${form.nachricht ? `<tr><td style="padding:4px 12px 4px 0;color:#666;vertical-al
 </div>
 <div style="padding:32px;background:#F6F8FA;border:1px solid #DFE3E8">
   <h2 style="color:#1F497D;font-size:18px;margin-top:0">Ihre Buchungsanfrage ist eingegangen!</h2>
-  <p style="color:#343C47">Guten Tag ${form.vorname} ${form.nachname},</p>
+  <p style="color:#343C47">Guten Tag ${esc(form.vorname)} ${esc(form.nachname)},</p>
   <p style="color:#343C47">vielen Dank für Ihre Anfrage für <strong>Casa Reto</strong>. Wir prüfen die Verfügbarkeit und melden uns innerhalb von 24 Stunden.</p>
   <div style="background:white;border:1px solid #DFE3E8;border-radius:8px;padding:16px;margin:20px 0">
     <p style="margin:0 0 8px;font-size:12px;font-weight:600;color:#56606C;text-transform:uppercase;letter-spacing:.05em">Ihre Buchungsdetails</p>
     <p style="margin:4px 0;color:#343C47"><strong>Ankunft:</strong> ${new Date(form.ankunft).toLocaleDateString('de-CH')}</p>
     <p style="margin:4px 0;color:#343C47"><strong>Abreise:</strong> ${new Date(form.abreise).toLocaleDateString('de-CH')}</p>
     <p style="margin:4px 0;color:#343C47"><strong>Nächte:</strong> ${nights}</p>
-    <p style="margin:4px 0;color:#343C47"><strong>Gäste:</strong> ${form.gaeste} Person${form.gaeste > 1 ? 'en' : ''}</p>
-    ${form.nachricht ? `<p style="margin:8px 0 0;color:#343C47"><strong>Ihre Nachricht:</strong> ${form.nachricht}</p>` : ''}
+    <p style="margin:4px 0;color:#343C47"><strong>Gäste:</strong> ${esc(form.gaeste)} Person${form.gaeste > 1 ? 'en' : ''}</p>
+    ${form.nachricht ? `<p style="margin:8px 0 0;color:#343C47"><strong>Ihre Nachricht:</strong> ${esc(form.nachricht)}</p>` : ''}
   </div>
   <p style="color:#343C47">Bei Fragen erreichen Sie uns direkt:</p>
   <p style="margin:4px 0;color:#1F497D"><strong>Tel:</strong> +41 31 951 85 54</p>

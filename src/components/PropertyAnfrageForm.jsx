@@ -3,6 +3,7 @@ import FormPrivacyNote from '@/components/FormPrivacyNote';
 import { User, Mail, Phone, MessageSquare, Check, Loader2, AlertCircle, Calendar } from 'lucide-react';
 import { getSupabase } from '@/lib/db';
 import { useTranslation } from '@/i18n';
+import { escapeHtml as esc } from '@/lib/escapeHtml';
 
 const inp = 'w-full border border-gray-300 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-gray-400 focus:border-transparent transition';
 const lbl = 'block text-sm font-semibold text-gray-700 mb-1.5';
@@ -41,13 +42,13 @@ export default function PropertyAnfrageForm({ propertyName = '', contactEmail = 
     const subject = `Neue Anfrage: ${propertyName} – ${form.vorname} ${form.nachname}`;
 
     const companyHtml = `
-<h2 style="font-family:sans-serif;color:#1F497D">Neue Anfrage: ${propertyName}</h2>
+<h2 style="font-family:sans-serif;color:#1F497D">Neue Anfrage: ${esc(propertyName)}</h2>
 <table style="border-collapse:collapse;font-family:sans-serif;font-size:14px">
-<tr><td style="padding:4px 12px 4px 0;color:#666">Name</td><td><strong>${form.vorname} ${form.nachname}</strong></td></tr>
-<tr><td style="padding:4px 12px 4px 0;color:#666">E-Mail</td><td>${form.email}</td></tr>
-<tr><td style="padding:4px 12px 4px 0;color:#666">Telefon</td><td>${form.telefon || '–'}</td></tr>
+<tr><td style="padding:4px 12px 4px 0;color:#666">Name</td><td><strong>${esc(form.vorname)} ${esc(form.nachname)}</strong></td></tr>
+<tr><td style="padding:4px 12px 4px 0;color:#666">E-Mail</td><td>${esc(form.email)}</td></tr>
+<tr><td style="padding:4px 12px 4px 0;color:#666">Telefon</td><td>${esc(form.telefon || '–')}</td></tr>
 ${form.einzug ? `<tr><td style="padding:4px 12px 4px 0;color:#666">Gew. Einzug</td><td>${new Date(form.einzug).toLocaleDateString('de-CH')}</td></tr>` : ''}
-${form.nachricht ? `<tr><td style="padding:4px 12px 4px 0;color:#666;vertical-align:top">Nachricht</td><td>${form.nachricht.replace(/\n/g, '<br>')}</td></tr>` : ''}
+${form.nachricht ? `<tr><td style="padding:4px 12px 4px 0;color:#666;vertical-align:top">Nachricht</td><td>${esc(form.nachricht).replace(/\n/g, '<br>')}</td></tr>` : ''}
 </table>`;
 
     const confirmHtml = `
@@ -58,13 +59,13 @@ ${form.nachricht ? `<tr><td style="padding:4px 12px 4px 0;color:#666;vertical-al
 </div>
 <div style="padding:32px;background:#F6F8FA;border:1px solid #DFE3E8">
   <h2 style="color:#1F497D;font-size:18px;margin-top:0">Ihre Anfrage ist bei uns eingegangen!</h2>
-  <p style="color:#343C47">Guten Tag ${form.vorname} ${form.nachname},</p>
-  <p style="color:#343C47">vielen Dank für Ihre Anfrage bezüglich <strong>${propertyName}</strong>. Wir haben Ihre Nachricht erhalten und werden uns innerhalb von 24 Stunden bei Ihnen melden.</p>
+  <p style="color:#343C47">Guten Tag ${esc(form.vorname)} ${esc(form.nachname)},</p>
+  <p style="color:#343C47">vielen Dank für Ihre Anfrage bezüglich <strong>${esc(propertyName)}</strong>. Wir haben Ihre Nachricht erhalten und werden uns innerhalb von 24 Stunden bei Ihnen melden.</p>
   <div style="background:white;border:1px solid #DFE3E8;border-radius:8px;padding:16px;margin:20px 0">
     <p style="margin:0 0 8px;font-size:12px;font-weight:600;color:#56606C;text-transform:uppercase;letter-spacing:.05em">Ihre Angaben</p>
-    <p style="margin:4px 0;color:#343C47"><strong>Objekt:</strong> ${propertyName}</p>
+    <p style="margin:4px 0;color:#343C47"><strong>Objekt:</strong> ${esc(propertyName)}</p>
     ${form.einzug ? `<p style="margin:4px 0;color:#343C47"><strong>Gew. Einzug:</strong> ${new Date(form.einzug).toLocaleDateString('de-CH')}</p>` : ''}
-    ${form.nachricht ? `<p style="margin:4px 0;color:#343C47"><strong>Ihre Nachricht:</strong> ${form.nachricht.replace(/\n/g, '<br>')}</p>` : ''}
+    ${form.nachricht ? `<p style="margin:4px 0;color:#343C47"><strong>Ihre Nachricht:</strong> ${esc(form.nachricht).replace(/\n/g, '<br>')}</p>` : ''}
   </div>
   <p style="color:#343C47">Bei dringenden Fragen erreichen Sie uns auch direkt:</p>
   <p style="margin:4px 0;color:#1F497D"><strong>Tel:</strong> +41 31 951 85 54</p>
@@ -102,6 +103,8 @@ ${form.nachricht ? `<tr><td style="padding:4px 12px 4px 0;color:#666;vertical-al
           to: form.email,
           subject: `Ihre Anfrage für ${propertyName} – Hans Amonn AG`,
           html: confirmHtml,
+          // What the e-mail function uses for visitors (it sends its own fixed confirmation)
+          confirmation: { name: `${form.vorname} ${form.nachname}`, object: propertyName },
         },
       });
 

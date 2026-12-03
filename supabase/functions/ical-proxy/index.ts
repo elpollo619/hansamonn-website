@@ -4,6 +4,9 @@
 //
 // Deploy: supabase functions deploy ical-proxy
 // Set secret: supabase secrets set CASA_RETO_ICAL_URL="https://www.airbnb.com/calendar/ical/..."
+//
+// It only fetches Airbnb calendar links, or the calendar saved as a secret ({ property: 'casa-reto' }):
+// an open "fetch any address for me" service could be misused to reach other servers.
 
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 
@@ -36,39 +39,42 @@ function parseIcal(text: string) {
   return events;
 }
 
+// Calendars kept as secrets, so their private links are not in the website's code
+const SAVED: Record<string, string | undefined> = {
+  'casa-reto': Deno.env.get('CASA_RETO_ICAL_URL'),
+};
+const AIRBNB_ICAL = /^https:\/\/(www\.)?airbnb\.[a-z]{2,3}(\.[a-z]{2})?\/calendar\/ical\/\d+\.ics(\?[\w=&.-]*)?$/;
+
 serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
 
   try {
-    // Accept URL from POST body or query param (fallback: env var)
-    let icalUrl: string | null = null;
-
+    let body: { url?: string; property?: string } = {};
     if (req.method === 'POST') {
-      try {
-        const body = await req.json();
-        icalUrl = body?.url ?? null;
-      } catch { /* ignore */ }
+      try { body = await req.json(); } catch { /* ignore */ }
     }
+    const asked = body?.url ?? new URL(req.url).searchParams.get('url');
+
+    let icalUrl: string | null = null;
+    if (body?.property && SAVED[body.property]) icalUrl = SAVED[body.property]!;
+    else if (asked && AIRBNB_ICAL.test(asked)) icalUrl = asked;
+    else if (!asked && !body?.property) icalUrl = SAVED['casa-reto'] ?? null;
 
     if (!icalUrl) {
-      const qp = new URL(req.url).searchParams.get('url');
-      icalUrl = qp;
-    }
-
-    if (!icalUrl) {
-      icalUrl = Deno.env.get('CASA_RETO_ICAL_URL') ?? null;
-    }
-
-    if (!icalUrl) {
-      return new Response(JSON.stringify({ error: 'No iCal URL provided' }), {
+      return new Response(JSON.stringify({ error: 'No allowed iCal URL provided' }), {
         status: 400,
         headers: { ...CORS, 'Content-Type': 'application/json' },
       });
     }
 
-    const res = await fetch(icalUrl, {
-      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; HansAmonn/1.0)' },
-    });
+    // Follow at most one redirect, and only to another Airbnb calendar link
+    const headers = { 'User-Agent': 'Mozilla/5.0 (compatible; HansAmonn/1.0)' };
+    let res = await fetch(icalUrl, { headers, redirect: 'manual' });
+    if (res.status >= 300 && res.status < 400) {
+      const next = new URL(res.headers.get('location') ?? '', icalUrl).href;
+      if (!AIRBNB_ICAL.test(next)) throw new Error('iCal redirect not allowed');
+      res = await fetch(next, { headers, redirect: 'manual' });
+    }
 
     if (!res.ok) throw new Error(`iCal fetch failed: HTTP ${res.status}`);
 

@@ -4,6 +4,29 @@ import { supabase } from '@/lib/supabase';
 import { toast } from '@/components/ui/use-toast';
 import { logActivity } from '@/data/activityLogStore';
 
+// Application documents: new ones are in the private bucket "bewerbungen" (path "bewerbungen/…")
+// and open through a link that works for a few minutes; older ones lie in the public bucket.
+const PUBLIC_DOCS = 'https://teioztcidolgyqlwzlrb.supabase.co/storage/v1/object/public/bewerber-dokumente/';
+
+async function openDocument(path) {
+  if (!path.startsWith('bewerbungen/')) {
+    window.open(PUBLIC_DOCS + path, '_blank', 'noopener');
+    return;
+  }
+  // Opened right away (inside the click), so the browser does not block it as a pop-up
+  const tab = window.open('', '_blank');
+  if (tab) tab.opener = null;
+  const { data, error } = await supabase.storage.from('bewerbungen').createSignedUrl(path.slice('bewerbungen/'.length), 300);
+  if (error || !data?.signedUrl) {
+    tab?.close();
+    toast({ title: 'Dokument nicht verfügbar', description: error?.message || '', variant: 'destructive' });
+    return;
+  }
+  if (tab) tab.location.href = data.signedUrl; else window.open(data.signedUrl, '_blank', 'noopener');
+}
+
+const docName = (path) => path.replace(/^bewerbungen\//, '').replace(/^[0-9a-f-]{36}-|^\d+-[a-z0-9]+-/i, '');
+
 const STATUS_CONFIG = {
   neu:        { label: 'Neu',        cls: 'bg-blue-50 text-blue-700 border border-blue-200',    dot: 'bg-blue-500' },
   bearbeitet: { label: 'Bearbeitet', cls: 'bg-yellow-50 text-yellow-700 border border-yellow-200', dot: 'bg-yellow-400' },
@@ -237,17 +260,23 @@ function DetailDrawer({ row, onClose, onStatusChange }) {
             </div>
           )}
 
-          {/* Document link */}
-          {row.dokument_url && (
-            <div>
-              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Dokument</p>
-              <a href={`https://teioztcidolgyqlwzlrb.supabase.co/storage/v1/object/public/bewerber-dokumente/${row.dokument_url}`}
-                target="_blank" rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 text-sm hover:underline" style={{ color: 'var(--brand-color, #1F497D)' }}>
-                Dokument öffnen
-              </a>
-            </div>
-          )}
+          {/* Documents (all of them, not only the first) */}
+          {(() => {
+            const docs = Array.isArray(data.dokumente) && data.dokumente.length ? data.dokumente : row.dokument_url ? [row.dokument_url] : [];
+            return docs.length > 0 && (
+              <div>
+                <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Dokumente</p>
+                <div className="flex flex-col items-start gap-1.5">
+                  {docs.map((path) => (
+                    <button key={path} type="button" onClick={() => openDocument(path)}
+                      className="inline-flex items-center gap-2 text-sm hover:underline text-left" style={{ color: 'var(--brand-color, #1F497D)' }}>
+                      <Download size={14} /> {docName(path)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            );
+          })()}
         </div>
       </div>
     </div>
