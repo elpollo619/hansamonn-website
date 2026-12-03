@@ -3,10 +3,12 @@ import { motion } from 'framer-motion';
 import { Star, Quote } from 'lucide-react';
 import { getSupabase } from '@/lib/db';
 import Marquee from '@/components/Marquee';
+import { useTranslation } from '@/i18n';
 
 function StarRating({ rating }) {
+  const { tr } = useTranslation();
   return (
-    <div className="flex gap-0.5" aria-label={`${rating} von 5 Sternen`}>
+    <div className="flex gap-0.5" aria-label={tr('{rating} von 5 Sternen', { rating })}>
       {[1, 2, 3, 4, 5].map((n) => (
         <Star
           key={n}
@@ -40,6 +42,7 @@ function TestimonialCard({ t, fixedWidth }) {
 }
 
 export default function TestimonialsSection() {
+  const { tr } = useTranslation();
   const [testimonials, setTestimonials] = useState([]);
   const [loaded, setLoaded] = useState(false);
 
@@ -67,9 +70,9 @@ export default function TestimonialsSection() {
     <section className="py-24 surface-warm border-t border-gray-100 overflow-hidden">
       <div className="max-w-5xl mx-auto px-6">
         <div className="mb-12">
-          <p className="eyebrow mb-3">Amonn Referenzen</p>
+          <p className="eyebrow mb-3">{tr('Amonn Referenzen')}</p>
           <h2 className="display-heading text-3xl md:text-4xl">
-            Was unsere Kunden sagen
+            {tr('Was unsere Kunden sagen')}
           </h2>
         </div>
       </div>

@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { motion, useScroll, useMotionValueEvent, AnimatePresence } from 'framer-motion';
 import { BUILDING_MODELS } from '@/data/models';
 import { buildModel } from '@/lib/modelScene';
+import { useTranslation, msg } from '@/i18n';
 
 /**
  * BlueprintBuilding — scroll-driven "vom Plan zum Gebäude" story.
@@ -14,21 +15,21 @@ import { buildModel } from '@/lib/modelScene';
 const STEPS = [
   {
     no: '01',
-    title: 'Grundriss',
-    sheet: 'Grundriss EG',
-    text: 'Jedes Projekt beginnt mit einem klaren Plan: Raumprogramm, Lichtführung und Wege, präzise gezeichnet, bevor der erste Stein gesetzt wird.',
+    title: msg('Grundriss'),
+    sheet: msg('Grundriss EG'),
+    text: msg('Jedes Projekt beginnt mit einem klaren Plan: Raumprogramm, Lichtführung und Wege, präzise gezeichnet, bevor der erste Stein gesetzt wird.'),
   },
   {
     no: '02',
-    title: '3D-Modell',
-    sheet: 'Modell',
-    text: 'Aus dem Plan entsteht ein räumliches Modell. So sehen Bauherren früh, wie Räume wirken, und Entscheidungen fallen sicherer.',
+    title: msg('3D-Modell'),
+    sheet: msg('Modell'),
+    text: msg('Aus dem Plan entsteht ein räumliches Modell. So sehen Bauherren früh, wie Räume wirken, und Entscheidungen fallen sicherer.'),
   },
   {
     no: '03',
-    title: 'Realisierung',
-    sheet: 'Ansicht',
-    text: 'Wir begleiten den Bau bis zur Schlüsselübergabe, mit Kosten, Terminen und Qualität im Blick.',
+    title: msg('Realisierung'),
+    sheet: msg('Ansicht'),
+    text: msg('Wir begleiten den Bau bis zur Schlüsselübergabe, mit Kosten, Terminen und Qualität im Blick.'),
   },
 ];
 
@@ -36,6 +37,7 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
 export default function BlueprintBuilding({ modelId = 'a14' }) {
+  const { tr } = useTranslation();
   const model = BUILDING_MODELS[modelId];
   const sectionRef = useRef(null);
   const mountRef = useRef(null);
@@ -201,7 +203,7 @@ export default function BlueprintBuilding({ modelId = 'a14' }) {
           ref={mountRef}
           className="absolute inset-0 md:left-[34%]"
           role="img"
-          aria-label="Animiertes 3D-Modell: vom Grundriss zum fertigen Gebäude"
+          aria-label={tr('Animiertes 3D-Modell: vom Grundriss zum fertigen Gebäude')}
         />
 
         {/* Dimension labels (plan stage) */}
@@ -214,7 +216,7 @@ export default function BlueprintBuilding({ modelId = 'a14' }) {
               className="pointer-events-none absolute right-6 top-24 md:top-28 font-mono text-[11px] tracking-hairline text-blue-100/70 space-y-1 text-right"
             >
               {model.facts.map((f) => (
-                <p key={f.label}>{f.label}: {f.value}</p>
+                <p key={f.label}>{tr(f.label)}: {tr(f.value)}</p>
               ))}
             </motion.div>
           )}
@@ -223,8 +225,8 @@ export default function BlueprintBuilding({ modelId = 'a14' }) {
         {/* Copy + steps */}
         <div className="relative h-full container mx-auto px-6 flex flex-col justify-end md:justify-center pb-28 md:pb-0 pointer-events-none">
           <div className="max-w-sm pointer-events-auto">
-            <p className="text-sm font-semibold text-blue-100/80 mb-1">Vom Plan zum Gebäude</p>
-            <p className="font-mono text-[11px] text-blue-100/60 mb-4">Projekt: {model.address.startsWith(model.name) ? model.address : `${model.name}, ${model.address}`}</p>
+            <p className="text-sm font-semibold text-blue-100/80 mb-1">{tr('Vom Plan zum Gebäude')}</p>
+            <p className="font-mono text-[11px] text-blue-100/60 mb-4">{tr('Projekt: {name}', { name: model.address.startsWith(model.name) ? model.address : `${model.name}, ${model.address}` })}</p>
             <AnimatePresence mode="wait">
               <motion.div
                 key={current.no}
@@ -235,8 +237,8 @@ export default function BlueprintBuilding({ modelId = 'a14' }) {
                 className="bg-[#122944]/70 md:bg-transparent backdrop-blur-sm md:backdrop-blur-0 p-4 -m-4 md:p-0 md:m-0"
               >
                 <p className="font-mono text-sm text-blue-100/60 mb-2">{current.no} / 03</p>
-                <h2 className="font-display text-3xl md:text-4xl font-semibold leading-tight mb-4">{current.title}</h2>
-                <p className="text-blue-50/80 leading-relaxed">{current.text}</p>
+                <h2 className="font-display text-3xl md:text-4xl font-semibold leading-tight mb-4">{tr(current.title)}</h2>
+                <p className="text-blue-50/80 leading-relaxed">{tr(current.text)}</p>
               </motion.div>
             </AnimatePresence>
 
@@ -259,9 +261,9 @@ export default function BlueprintBuilding({ modelId = 'a14' }) {
           <div className="px-3 py-2 border-b border-blue-100/30 font-sans font-semibold tracking-hairline">AMONN ARCHITEKTUR</div>
           <div className="px-3 py-1.5 border-b border-blue-100/30">{model.short} · {model.name}</div>
           <div className="grid grid-cols-2">
-            <div className="px-3 py-1.5 border-r border-blue-100/30">Plan: {step === 0 ? `Grundriss ${planLabel}` : current.sheet}</div>
+            <div className="px-3 py-1.5 border-r border-blue-100/30">{tr('Plan: {sheet}', { sheet: step === 0 ? tr('Grundriss {level}', { level: tr(planLabel) }) : tr(current.sheet) })}</div>
             <div className="px-3 py-1.5">M 1:50</div>
-            <div className="px-3 py-1.5 border-r border-t border-blue-100/30">Blatt {current.no}/03</div>
+            <div className="px-3 py-1.5 border-r border-t border-blue-100/30">{tr('Blatt {no}/03', { no: current.no })}</div>
             <div className="px-3 py-1.5 border-t border-blue-100/30">{model.address.split(',')[1]?.trim() || model.address}</div>
           </div>
         </div>
@@ -271,7 +273,7 @@ export default function BlueprintBuilding({ modelId = 'a14' }) {
           className="absolute left-1/2 -translate-x-1/2 bottom-6 hidden md:block text-[13px] text-blue-100/60"
           animate={{ opacity: step === 2 ? 0 : 1 }}
         >
-          Scrollen
+          {tr('Scrollen')}
         </motion.p>
       </div>
     </section>

@@ -10,7 +10,7 @@ import {
 import { motion } from 'framer-motion';
 import { Helmet } from 'react-helmet';
 import { Toaster } from '@/components/ui/toaster';
-import { LanguageProvider } from '@/i18n';
+import { LanguageProvider, useTranslation, translate, detectDefaultLang } from '@/i18n';
 import { ComparisonProvider } from '@/context/ComparisonContext';
 import { FavoritesProvider } from '@/context/FavoritesContext';
 import CompareBar from '@/components/CompareBar';
@@ -91,13 +91,15 @@ class ErrorBoundary extends React.Component {
   componentDidCatch(error, info) { console.error('App error:', error, info); }
   render() {
     if (this.state.hasError) {
+      // Outside the LanguageProvider: the visitor's chosen language, already loaded at start
+      const lang = detectDefaultLang();
       return (
         <div className="min-h-screen flex items-center justify-center bg-white px-4">
           <div className="text-center max-w-md">
-            <h1 className="text-2xl font-bold text-gray-900 mb-3">Etwas ist schiefgelaufen</h1>
-            <p className="text-gray-500 mb-6">Es ist ein unerwarteter Fehler aufgetreten. Bitte laden Sie die Seite neu.</p>
+            <h1 className="text-2xl font-bold text-gray-900 mb-3">{translate(lang, 'Etwas ist schiefgelaufen')}</h1>
+            <p className="text-gray-500 mb-6">{translate(lang, 'Es ist ein unerwarteter Fehler aufgetreten. Bitte laden Sie die Seite neu.')}</p>
             <button onClick={() => window.location.reload()} className="inline-flex items-center gap-2 bg-gray-900 text-white px-6 py-3 rounded-xl font-semibold hover:bg-gray-700 transition-colors">
-              Seite neu laden
+              {translate(lang, 'Seite neu laden')}
             </button>
           </div>
         </div>
@@ -146,6 +148,7 @@ const SiteMeta = () => {
 
 function AppRoutes() {
   const { pathname } = useLocation();
+  const { tr } = useTranslation();
   return (
     <>
       <GoogleAnalytics />
@@ -155,7 +158,7 @@ function AppRoutes() {
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:bg-white focus:text-[#121D2B] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:shadow-lg"
       >
-        Zum Inhalt springen
+        {tr('Zum Inhalt springen')}
       </a>
       <Header />
       <main id="main" tabIndex={-1} className="pt-16 outline-none">
