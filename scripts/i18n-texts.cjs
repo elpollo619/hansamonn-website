@@ -32,6 +32,7 @@ const DATA_FILES = [
   'src/data/propertiesStore.js',
   'src/data/newsFallback.js',
   'src/data/officeHours.js',
+  'src/data/models/index.js',
 ];
 // Fields in those files that are addresses, names of files or codes, never shown as text
 const NOT_TEXT_KEYS = new Set([
@@ -42,7 +43,7 @@ const NOT_TEXT_KEYS = new Set([
 
 const normalize = (s) => s.replace(/\s+/g, ' ').trim();
 const looksLikeText = (s) =>
-  /[A-Za-zÀ-ÿ]/.test(s) &&
+  /[a-zß-ÿ]{3,}/.test(s) &&
   (/\s/.test(s.trim()) || /^[A-ZÄÖÜ]/.test(s)) &&
   !/^(https?:|\/|#|mailto:|tel:|data:)/.test(s) &&
   !/^[\w.+-]+@[\w-]+\./.test(s) &&
