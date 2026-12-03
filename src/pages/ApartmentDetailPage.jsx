@@ -704,7 +704,7 @@ const ApartmentDetailPage = () => {
       // Key stats
       const stats = [];
       if (apt.price)         stats.push({ label: tr('Preis'), value: `${apt.currency ?? 'CHF'} ${apt.price?.toLocaleString('de-CH')}${apt.type === 'apartment' ? ` ${tr('/ Mt.')}` : apt.type === 'hotel' ? ` ${tr('/ Nacht')}` : ''}` });
-      if (apt.rooms)         stats.push({ label: tr('Zimmer'), value: String(apt.rooms) });
+      if (apt.rooms)         stats.push({ label: t('vermietung.card.rooms'), value: String(apt.rooms) });
       if (apt.size)          stats.push({ label: tr('Fläche'), value: `${apt.size} m²` });
       if (apt.availableFrom) stats.push({ label: tr('Verfügbar ab'), value: new Date(apt.availableFrom).toLocaleDateString('de-CH') });
 
