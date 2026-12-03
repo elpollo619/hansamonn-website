@@ -4,6 +4,8 @@ import react from '@vitejs/plugin-react-swc';
 import { createLogger, defineConfig } from 'vite';
 import tailwindcss from 'tailwindcss';
 import autoprefixer from 'autoprefixer';
+import { readFileSync } from 'node:fs';
+import { textKey } from './src/i18n/textKey.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -14,6 +16,32 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 // import selectionModePlugin from './plugins/selection-mode/vite-plugin-selection-mode.js';
 
 const isDev = process.env.NODE_ENV !== 'production';
+
+// The translations of the page texts (src/i18n/texts/<language>.json, keyed by the German text)
+// as `virtual:i18n-texts/<language>`, keyed by textKey(German text): about half the download
+const I18N_TEXTS = 'virtual:i18n-texts/';
+const i18nTexts = {
+	name: 'i18n-texts',
+	resolveId(id) {
+		return id.startsWith(I18N_TEXTS) ? `\0${id}` : null;
+	},
+	load(id) {
+		if (!id.startsWith(`\0${I18N_TEXTS}`)) return null;
+		const lang = id.slice(I18N_TEXTS.length + 1);
+		const file = path.resolve(__dirname, `src/i18n/texts/${lang}.json`);
+		this.addWatchFile(file);
+		const byKey = {};
+		const germanOf = {};
+		for (const [german, translated] of Object.entries(JSON.parse(readFileSync(file, 'utf8')))) {
+			if (!translated) continue;
+			const key = textKey(german);
+			if (germanOf[key] && germanOf[key] !== german) this.error(`${lang}: "${germanOf[key]}" and "${german}" share the key ${key}`);
+			germanOf[key] = german;
+			byKey[key] = translated;
+		}
+		return `export default ${JSON.stringify(byKey)};`;
+	},
+};
 
 const configHorizonsViteErrorHandler = `
 const observer = new MutationObserver((mutations) => {
@@ -291,7 +319,8 @@ export default defineConfig({
 	customLogger: logger,
 	plugins: [
 		react(),
-		addTransformIndexHtml
+		addTransformIndexHtml,
+		i18nTexts,
 	],
 	server: {
 		cors: true,
@@ -320,7 +349,15 @@ export default defineConfig({
 				'@babel/traverse',
 				'@babel/generator',
 				'@babel/types'
-			]
+			],
+			output: {
+				// One file per language (menu texts + page texts); scripts/prerender-head.js
+				// lets the page start loading the visitor's language right away
+				manualChunks(id) {
+					const lang = id.match(/\/src\/i18n\/(fr|it|en|pt|es)\.js$/) || id.match(/^\0virtual:i18n-texts\/(fr|it|en|pt|es)$/);
+					return lang ? `lang-${lang[1]}` : undefined;
+				},
+			},
 		}
 	}
 });

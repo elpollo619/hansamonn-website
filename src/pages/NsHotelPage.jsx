@@ -25,7 +25,7 @@ const FACTS = [
   { Icon: KeyRound, label: msg('Self Check-in'), sub: msg('Kontaktlos') },
   { Icon: Car,      label: msg('Parkplatz'),     sub: msg('Kostenlos') },
   { Icon: Wifi,     label: msg('WLAN'),          sub: msg('Inklusive') },
-  { Icon: Train,    label: 'Bern',          sub: msg('22 km entfernt') },
+  { Icon: Train,    label: msg('Bern'),         sub: msg('22 km entfernt') },
 ];
 
 // What search engines read about the hotel: only facts shown on this page

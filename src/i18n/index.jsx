@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
 import de from './de';
+import { normalizeText, textKey } from './textKey';
 
 // In the order the office wants them offered: German first, then French, Italian, English,
 // Portuguese and Spanish
@@ -24,32 +25,36 @@ export const LANGUAGES = [
  */
 const translations = { de };
 const phrases = {};
+// virtual:i18n-texts/<language>: ./texts/<language>.json keyed by textKey(German text), see vite.config.js
 const LOADERS = {
-  fr: () => Promise.all([import('./fr'), import('./texts/fr.json')]),
-  it: () => Promise.all([import('./it'), import('./texts/it.json')]),
-  en: () => Promise.all([import('./en'), import('./texts/en.json')]),
-  pt: () => Promise.all([import('./pt'), import('./texts/pt.json')]),
-  es: () => Promise.all([import('./es'), import('./texts/es.json')]),
+  fr: () => Promise.all([import('./fr'), import('virtual:i18n-texts/fr')]),
+  it: () => Promise.all([import('./it'), import('virtual:i18n-texts/it')]),
+  en: () => Promise.all([import('./en'), import('virtual:i18n-texts/en')]),
+  pt: () => Promise.all([import('./pt'), import('virtual:i18n-texts/pt')]),
+  es: () => Promise.all([import('./es'), import('virtual:i18n-texts/es')]),
 };
 const CODES = ['de', ...Object.keys(LOADERS)];
 
-/** Line breaks and double spaces in a German text do not matter when looking it up */
-export const normalizeText = (s) => s.replace(/\s+/g, ' ').trim();
+export { normalizeText };
 
 /** Loads a language (once). Resolves when its texts are available; falls back to German. */
 export function loadLanguage(code) {
   if (translations[code] || !LOADERS[code]) return Promise.resolve();
   return LOADERS[code]()
     .then(([named, texts]) => {
-      const index = new Map();
-      for (const [german, translated] of Object.entries(texts.default || {})) {
-        if (translated) index.set(normalizeText(german), translated);
-      }
-      phrases[code] = index;
+      phrases[code] = texts.default || {};
       translations[code] = named.default;
     })
     .catch(() => {});
 }
+
+// The same texts are looked up on every render
+const keys = new Map();
+const keyOf = (text) => {
+  let key = keys.get(text);
+  if (key === undefined) { key = textKey(text); keys.set(text, key); }
+  return key;
+};
 
 const fill = (text, vars) =>
   vars ? text.replace(/\{(\w+)\}/g, (match, name) => (name in vars ? String(vars[name]) : match)) : text;
@@ -61,7 +66,7 @@ const fill = (text, vars) =>
 export function translate(lang, text, vars) {
   if (typeof text !== 'string' || !text) return text;
   if (typeof window !== 'undefined' && window.__trSeen) window.__trSeen.add(normalizeText(text));
-  const hit = lang !== 'de' ? phrases[lang]?.get(normalizeText(text)) : undefined;
+  const hit = lang !== 'de' ? phrases[lang]?.[keyOf(text)] : undefined;
   return fill(hit || text, vars);
 }
 

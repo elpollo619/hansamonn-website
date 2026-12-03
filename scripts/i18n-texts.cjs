@@ -37,7 +37,7 @@ const DATA_FILES = [
 // Fields in those files that are addresses, names of files or codes, never shown as text
 const NOT_TEXT_KEYS = new Set([
   'id', 'slug', 'url', 'src', 'href', 'to', 'path', 'image', 'images', 'coverImage', 'titleImage', 'photoUrl',
-  'poster', 'video', 'file', 'pdf', 'icon', 'type', 'key', 'email', 'phone', 'ical', 'color', 'model',
+  'poster', 'video', 'file', 'pdf', 'icon', 'type', 'key', 'email', 'ical', 'color', 'model',
   'lat', 'lng', 'coords', '@type', 'dayOfWeek', 'opens', 'closes', 'propertyId', 'status_code',
 ]);
 
@@ -50,7 +50,7 @@ const MODEL_FIELDS = new Set(['label', 'rooms', 'value', 'source']);
 
 const normalize = (s) => s.replace(/\s+/g, ' ').trim();
 const looksLikeText = (s) =>
-  (/[a-zß-ÿ]{3,}/.test(s) || /^ca\. /.test(s)) &&
+  (/[A-Za-zÄÖÜß-ÿ][a-zß-ÿ]{2,}/.test(s) || /^ca\. /.test(s)) &&
   (/\s/.test(s.trim()) || /^[A-ZÄÖÜ]/.test(s)) &&
   !/^(https?:|\/|#|mailto:|tel:|data:)/.test(s) &&
   !/^[\w.+-]+@[\w-]+\./.test(s) &&

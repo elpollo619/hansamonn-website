@@ -13,6 +13,8 @@
  * manifest, which is deleted afterwards), which the browser would otherwise find only after
  * the main script has run: the content shows about 0.1 to 0.6 s sooner on a slow phone.
  * Preloading the top picture or the font as well made pages slower in the same test.
+ * A short script also starts loading the visitor's language file (French, Italian, …) at once,
+ * instead of after the main script: German visitors skip it.
  */
 import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'fs';
 import { dirname, join, resolve } from 'path';
@@ -58,12 +60,24 @@ function pageFiles(name) {
   return files;
 }
 
+// The language files (vite.config.js: one chunk per language), by language code
+const langFiles = Object.fromEntries(Object.values(manifest)
+  .filter((c) => /^lang-[a-z]{2}$/.test(c.name || ''))
+  .map((c) => [c.name.slice(5), `/${c.file}`]));
+// Same choice as detectDefaultLang() in src/i18n/index.jsx: the saved language, else the browser's
+const langPreload = Object.keys(langFiles).length
+  ? `<script>(function(){var f=${JSON.stringify(langFiles)},l;try{l=localStorage.getItem('ha_lang')}catch(e){}` +
+    `if(l!=='de'&&!f[l])l=(navigator.language||'').slice(0,2).toLowerCase();` +
+    `if(f[l]){var k=document.createElement('link');k.rel='modulepreload';k.crossOrigin='';k.href=f[l];document.head.appendChild(k)}})()</script>`
+  : '';
+
 const preloads = (m) => (m.pages || []).flatMap(pageFiles).map((href) => `<link rel="modulepreload" crossorigin href="${esc(href)}">`);
 
 function head(route, m, { canonical }) {
   const url = `${SITE}${route}`;
   const image = previewImage(m.image);
   return [
+    langPreload,
     ...preloads(m),
     m.description && tag('meta', { name: 'description', content: m.description }),
     tag('meta', { property: 'og:type', content: 'website' }),

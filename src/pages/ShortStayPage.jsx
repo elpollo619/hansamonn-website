@@ -130,7 +130,7 @@ export default function ShortStayPage() {
                 {tr('Unser Ferienhaus in Gordemo oberhalb von Tenero, am Eingang zum Verzascatal: vier Schlafzimmer für bis zu acht Gäste, Wohnzimmer mit Holzofen, Garten mit Pergola und ein weiter Blick über den Lago Maggiore.')}
               </p>
               <div className="flex flex-wrap gap-2 mb-8">
-                {[msg('Seeblick'), msg('Garten mit Pergola'), msg('Bis 8 Gäste'), msg('4 Schlafzimmer'), 'Tessin'].map(tag => (
+                {[msg('Seeblick'), msg('Garten mit Pergola'), msg('Bis 8 Gäste'), msg('4 Schlafzimmer'), msg('Tessin')].map(tag => (
                   <span key={tag} className="text-xs bg-white text-gray-600 px-3 py-1.5 border border-gray-200">{tr(tag)}</span>
                 ))}
               </div>
