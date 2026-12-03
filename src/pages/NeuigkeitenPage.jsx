@@ -46,6 +46,7 @@ function SkeletonCard() {
 
 // ── Single blog card ─────────────────────────────────────────────────────────
 function BlogCard({ post, index, lang }) {
+  const { tr } = useTranslation();
   const to = post.href || `/neuigkeiten/${post.slug}`;
   const displayTitle   = (lang === 'it' && post.title_it)   || post.title;
   const displayExcerpt = (lang === 'it' && post.excerpt_it) || post.excerpt;
@@ -106,7 +107,7 @@ function BlogCard({ post, index, lang }) {
           to={to}
           className="mt-auto inline-flex items-center gap-1.5 text-sm font-semibold hover:gap-2.5 transition-all" style={{ color: 'var(--brand-color, #1F497D)' }}
         >
-          Weiterlesen <ArrowRight size={14} />
+          {tr('Weiterlesen')} <ArrowRight size={14} />
         </Link>
       </div>
     </motion.div>
@@ -115,7 +116,7 @@ function BlogCard({ post, index, lang }) {
 
 // ── Page ─────────────────────────────────────────────────────────────────────
 export default function NeuigkeitenPage() {
-  const { lang } = useTranslation();
+  const { lang, tr } = useTranslation();
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -130,19 +131,19 @@ export default function NeuigkeitenPage() {
   return (
     <>
       <Helmet>
-        <title>Neuigkeiten – Hans Amonn AG</title>
-        <meta name="description" content="Aktuelle Neuigkeiten, Projekte und Einblicke von Hans Amonn AG – Immobilien und Architektur in Bern." />
+        <title>{`${tr('Neuigkeiten')} – Hans Amonn AG`}</title>
+        <meta name="description" content={tr('Aktuelle Neuigkeiten, Projekte und Einblicke von Hans Amonn AG – Immobilien und Architektur in Bern.')} />
         <meta property="og:type" content="website" />
-        <meta property="og:title" content="Neuigkeiten – Hans Amonn AG" />
-        <meta property="og:description" content="Aktuelle Neuigkeiten, Projekte und Einblicke von Hans Amonn AG – Immobilien und Architektur in Bern." />
+        <meta property="og:title" content={`${tr('Neuigkeiten')} – Hans Amonn AG`} />
+        <meta property="og:description" content={tr('Aktuelle Neuigkeiten, Projekte und Einblicke von Hans Amonn AG – Immobilien und Architektur in Bern.')} />
         <meta property="og:url" content="https://www.hansamonn.ch/neuigkeiten" />
         <meta property="og:site_name" content="Hans Amonn AG" />
         <meta name="twitter:card" content="summary_large_image" />
       </Helmet>
 
       <PageHero
-        title="Neuigkeiten"
-        subtitle="Aktuelle Beiträge, Projekte und Einblicke aus unserem Unternehmen."
+        title={tr('Neuigkeiten')}
+        subtitle={tr('Aktuelle Beiträge, Projekte und Einblicke aus unserem Unternehmen.')}
         size="md"
       />
 
@@ -159,10 +160,10 @@ export default function NeuigkeitenPage() {
 
           {!loading && (error || posts.length === 0) && (
             <>
-              <p className="eyebrow mb-6">Aus unseren Projekten</p>
+              <p className="eyebrow mb-6">{tr('Aus unseren Projekten')}</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
                 {PROJECT_NEWS.map((post, i) => (
-                  <BlogCard key={post.id} post={post} index={i} lang={lang} />
+                  <BlogCard key={post.id} post={{ ...post, title: tr(post.title), excerpt: tr(post.excerpt), category: tr(post.category) }} index={i} lang={lang} />
                 ))}
               </div>
             </>

@@ -34,7 +34,7 @@ import LocationMap from '@/components/LocationMap';
 import { metaDescription } from '@/lib/seo';
 
 // Normalize a propertiesStore property to the format ApartmentDetailPage expects
-function normalizeStoreProperty(p) {
+function normalizeStoreProperty(p, tr) {
   const images = (Array.isArray(p.images) ? p.images : [])
     .filter(Boolean)
     .map((img) => (typeof img === 'string' ? { url: img, alt: p.name } : img));
@@ -46,7 +46,7 @@ function normalizeStoreProperty(p) {
     type: typeMap[p.type] || p.type || 'apartment',
     status: p.status === 'verfügbar' ? 'available' : 'rented',
     title: p.name || msg('Wohnung'),
-    subtitle: p.description ? p.description.slice(0, 120) : '',
+    subtitle: p.description ? tr(p.description).slice(0, 120) : '',
     description: p.description || '',
     location: p.address || p.location || '',
     price: p.priceFrom || null,
@@ -609,7 +609,7 @@ const ApartmentDetailPage = () => {
 
   const fromStore  = getPropertyById(slug);
   const fromRental = !fromStore ? getListingBySlug(slug) : null;
-  const apt = fromStore ? normalizeStoreProperty(fromStore) : (fromRental ?? null);
+  const apt = fromStore ? normalizeStoreProperty(fromStore, tr) : (fromRental ?? null);
 
   useEffect(() => {
     if (apt) {

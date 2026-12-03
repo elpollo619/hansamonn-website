@@ -4,13 +4,14 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight, X, BedDouble, Hotel, Sun, Home } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { getVisibleProperties } from '@/data/propertiesStore';
+import { useTranslation, msg } from '@/i18n';
 
 // ── Type → visual config ──────────────────────────────────────────────────────
 const TYPE_CFG = {
   'long-stay':  { icon: BedDouble, colorHex: '#1F497D', label: 'Long Stay' },
-  'short-stay': { icon: Hotel,     colorHex: '#343C47', label: 'Short Stay · Hotel' },
-  ferienhaus:   { icon: Sun,       colorHex: '#56606C', label: 'Ferienhaus' },
-  apartment:    { icon: Home,      colorHex: '#1F497D', label: 'Apartment' },
+  'short-stay': { icon: Hotel,     colorHex: '#343C47', label: msg('Short Stay · Hotel') },
+  ferienhaus:   { icon: Sun,       colorHex: '#56606C', label: msg('Ferienhaus') },
+  apartment:    { icon: Home,      colorHex: '#1F497D', label: msg('Apartment') },
 };
 function getCfg(type) { return TYPE_CFG[type] || TYPE_CFG['long-stay']; }
 
@@ -25,6 +26,7 @@ function markerSvgPath(type) {
 
 // ── Leaflet map ───────────────────────────────────────────────────────────────
 function LeafletMap({ locations, activeId, onPinClick }) {
+  const { tr } = useTranslation();
   const mapRef         = React.useRef(null);
   const mapInstanceRef = React.useRef(null);
   const markersRef     = React.useRef({});
@@ -84,7 +86,7 @@ function LeafletMap({ locations, activeId, onPinClick }) {
         iconAnchor: [18, 18],
       });
 
-      const marker = L.marker([loc.lat, loc.lng], { icon, title: loc.name, alt: loc.name })
+      const marker = L.marker([loc.lat, loc.lng], { icon, title: tr(loc.name), alt: tr(loc.name) })
         .addTo(map)
         .on('click', () => clickHandler(loc.id));
 
@@ -113,6 +115,7 @@ function LeafletMap({ locations, activeId, onPinClick }) {
 
 // ── Main component ────────────────────────────────────────────────────────────
 export default function InteractiveMapSection() {
+  const { tr } = useTranslation();
   const [active, setActive] = useState(null);
   const [leafletCssLoaded, setLeafletCssLoaded] = useState(false);
 
@@ -149,9 +152,9 @@ export default function InteractiveMapSection() {
     <section className="py-16 bg-white">
       <div className="container mx-auto px-6">
         <div className="text-center mb-10">
-          <h2 className="display-heading text-3xl md:text-4xl mb-3">Unsere Standorte</h2>
+          <h2 className="display-heading text-3xl md:text-4xl mb-3">{tr('Unsere Standorte')}</h2>
           <p className="text-gray-500 max-w-xl mx-auto">
-            Alle Objekte auf einem Blick, von Long Stay in der Region Bern bis zum Ferienhaus am Lago Maggiore.
+            {tr('Alle Objekte auf einem Blick, von Long Stay in der Region Bern bis zum Ferienhaus am Lago Maggiore.')}
           </p>
         </div>
 
@@ -171,11 +174,11 @@ export default function InteractiveMapSection() {
                 />
               ) : leafletCssLoaded ? (
                 <div className="w-full h-full flex items-center justify-center text-gray-400 text-sm">
-                  Keine Standorte mit Koordinaten gefunden.
+                  {tr('Keine Standorte mit Koordinaten gefunden.')}
                 </div>
               ) : (
                 <div className="w-full h-full flex items-center justify-center text-gray-300 text-sm">
-                  Karte wird geladen…
+                  {tr('Karte wird geladen…')}
                 </div>
               )}
             </div>
@@ -197,19 +200,19 @@ export default function InteractiveMapSection() {
                   <div className="p-5">
                     <div className="flex items-start justify-between mb-3">
                       <div>
-                        <p className="text-xs text-gray-600 mb-0.5">{activeLocation.typeLabel}</p>
-                        <h3 className="text-lg font-bold text-gray-900">{activeLocation.name}</h3>
+                        <p className="text-xs text-gray-600 mb-0.5">{tr(activeLocation.typeLabel)}</p>
+                        <h3 className="text-lg font-bold text-gray-900">{tr(activeLocation.name)}</h3>
                       </div>
                       <button
                         onClick={() => setActive(null)}
                         className="p-1.5 hover:bg-gray-100 transition-colors"
-                        aria-label="Zurück zur Liste"
+                        aria-label={tr('Zurück zur Liste')}
                       >
                         <X size={14} className="text-gray-400" />
                       </button>
                     </div>
                     <p className="text-xs text-gray-600 mb-3">{activeLocation.address}</p>
-                    <p className="text-sm text-gray-600 leading-relaxed mb-4">{activeLocation.description}</p>
+                    <p className="text-sm text-gray-600 leading-relaxed mb-4">{tr(activeLocation.description)}</p>
                     <Link
                       to={activeLocation.link}
                       className="flex items-center justify-center gap-2 text-white text-sm font-semibold py-2.5 px-4 transition-colors"
@@ -217,7 +220,7 @@ export default function InteractiveMapSection() {
                       onMouseOver={e => e.currentTarget.style.setProperty('background-color', 'var(--brand-color-dark, #173963)')}
                       onMouseOut={e => e.currentTarget.style.setProperty('background-color', 'var(--brand-color, #1F497D)')}
                     >
-                      Details ansehen <ArrowRight size={13} />
+                      {tr('Details ansehen')} <ArrowRight size={13} />
                     </Link>
                   </div>
                 </motion.div>
@@ -229,7 +232,7 @@ export default function InteractiveMapSection() {
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.2 }}
                 >
-                  <p className="text-sm text-gray-600 mb-3">Wählen Sie einen Standort auf der Karte oder in der Liste.</p>
+                  <p className="text-sm text-gray-600 mb-3">{tr('Wählen Sie einen Standort auf der Karte oder in der Liste.')}</p>
                   {locations.map((loc) => {
                     const Icon = loc.typeIcon;
                     return (
@@ -242,8 +245,8 @@ export default function InteractiveMapSection() {
                           <Icon size={14} style={{ color: 'var(--brand-color, #1F497D)' }} />
                         </div>
                         <div className="min-w-0">
-                          <p className="text-sm font-semibold text-gray-900 truncate">{loc.name}</p>
-                          <p className="text-xs text-gray-600">{loc.typeLabel}</p>
+                          <p className="text-sm font-semibold text-gray-900 truncate">{tr(loc.name)}</p>
+                          <p className="text-xs text-gray-600">{tr(loc.typeLabel)}</p>
                         </div>
                         <ArrowRight size={14} className="text-gray-300 ml-auto flex-shrink-0" />
                       </button>

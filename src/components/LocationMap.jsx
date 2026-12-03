@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { loadLeaflet, addBaseMap } from '@/lib/leaflet';
+import { useTranslation } from '@/i18n';
 
 const ICONS = {
   // map pin
@@ -10,6 +11,7 @@ const ICONS = {
 
 /** Small self-contained Leaflet map with a single navy marker (bundled Leaflet + swisstopo tiles). */
 export default function LocationMap({ lat, lng, label, zoom = 13, height = 380, icon = 'pin' }) {
+  const { tr } = useTranslation();
   const mapRef = useRef(null);
   const instanceRef = useRef(null);
   const [ready, setReady] = useState(false);
@@ -47,10 +49,10 @@ export default function LocationMap({ lat, lng, label, zoom = 13, height = 380, 
 
   return (
     <div className="relative border border-gray-200 overflow-hidden bg-gray-50" style={{ height }}>
-      <div ref={mapRef} className="w-full h-full" role="region" aria-label={`Karte: ${label}`} />
+      <div ref={mapRef} className="w-full h-full" role="region" aria-label={tr('Karte: {label}', { label })} />
       {!ready && (
         <div className="absolute inset-0 flex items-center justify-center text-gray-500 text-sm">
-          Karte wird geladen…
+          {tr('Karte wird geladen…')}
         </div>
       )}
     </div>

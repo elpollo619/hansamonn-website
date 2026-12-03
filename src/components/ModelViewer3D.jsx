@@ -3,6 +3,7 @@ import { Loader2, Rotate3d, Layers3, Plus, Minus, Maximize2 } from 'lucide-react
 import { BUILDING_MODELS } from '@/data/models';
 import { buildModel } from '@/lib/modelScene';
 import { buildSite } from '@/lib/siteScene';
+import { useTranslation } from '@/i18n';
 
 /**
  * ModelViewer3D — interactive architectural model generated from CAD plans.
@@ -12,6 +13,7 @@ import { buildSite } from '@/lib/siteScene';
  *  • compact: no floor/zoom controls and a short hint, for small showcase frames (home hero)
  */
 export default function ModelViewer3D({ ids = ['a14'], className = '', compact = false }) {
+  const { tr } = useTranslation();
   const mountRef = useRef(null);
   const stateRef = useRef({ level: 'all', explode: false });
   const apiRef = useRef(null);
@@ -334,7 +336,7 @@ export default function ModelViewer3D({ ids = ['a14'], className = '', compact =
         onPointerDown={() => setActive(true)}
         className={`absolute inset-0 cursor-grab active:cursor-grabbing transition-shadow ${active ? 'ring-2 ring-inset ring-[#1F497D]/40' : ''}`}
         role="img"
-        aria-label={`Interaktives 3D-Modell ${meta.name}, ${meta.address}`}
+        aria-label={tr('Interaktives 3D-Modell {name}, {address}', { name: meta.name, address: meta.address })}
       />
       {status === 'loading' && (
         <div className="absolute inset-0 flex items-center justify-center text-gray-400">
@@ -343,7 +345,7 @@ export default function ModelViewer3D({ ids = ['a14'], className = '', compact =
       )}
       {status === 'failed' && (
         <div className="absolute inset-0 flex items-center justify-center text-sm text-gray-500">
-          3D-Modell konnte nicht geladen werden
+          {tr('3D-Modell konnte nicht geladen werden')}
         </div>
       )}
 
@@ -360,11 +362,11 @@ export default function ModelViewer3D({ ids = ['a14'], className = '', compact =
           </div>
         )}
         <div className="no-scrollbar flex w-full gap-1.5 overflow-x-auto md:flex-wrap md:overflow-visible">
-          <button type="button" onClick={() => setLevel('all')} aria-pressed={level === 'all'} className={chip(level === 'all')}>Gesamt</button>
+          <button type="button" onClick={() => setLevel('all')} aria-pressed={level === 'all'} className={chip(level === 'all')}>{tr('Gesamt')}</button>
           {levels.map((l, i) => (
             <button key={l.label} type="button" onClick={() => setLevel(i)} aria-pressed={level === i} className={chip(level === i)}>
-              {l.label}
-              {l.rooms && <span className="hidden md:inline font-normal opacity-70"> · {/^\d/.test(l.rooms) ? `Zimmer ${l.rooms}` : l.rooms}</span>}
+              {tr(l.label)}
+              {l.rooms && <span className="hidden md:inline font-normal opacity-70"> · {/^\d/.test(l.rooms) ? tr('Zimmer {rooms}', { rooms: l.rooms }) : tr(l.rooms)}</span>}
             </button>
           ))}
           <button
@@ -373,7 +375,7 @@ export default function ModelViewer3D({ ids = ['a14'], className = '', compact =
             aria-pressed={explode}
             className={`${chip(explode)} inline-flex items-center gap-1.5`}
           >
-            <Layers3 size={13} /> Explosion
+            <Layers3 size={13} /> {tr('Explosion')}
           </button>
         </div>
       </div>
@@ -382,9 +384,9 @@ export default function ModelViewer3D({ ids = ['a14'], className = '', compact =
       {/* Zoom */}
       {!compact && (
       <div className="absolute right-3 md:right-5 top-1/2 -translate-y-1/2 flex flex-col border border-gray-200 bg-white/95 shadow-sm">
-        <button type="button" onClick={() => apiRef.current?.zoom(0.72)} className="w-10 h-10 flex items-center justify-center text-gray-700 hover:bg-gray-100" aria-label="Hineinzoomen"><Plus size={16} /></button>
-        <button type="button" onClick={() => apiRef.current?.zoom(1.38)} className="w-10 h-10 flex items-center justify-center text-gray-700 hover:bg-gray-100 border-t border-gray-200" aria-label="Herauszoomen"><Minus size={16} /></button>
-        <button type="button" onClick={() => apiRef.current?.reset()} className="w-10 h-10 flex items-center justify-center text-gray-700 hover:bg-gray-100 border-t border-gray-200" aria-label="Ansicht zurücksetzen"><Maximize2 size={14} /></button>
+        <button type="button" onClick={() => apiRef.current?.zoom(0.72)} className="w-10 h-10 flex items-center justify-center text-gray-700 hover:bg-gray-100" aria-label={tr('Hineinzoomen')}><Plus size={16} /></button>
+        <button type="button" onClick={() => apiRef.current?.zoom(1.38)} className="w-10 h-10 flex items-center justify-center text-gray-700 hover:bg-gray-100 border-t border-gray-200" aria-label={tr('Herauszoomen')}><Minus size={16} /></button>
+        <button type="button" onClick={() => apiRef.current?.reset()} className="w-10 h-10 flex items-center justify-center text-gray-700 hover:bg-gray-100 border-t border-gray-200" aria-label={tr('Ansicht zurücksetzen')}><Maximize2 size={14} /></button>
       </div>
       )}
 
@@ -392,14 +394,14 @@ export default function ModelViewer3D({ ids = ['a14'], className = '', compact =
       <div className={`pointer-events-none absolute inset-x-3 md:inset-x-5 flex flex-col-reverse items-start gap-2 md:flex-row md:items-end md:justify-between md:gap-6 ${compact ? 'top-3 md:top-4 md:items-start' : 'bottom-3 md:bottom-5'}`}>
         <div className="inline-flex items-center gap-2 text-[11px] leading-snug text-gray-600 bg-white/90 px-3 py-1.5 md:max-w-[46%]">
           <Rotate3d size={14} className="shrink-0" />
-          {compact
+          {tr(compact
             ? 'Ziehen zum Drehen'
-            : active ? 'Zoom & Verschieben aktiv · Esc oder daneben klicken beendet' : 'Ziehen zum Drehen · klicken, dann scrollen oder mit zwei Fingern zoomen'}
+            : active ? 'Zoom & Verschieben aktiv · Esc oder daneben klicken beendet' : 'Ziehen zum Drehen · klicken, dann scrollen oder mit zwei Fingern zoomen')}
         </div>
         {!compact && (
           <div className="font-mono text-[10px] md:text-[11px] text-gray-600 md:text-right leading-relaxed bg-white/75 md:bg-transparent px-2 py-1 md:p-0">
-            AMONN ARCHITEKTUR · {meta.source}<br />{meta.address}
-            {meta.site && <><br />{meta.siteNote ?? 'Umgebung: Amtliche Vermessung · GWR (BFS) · © swisstopo'}</>}
+            AMONN ARCHITEKTUR · {tr(meta.source)}<br />{meta.address}
+            {meta.site && <><br />{tr(meta.siteNote ?? 'Umgebung: Amtliche Vermessung · GWR (BFS) · © swisstopo')}</>}
           </div>
         )}
       </div>

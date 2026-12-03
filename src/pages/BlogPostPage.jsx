@@ -29,7 +29,7 @@ function formatDate(dateStr) {
 
 export default function BlogPostPage() {
   const { slug } = useParams();
-  const { lang } = useTranslation();
+  const { lang, tr } = useTranslation();
   const [post, setPost] = useState(undefined); // undefined = loading, null = not found
   const [recentPosts, setRecentPosts] = useState([]);
 
@@ -126,7 +126,7 @@ export default function BlogPostPage() {
                   dangerouslySetInnerHTML={{ __html: displayContent }}
                 />
               ) : (
-                <p className="text-gray-400 italic">Kein Inhalt vorhanden.</p>
+                <p className="text-gray-400 italic">{tr('Kein Inhalt vorhanden.')}</p>
               )}
             </motion.article>
 
@@ -138,14 +138,14 @@ export default function BlogPostPage() {
                 className="inline-flex items-center gap-2 text-sm font-semibold text-gray-500 hover:text-gray-900 transition-colors"
               >
                 <ArrowLeft size={15} />
-                Zurück zu Neuigkeiten
+                {tr('Zurück zu Neuigkeiten')}
               </Link>
 
               {/* Recent posts */}
               {recentPosts.length > 1 && (
                 <div className="surface-warm border border-gray-100 p-6">
                   <h3 className="eyebrow mb-5">
-                    Weitere Beiträge
+                    {tr('Weitere Beiträge')}
                   </h3>
                   <ul className="space-y-5">
                     {recentPosts
