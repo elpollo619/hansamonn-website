@@ -6,6 +6,7 @@ import { Link } from 'react-router-dom';
 import { getVisibleProjects, categories } from '@/data/projectsStore';
 import { ArrowRight } from 'lucide-react';
 import PageHero from '@/components/PageHero';
+import { useTranslation } from '@/i18n';
 
 // Projects with an interactive 3D model built from their plans
 const HAS_3D_MODEL = new Set(['ns-hotel-kerzers', 'wohnkomplex-allmendstrasse-kerzers', 'baeren-kerzers', 'renovation-hoeheweg-muri', 'neubau-wohnhaus-bremgarten']);
@@ -20,6 +21,7 @@ const townOf = (location = '') => {
 };
 
 const Projects = () => {
+  const { tr } = useTranslation();
   const [activeCategory, setActiveCategory] = useState('alle');
   const [projectsData, setProjectsData] = useState(() => getVisibleProjects());
 
@@ -35,8 +37,8 @@ const Projects = () => {
     <>
       {/* Header */}
       <PageHero
-        title="Unsere Projekte"
-        subtitle="Realisierte und geplante Projekte, von Wohnbau bis Hotel, mit Leidenschaft für Architektur und nachhaltige Bauweise."
+        title={tr('Unsere Projekte')}
+        subtitle={tr('Realisierte und geplante Projekte, von Wohnbau bis Hotel, mit Leidenschaft für Architektur und nachhaltige Bauweise.')}
       />
 
       <section id="projects" className="py-20 md:py-24 bg-white">
@@ -60,7 +62,7 @@ const Projects = () => {
                     : 'bg-white text-gray-700 border-gray-200 hover:border-gray-400'
                 }`}
               >
-                {category.label}
+                {tr(category.label)}
               </button>
             ))}
           </motion.div>
@@ -85,19 +87,19 @@ const Projects = () => {
                       <div className="relative h-64 md:h-full md:min-h-[380px] overflow-hidden bg-gray-100">
                         <ProjectCover
                           src={project.coverImage}
-                          alt={project.title}
-                          label={project.status === 'In Planung' || project.status === 'In Ausführung' ? `${project.status} · Bilder folgen` : undefined}
+                          alt={tr(project.title)}
+                          label={project.status === 'In Planung' || project.status === 'In Ausführung' ? tr('{status} · Bilder folgen', { status: tr(project.status) }) : undefined}
                           className="group-hover:scale-105 transition-transform duration-700"
                         />
                         <span
                           className="absolute top-4 left-4 text-white px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider"
                           style={{ backgroundColor: BRAND }}
                         >
-                          {project.status}
+                          {tr(project.status)}
                         </span>
                         {HAS_3D_MODEL.has(project.slug) && (
                           <span className="absolute top-4 right-4 bg-white/95 text-[#121D2B] px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider">
-                            3D-Modell
+                            {tr('3D-Modell')}
                           </span>
                         )}
                       </div>
@@ -106,18 +108,18 @@ const Projects = () => {
                       <div>
                         <p className="text-sm text-gray-500 mb-3">
                           {[
-                            categories.find((c) => c.id === project.category)?.label,
+                            tr(categories.find((c) => c.id === project.category)?.label),
                             townOf(project.location),
                             FINISHED.has(project.status) ? project.year : null,
                           ].filter(Boolean).join(' · ')}
                         </p>
                         <h3 className="font-display text-2xl md:text-3xl font-semibold text-[#121D2B] leading-tight mb-4">
-                          {project.title}
+                          {tr(project.title)}
                         </h3>
-                        <p className="text-gray-600 leading-relaxed">{project.description}</p>
+                        <p className="text-gray-600 leading-relaxed">{tr(project.description)}</p>
                       </div>
                       <div className="mt-8 inline-flex items-center gap-2 text-sm font-semibold group-hover:gap-3 transition-all" style={{ color: BRAND }}>
-                        <span>Details ansehen</span>
+                        <span>{tr('Details ansehen')}</span>
                         <ArrowRight size={15} />
                       </div>
                     </div>

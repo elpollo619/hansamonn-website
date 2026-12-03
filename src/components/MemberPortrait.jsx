@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from '@/i18n';
 
 const initialsOf = (name = '') =>
   name
@@ -14,6 +15,7 @@ const initialsOf = (name = '') =>
  * or the image fails to load. Never shows stock faces for real people.
  */
 export default function MemberPortrait({ member, className = '', imgClassName = '' }) {
+  const { tr } = useTranslation();
   const [failed, setFailed] = useState(false);
   const src = member.hasPhoto !== false && member.photoUrl ? member.photoUrl : null;
 
@@ -21,7 +23,7 @@ export default function MemberPortrait({ member, className = '', imgClassName = 
     return (
       <img
         src={src}
-        alt={`${member.name} – ${member.position} bei Hans Amonn AG`}
+        alt={tr('{name} – {position} bei Hans Amonn AG', { name: member.name, position: tr(member.position) })}
         className={`w-full h-full object-cover object-[center_25%] ${imgClassName}`}
         loading="lazy"
         decoding="async"
@@ -33,7 +35,7 @@ export default function MemberPortrait({ member, className = '', imgClassName = 
   return (
     <div
       role="img"
-      aria-label={`${member.name} – ${member.position}`}
+      aria-label={`${member.name} – ${tr(member.position)}`}
       className={`relative w-full h-full overflow-hidden bg-[#E6ECF5] ${className}`}
     >
       <div

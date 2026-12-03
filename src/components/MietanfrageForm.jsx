@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import FormPrivacyNote from '@/components/FormPrivacyNote';
 import { Link, useSearchParams } from "react-router-dom";
 import { getSupabase } from "../lib/db";
-import { useTranslation } from "@/i18n";
+import { useTranslation, msg } from "@/i18n";
 import {
   User, Building2, Car, PhoneCall, FileText, CheckSquare,
   Upload, X, AlertCircle, CheckCircle2, Loader2, CalendarDays,
@@ -13,11 +13,11 @@ import {
 
 // Residence status instead of nationality (EDÖB guidance on rental application forms)
 const RESIDENCE_STATUS = [
-  "Schweizer/in", "Niederlassungsbewilligung C", "Aufenthaltsbewilligung B",
-  "Kurzaufenthaltsbewilligung L", "Grenzgängerbewilligung G", "Zuzug aus dem Ausland (Bewilligung folgt)", "Andere",
+  msg("Schweizer/in"), msg("Niederlassungsbewilligung C"), msg("Aufenthaltsbewilligung B"),
+  msg("Kurzaufenthaltsbewilligung L"), msg("Grenzgängerbewilligung G"), msg("Zuzug aus dem Ausland (Bewilligung folgt)"), msg("Andere"),
 ];
 
-const LANGUAGES = ["Deutsch", "Französisch", "Englisch", "Spanisch", "Italienisch", "Portugiesisch", "Arabisch", "Türkisch", "Andere"];
+const LANGUAGES = [msg("Deutsch"), msg("Französisch"), msg("Englisch"), msg("Spanisch"), msg("Italienisch"), msg("Portugiesisch"), msg("Arabisch"), msg("Türkisch"), msg("Andere")];
 
 const MIETORTE = ["Muri bei Bern", "Kerzers", "Münchenbuchsee"];
 
@@ -315,6 +315,7 @@ function Grid({ children, cols = 2 }) {
 // ─── Radio button group ───────────────────────────────────────────────────────
 
 function RadioGroup({ name, value, onChange, options }) {
+  const { tr } = useTranslation();
   return (
     <div className="flex gap-4">
       {options.map((opt) => (
@@ -327,7 +328,7 @@ function RadioGroup({ name, value, onChange, options }) {
             onChange={onChange}
             className="accent-[#1F497D]"
           />
-          <span className="text-sm text-gray-700">{opt}</span>
+          <span className="text-sm text-gray-700">{tr(opt)}</span>
         </label>
       ))}
     </div>
@@ -337,6 +338,7 @@ function RadioGroup({ name, value, onChange, options }) {
 // ─── File upload area ─────────────────────────────────────────────────────────
 
 function FileUploadArea({ label, required, files, onAdd, onRemove, accept = "*", hint, uploadText }) {
+  const { tr } = useTranslation();
   const ref = useRef(null);
   return (
     <div>
@@ -360,7 +362,7 @@ function FileUploadArea({ label, required, files, onAdd, onRemove, accept = "*",
         />
         <div className="flex flex-col items-center gap-2 text-gray-400 group-hover:text-[#1F497D] transition">
           <Upload size={24} />
-          <span className="text-sm font-medium">{uploadText || 'Dateien hier ablegen oder klicken'}</span>
+          <span className="text-sm font-medium">{uploadText || tr('Dateien hier ablegen oder klicken')}</span>
           {hint && <span className="text-xs">{hint}</span>}
         </div>
       </div>
@@ -387,7 +389,7 @@ function FileUploadArea({ label, required, files, onAdd, onRemove, accept = "*",
 // ─── Main Component ───────────────────────────────────────────────────────────
 
 export default function MietanfrageForm() {
-  const { t } = useTranslation();
+  const { t, tr } = useTranslation();
   const [searchParams] = useSearchParams();
   const [form, setForm] = useState(INITIAL);
   const [idFiles, setIdFiles] = useState([]);
@@ -425,7 +427,7 @@ export default function MietanfrageForm() {
   };
 
   const validate = () => {
-    const required = t('mietanfrage.errRequired') || 'Pflichtfeld';
+    const required = t('mietanfrage.errRequired') || tr('Pflichtfeld');
     const e = {};
     if (!form.mietbeginn) e.mietbeginn = required;
     if (form.mietort.length === 0) e.mietort = t('mietanfrage.errLocation') || required;
@@ -438,8 +440,8 @@ export default function MietanfrageForm() {
     if (!form.nationalitaet) e.nationalitaet = required;
     if (!form.beruf.trim()) e.beruf = required;
     if (!form.handynummer.trim()) e.handynummer = required;
-    if (!form.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) e.email = t('mietanfrage.errEmail') || 'Gültige E-Mail erforderlich';
-    if (!form.akzept1 || !form.akzept2 || !form.akzept3) e.akzept = t('mietanfrage.errConsent') || 'Bitte alle Punkte bestätigen';
+    if (!form.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) e.email = t('mietanfrage.errEmail') || tr('Gültige E-Mail erforderlich');
+    if (!form.akzept1 || !form.akzept2 || !form.akzept3) e.akzept = t('mietanfrage.errConsent') || tr('Bitte alle Punkte bestätigen');
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -508,7 +510,7 @@ export default function MietanfrageForm() {
       setDone(true);
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch {
-      alert(t('mietanfrage.errSend') || "Unerwarteter Fehler beim Senden. Bitte versuchen Sie es erneut.");
+      alert(t('mietanfrage.errSend') || tr("Unerwarteter Fehler beim Senden. Bitte versuchen Sie es erneut."));
     } finally {
       setLoading(false);
     }
@@ -517,7 +519,7 @@ export default function MietanfrageForm() {
   // ─── Success screen ───────────────────────────────────────────────────────
 
   if (done) {
-    const successText = (t('mietanfrage.successText') || 'Vielen Dank, {{name}}!')
+    const successText = (t('mietanfrage.successText') || tr('Vielen Dank, {{name}}!'))
       .replace('{{name}}', `${form.vorname} ${form.nachname}`);
     return (
       <div className="max-w-2xl mx-auto py-16 text-center">
@@ -527,11 +529,11 @@ export default function MietanfrageForm() {
         <h2 className="text-3xl font-bold text-gray-900 mb-3">{t('mietanfrage.successTitle')}</h2>
         <p className="text-gray-600 mb-4 leading-relaxed" dangerouslySetInnerHTML={{ __html: successText.replace('\n', '<br />') }} />
         <div className="bg-gray-50 border border-gray-200 p-5 text-left mb-6">
-          <p className="text-sm font-semibold text-gray-800 mb-2">{t('mietanfrage.successNext') || 'Was passiert als nächstes?'}</p>
+          <p className="text-sm font-semibold text-gray-800 mb-2">{t('mietanfrage.successNext') || tr('Was passiert als nächstes?')}</p>
           <ul className="text-sm text-gray-700 space-y-1.5 list-disc list-inside">
             <li>{t('mietanfrage.successPdf')}</li>
             <li>{t('mietanfrage.successReply')}</li>
-            <li>{t('mietanfrage.successContact')} <a href="mailto:office@reto-amonn.ch" className="underline">office@reto-amonn.ch</a> {t('common.or') || 'oder'} +41 31 951 85 54</li>
+            <li>{t('mietanfrage.successContact')} <a href="mailto:office@reto-amonn.ch" className="underline">office@reto-amonn.ch</a> {t('common.or') || tr('oder')} +41 31 951 85 54</li>
           </ul>
         </div>
         <button
@@ -617,12 +619,12 @@ export default function MietanfrageForm() {
           </Grid>
 
           <Field label={t('mietanfrage.strasse')} required>
-            <input name="strasse" value={form.strasse} onChange={handleChange} placeholder="Strasse und Hausnummer" className={inp} />
+            <input name="strasse" value={form.strasse} onChange={handleChange} placeholder={tr('Strasse und Hausnummer')} className={inp} />
             {errMsg("strasse")}
           </Field>
           <Grid cols={2}>
             <Field label={t('mietanfrage.plz')} required>
-              <input name="plz" value={form.plz} onChange={handleChange} placeholder="PLZ" className={inp} />
+              <input name="plz" value={form.plz} onChange={handleChange} placeholder={tr('PLZ')} className={inp} />
               {errMsg("plz")}
             </Field>
             <Field label={t('mietanfrage.ort')} required>
@@ -638,8 +640,8 @@ export default function MietanfrageForm() {
             </Field>
             <Field label={t('mietanfrage.nationalitaet')} required>
               <select name="nationalitaet" value={form.nationalitaet} onChange={handleChange} className={sel}>
-                <option value="">{t('common.selectOption') || 'Bitte wählen...'}</option>
-                {RESIDENCE_STATUS.map((n) => <option key={n}>{n}</option>)}
+                <option value="">{t('common.selectOption') || tr('Bitte wählen...')}</option>
+                {RESIDENCE_STATUS.map((n) => <option key={n} value={n}>{tr(n)}</option>)}
               </select>
               {errMsg("nationalitaet")}
             </Field>
@@ -648,8 +650,8 @@ export default function MietanfrageForm() {
           <Grid>
             <Field label={t('mietanfrage.sprache')}>
               <select name="sprache" value={form.sprache} onChange={handleChange} className={sel}>
-                <option value="">{t('common.selectOption') || 'Bitte wählen...'}</option>
-                {LANGUAGES.map((l) => <option key={l}>{l}</option>)}
+                <option value="">{t('common.selectOption') || tr('Bitte wählen...')}</option>
+                {LANGUAGES.map((l) => <option key={l} value={l}>{tr(l)}</option>)}
               </select>
               {errMsg("sprache")}
             </Field>
@@ -665,13 +667,13 @@ export default function MietanfrageForm() {
               {errMsg("handynummer")}
             </Field>
             <Field label={t('mietanfrage.email')} required>
-              <input type="email" name="email" value={form.email} onChange={handleChange} placeholder="beispiel@gmail.com" className={inp} />
+              <input type="email" name="email" value={form.email} onChange={handleChange} placeholder={tr('beispiel@gmail.com')} className={inp} />
               {errMsg("email")}
             </Field>
           </Grid>
 
           <Field label={t('mietanfrage.whatsapp')}>
-            <RadioGroup name="whatsapp" value={form.whatsapp} onChange={handleChange} options={["Ja", "Nein"]} />
+            <RadioGroup name="whatsapp" value={form.whatsapp} onChange={handleChange} options={[msg("Ja"), msg("Nein")]} />
           </Field>
 
           <FileUploadArea
@@ -714,11 +716,11 @@ export default function MietanfrageForm() {
             </Field>
           </Grid>
           <Field label={t('mietanfrage.firmaStrasse')}>
-            <input name="firmaStrasse" value={form.firmaStrasse} onChange={handleChange} placeholder="Strasse und Hausnummer" className={inp} />
+            <input name="firmaStrasse" value={form.firmaStrasse} onChange={handleChange} placeholder={tr('Strasse und Hausnummer')} className={inp} />
           </Field>
           <Grid>
             <Field label={t('mietanfrage.firmaPlz')}>
-              <input name="firmaPlz" value={form.firmaPlz} onChange={handleChange} placeholder="PLZ" className={inp} />
+              <input name="firmaPlz" value={form.firmaPlz} onChange={handleChange} placeholder={tr('PLZ')} className={inp} />
             </Field>
             <Field label={t('mietanfrage.firmaOrt')}>
               <input name="firmaOrt" value={form.firmaOrt} onChange={handleChange} placeholder={t('mietanfrage.ort')} className={inp} />
@@ -732,18 +734,18 @@ export default function MietanfrageForm() {
         {/* ── 4. Angaben Fahrzeug ── */}
         <Section icon={Car} title={t('mietanfrage.sectionFahrzeug')}>
           <Field label={t('mietanfrage.fahrzeugVorhanden')}>
-            <RadioGroup name="fahrzeug" value={form.fahrzeug} onChange={handleChange} options={["Ja", "Nein"]} />
+            <RadioGroup name="fahrzeug" value={form.fahrzeug} onChange={handleChange} options={[msg("Ja"), msg("Nein")]} />
           </Field>
           {form.fahrzeug === "Ja" && (
             <Grid cols={3}>
               <Field label={t('mietanfrage.fahrzeugmarke')}>
-                <input name="fahrzeugmarke" value={form.fahrzeugmarke} onChange={handleChange} placeholder="z.B. VW, BMW" className={inp} />
+                <input name="fahrzeugmarke" value={form.fahrzeugmarke} onChange={handleChange} placeholder={tr('z.B. VW, BMW')} className={inp} />
               </Field>
               <Field label={t('mietanfrage.fahrzeugfarbe')}>
-                <input name="fahrzeugfarbe" value={form.fahrzeugfarbe} onChange={handleChange} placeholder="z.B. Schwarz" className={inp} />
+                <input name="fahrzeugfarbe" value={form.fahrzeugfarbe} onChange={handleChange} placeholder={tr('z.B. Schwarz')} className={inp} />
               </Field>
               <Field label={t('mietanfrage.kennzeichen')}>
-                <input name="kennzeichen" value={form.kennzeichen} onChange={handleChange} placeholder="z.B. BE 123 456" className={inp} />
+                <input name="kennzeichen" value={form.kennzeichen} onChange={handleChange} placeholder={tr('z.B. BE 123 456')} className={inp} />
               </Field>
             </Grid>
           )}
@@ -766,7 +768,7 @@ export default function MietanfrageForm() {
               {errMsg("notfallHandynummer")}
             </Field>
             <Field label={t('mietanfrage.notfallEmail')}>
-              <input name="notfallEmail" value={form.notfallEmail} onChange={handleChange} placeholder="beispiel@gmail.com" className={inp} />
+              <input name="notfallEmail" value={form.notfallEmail} onChange={handleChange} placeholder={tr('beispiel@gmail.com')} className={inp} />
               {errMsg("notfallEmail")}
             </Field>
           </Grid>
@@ -800,9 +802,9 @@ export default function MietanfrageForm() {
             </label>
           ))}
           <p className="text-xs text-gray-500">
-            <Link to="/agb" target="_blank" className="underline hover:text-gray-800">AGB lesen</Link>
+            <Link to="/agb" target="_blank" className="underline hover:text-gray-800">{tr('AGB lesen')}</Link>
             {' · '}
-            <Link to="/datenschutz" target="_blank" className="underline hover:text-gray-800">Datenschutzerklärung</Link>
+            <Link to="/datenschutz" target="_blank" className="underline hover:text-gray-800">{tr('Datenschutzerklärung')}</Link>
           </p>
           {errMsg("akzept")}
 

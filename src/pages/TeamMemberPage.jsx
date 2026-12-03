@@ -7,9 +7,11 @@ import PageHero from '@/components/PageHero';
 import MemberPortrait from '@/components/MemberPortrait';
 import { getMemberBySlug, getVisibleTeam } from '@/data/teamStore';
 import { metaDescription } from '@/lib/seo';
+import { useTranslation } from '@/i18n';
 
 const TeamMemberPage = () => {
   const { slug } = useParams();
+  const { tr } = useTranslation();
   const teamMembers = getVisibleTeam();
   const member = getMemberBySlug(slug);
 
@@ -27,17 +29,17 @@ const TeamMemberPage = () => {
   return (
     <>
       <Helmet>
-        <title>{member.name} – {member.position} | Hans Amonn AG</title>
+        <title>{`${member.name} – ${tr(member.position)} | Hans Amonn AG`}</title>
         <meta
           name="description"
-          content={metaDescription(`${member.name}, ${member.position} bei der Hans Amonn AG in Muri bei Bern. ${member.description}`)}
+          content={metaDescription(`${tr('{name}, {position} bei der Hans Amonn AG in Muri bei Bern.', { name: member.name, position: tr(member.position) })} ${tr(member.description)}`)}
         />
       </Helmet>
 
       <PageHero
-        eyebrow={member.position}
+        eyebrow={tr(member.position)}
         title={member.name}
-        back={{ to: '/team', label: 'Zurück zum Team' }}
+        back={{ to: '/team', label: tr('Zurück zum Team') }}
         size="sm"
       />
 
@@ -62,25 +64,25 @@ const TeamMemberPage = () => {
                 </div>
 
                 <div className="p-6">
-                  <p className="text-xs font-semibold uppercase tracking-wider mb-5" style={{ color: 'var(--brand-color, #1F497D)' }}>{member.position}</p>
+                  <p className="text-xs font-semibold uppercase tracking-wider mb-5" style={{ color: 'var(--brand-color, #1F497D)' }}>{tr(member.position)}</p>
 
                   <div className="space-y-3 text-sm text-gray-600 mb-6">
                     {member.education && (
                       <div className="flex items-start gap-2">
                         <GraduationCap size={16} className="mt-0.5 flex-shrink-0 text-gray-400" />
-                        <span>{member.education}</span>
+                        <span>{tr(member.education)}</span>
                       </div>
                     )}
                     {member.experience && (
                       <div className="flex items-start gap-2">
                         <Award size={16} className="mt-0.5 flex-shrink-0 text-gray-400" />
-                        <span>{member.experience}</span>
+                        <span>{tr(member.experience)}</span>
                       </div>
                     )}
                     {member.specialization && (
                       <div className="flex items-start gap-2">
                         <Briefcase size={16} className="mt-0.5 flex-shrink-0 text-gray-400" />
-                        <span>{member.specialization}</span>
+                        <span>{tr(member.specialization)}</span>
                       </div>
                     )}
                   </div>
@@ -93,7 +95,7 @@ const TeamMemberPage = () => {
                     onMouseOut={e => e.currentTarget.style.setProperty('background-color', 'var(--brand-color, #1F497D)')}
                   >
                     <Mail size={16} />
-                    E-Mail senden
+                    {tr('E-Mail senden')}
                   </a>
                 </div>
               </div>
@@ -107,22 +109,22 @@ const TeamMemberPage = () => {
               className="lg:col-span-8 min-w-0 lg:pl-6"
             >
               <div className="mb-12">
-                <p className="eyebrow mb-3">Profil</p>
+                <p className="eyebrow mb-3">{tr('Profil')}</p>
                 <h2 className="display-heading text-3xl md:text-4xl mb-6">
-                  Über {member.name.split(' ')[0]}
+                  {tr('Über {name}', { name: member.name.split(' ')[0] })}
                 </h2>
                 <p className="text-gray-600 leading-relaxed text-lg max-w-3xl">
-                  {member.description}
+                  {tr(member.description)}
                 </p>
               </div>
 
               {member.specialization && (
                 <div className="border-t border-gray-100 pt-10">
                   <h2 className="font-display text-2xl font-semibold text-[#121D2B] mb-5">
-                    Spezialisierung
+                    {tr('Spezialisierung')}
                   </h2>
                   <div className="flex flex-wrap gap-2">
-                    {member.specialization.split(',').map((s) => (
+                    {tr(member.specialization).split(',').map((s) => (
                       <span
                         key={s}
                         className="surface-warm border border-gray-200 text-gray-700 text-sm font-medium px-4 py-2"
@@ -153,7 +155,7 @@ const TeamMemberPage = () => {
               to="/team"
               className="justify-self-center text-center text-sm font-semibold text-gray-700 hover:text-gray-900 transition-colors"
             >
-              Alle Teammitglieder
+              {tr('Alle Teammitglieder')}
             </Link>
             {next ? (
               <Link

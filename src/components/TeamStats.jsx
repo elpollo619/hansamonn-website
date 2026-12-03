@@ -1,15 +1,17 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { teamMembers } from '@/components/TeamData';
+import { useTranslation, msg } from '@/i18n';
 
 const STATS = [
-  { number: String(teamMembers.filter((m) => m.visible !== false).length), label: 'Teammitglieder' },
-  { number: '1968', label: 'Gegründet' },
-  { number: String(new Date().getFullYear() - 1968), label: 'Jahre Firmengeschichte' },
-  { number: '2', label: 'Generationen Familie Amonn' },
+  { number: String(teamMembers.filter((m) => m.visible !== false).length), label: msg('Teammitglieder') },
+  { number: '1968', label: msg('Gegründet') },
+  { number: String(new Date().getFullYear() - 1968), label: msg('Jahre Firmengeschichte') },
+  { number: '2', label: msg('Generationen Familie Amonn') },
 ];
 
 const TeamStats = () => {
+  const { tr } = useTranslation();
   return (
     <section className="bg-[#0D1B2B] text-white">
       <motion.div
@@ -31,7 +33,7 @@ const TeamStats = () => {
                 {s.number}
               </div>
               <div className="mt-3 text-sm text-white/75 leading-snug">
-                {s.label}
+                {tr(s.label)}
               </div>
             </div>
           ))}

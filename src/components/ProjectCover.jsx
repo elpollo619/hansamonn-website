@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
+import { useTranslation } from '@/i18n';
 
 /**
  * ProjectCover — project photo, or a blueprint-style tile when there is no
  * photo yet (or it fails to load). Fills its parent.
  */
 export default function ProjectCover({ src, alt = '', label, className = '' }) {
+  const { tr } = useTranslation();
   const [failed, setFailed] = useState(false);
 
   if (src && !failed) {
@@ -59,7 +61,7 @@ export default function ProjectCover({ src, alt = '', label, className = '' }) {
       </svg>
       <div className="absolute left-4 right-4 bottom-4 flex items-end justify-between gap-3">
         <span className="font-mono text-[11px] uppercase tracking-hairline text-[#cfe0ff]/70">
-          {label || 'Bilder folgen'}
+          {label || tr('Bilder folgen')}
         </span>
         <span className="font-mono text-[10px] text-[#cfe0ff]/50">M 1:100</span>
       </div>

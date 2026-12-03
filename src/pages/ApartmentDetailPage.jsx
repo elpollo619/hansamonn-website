@@ -10,7 +10,7 @@ import {
   CheckCircle2, Calendar, ExternalLink, Sun, Coffee,
   Building2, Car, Wifi, Download, ChevronDown,
 } from 'lucide-react';
-import { useTranslation } from '@/i18n';
+import { useTranslation, msg } from '@/i18n';
 import { getListingBySlug } from '@/data/rentalData';
 import { getPropertyById } from '@/data/propertiesStore';
 import { trackPropertyView } from '@/data/statsStore';
@@ -38,14 +38,14 @@ function normalizeStoreProperty(p) {
   const images = (Array.isArray(p.images) ? p.images : [])
     .filter(Boolean)
     .map((img) => (typeof img === 'string' ? { url: img, alt: p.name } : img));
-  if (images.length === 0) images.push({ url: '', alt: p.name || 'Wohnung' });
+  if (images.length === 0) images.push({ url: '', alt: p.name || msg('Wohnung') });
   const typeMap = { 'short-stay': 'hotel', ferienhaus: 'project' };
   return {
     id: p.id,
     slug: p.id,
     type: typeMap[p.type] || p.type || 'apartment',
     status: p.status === 'verfügbar' ? 'available' : 'rented',
-    title: p.name || 'Wohnung',
+    title: p.name || msg('Wohnung'),
     subtitle: p.description ? p.description.slice(0, 120) : '',
     description: p.description || '',
     location: p.address || p.location || '',
@@ -122,7 +122,7 @@ const settingsEmail = getSetting('email');
 
 // ─── HOTEL SIDEBAR ─────────────────────────────────────────────────────────
 
-const HotelSidebar = ({ apt, t }) => (
+const HotelSidebar = ({ apt, t, tr }) => (
   <motion.div
     initial={{ opacity: 0, x: 10 }}
     animate={{ opacity: 1, x: 0 }}
@@ -216,7 +216,7 @@ const HotelSidebar = ({ apt, t }) => (
       {/* Share + Favorite */}
       <div className="pt-1 flex items-center gap-2">
         <FavoriteButton propertyId={apt.id} size="md" />
-        <ShareButtons title={apt.title} />
+        <ShareButtons title={tr(apt.title)} />
       </div>
     </div>
   </motion.div>
@@ -224,7 +224,7 @@ const HotelSidebar = ({ apt, t }) => (
 
 // ─── LONG STAY SIDEBAR ─────────────────────────────────────────────────────
 
-const LongStaySidebar = ({ apt, t }) => (
+const LongStaySidebar = ({ apt, t, tr }) => (
   <motion.div
     initial={{ opacity: 0, x: 10 }}
     animate={{ opacity: 1, x: 0 }}
@@ -259,13 +259,13 @@ const LongStaySidebar = ({ apt, t }) => (
               }`}
             >
               <span className={`font-medium ${room.isAddon ? 'text-gray-600' : 'text-gray-800'}`}>
-                {room.label}
+                {tr(room.label)}
                 {room.size && <span className="text-gray-400 font-normal ml-1.5">{room.size} m²</span>}
               </span>
               <span className={`font-bold ${room.isAddon ? 'text-gray-500' : 'text-gray-700'}`}>
                 {room.isFrom && <span className="font-normal text-xs mr-1">{t('vermietung.longStay.from')}</span>}
                 CHF {room.price}
-                <span className="text-xs font-normal">/Mt.</span>
+                <span className="text-xs font-normal">{tr('/Mt.')}</span>
               </span>
             </div>
           ))}
@@ -283,7 +283,7 @@ const LongStaySidebar = ({ apt, t }) => (
           {apt.includes.map((inc) => (
             <span key={inc} className="flex items-center gap-1 bg-gray-50 text-gray-600 text-xs px-2.5 py-1 border border-gray-200">
               <CheckCircle2 size={10} />
-              {inc}
+              {tr(inc)}
             </span>
           ))}
         </div>
@@ -313,7 +313,7 @@ const LongStaySidebar = ({ apt, t }) => (
       <p className="text-xs text-gray-400 text-center mt-2">{t('vermietung.longStay.requestSubtitle')}</p>
       <div className="mt-3 flex items-center gap-2">
         <FavoriteButton propertyId={apt.id} size="md" />
-        <ShareButtons title={apt.title} />
+        <ShareButtons title={tr(apt.title)} />
       </div>
     </div>
   </motion.div>
@@ -321,7 +321,7 @@ const LongStaySidebar = ({ apt, t }) => (
 
 // ─── CASA RETO / PROJECT SIDEBAR ───────────────────────────────────────────
 
-const ProjectSidebar = ({ apt, t, icalUrl }) => (
+const ProjectSidebar = ({ apt, t, tr, icalUrl }) => (
   <motion.div
     initial={{ opacity: 0, x: 10 }}
     animate={{ opacity: 1, x: 0 }}
@@ -336,7 +336,7 @@ const ProjectSidebar = ({ apt, t, icalUrl }) => (
           <TypeBadge type="project" t={t} />
           <OccupancyBadge status={apt.occupancy || 'frei'} />
         </div>
-        <h3 className="font-display text-2xl font-semibold leading-tight mt-3 mb-1">{apt.title}</h3>
+        <h3 className="font-display text-2xl font-semibold leading-tight mt-3 mb-1">{tr(apt.title)}</h3>
         <p className="text-sm opacity-75">{apt.location}</p>
       </div>
 
@@ -345,7 +345,7 @@ const ProjectSidebar = ({ apt, t, icalUrl }) => (
         <div className="flex flex-wrap gap-1.5">
           {apt.features.map((f) => (
             <span key={f} className="bg-gray-50 text-gray-600 text-xs px-2.5 py-1 border border-gray-200">
-              {f}
+              {tr(f)}
             </span>
           ))}
         </div>
@@ -353,7 +353,7 @@ const ProjectSidebar = ({ apt, t, icalUrl }) => (
         {/* Price info */}
         <div className="bg-gray-50 border border-gray-100 px-4 py-3 text-center">
           <p className="text-sm font-semibold text-gray-800">{t('vermietung.project.onRequest')}</p>
-          <p className="text-xs text-gray-500 mt-0.5">Wir senden Ihnen gerne alle Details</p>
+          <p className="text-xs text-gray-500 mt-0.5">{tr('Wir senden Ihnen gerne alle Details')}</p>
         </div>
 
         {/* Price calculator */}
@@ -376,7 +376,7 @@ const ProjectSidebar = ({ apt, t, icalUrl }) => (
           onMouseOut={e => e.currentTarget.style.setProperty('background-color', 'var(--brand-color, #1F497D)')}
         >
           <Mail size={18} />
-          Aufenthalt anfragen
+          {tr('Aufenthalt anfragen')}
         </a>
 
         {/* Phone */}
@@ -391,7 +391,7 @@ const ProjectSidebar = ({ apt, t, icalUrl }) => (
         {/* Share + Favorite */}
         <div className="pt-1 flex items-center gap-2">
           <FavoriteButton propertyId={apt.id} size="md" />
-          <ShareButtons title={apt.title} />
+          <ShareButtons title={tr(apt.title)} />
         </div>
       </div>
     </div>
@@ -401,7 +401,7 @@ const ProjectSidebar = ({ apt, t, icalUrl }) => (
 
 // ─── APARTMENT SIDEBAR ─────────────────────────────────────────────────────
 
-const ApartmentSidebar = ({ apt, t, showForm, setShowForm }) => {
+const ApartmentSidebar = ({ apt, t, tr, showForm, setShowForm }) => {
   const isAvailable = apt.status === 'available';
   return (
     <motion.div
@@ -422,7 +422,7 @@ const ApartmentSidebar = ({ apt, t, showForm, setShowForm }) => {
             <span className="text-base font-normal opacity-75"> {t('common.perMonth')}</span>
           </p>
           <div className="flex gap-3 mt-2 text-sm opacity-75">
-            {apt.rooms && <span>{apt.rooms} Zimmer</span>}
+            {apt.rooms && <span>{tr('{rooms} Zimmer', { rooms: apt.rooms })}</span>}
             {apt.size && <span>·</span>}
             {apt.size && <span>{apt.size} m²</span>}
           </div>
@@ -434,7 +434,7 @@ const ApartmentSidebar = ({ apt, t, showForm, setShowForm }) => {
               {apt.availableFrom && (
                 <div className="flex items-center gap-2 text-sm text-gray-600 bg-gray-50 border border-gray-100 px-4 py-2.5">
                   <Calendar size={15} className="text-gray-500 flex-shrink-0" />
-                  <span>Verfügbar ab {new Date(apt.availableFrom).toLocaleDateString('de-CH', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
+                  <span>{tr('Verfügbar ab {date}', { date: new Date(apt.availableFrom).toLocaleDateString('de-CH', { day: 'numeric', month: 'long', year: 'numeric' }) })}</span>
                 </div>
               )}
               <button
@@ -467,7 +467,7 @@ const ApartmentSidebar = ({ apt, t, showForm, setShowForm }) => {
                 className="w-full flex items-center justify-center gap-2 border border-gray-200 text-gray-700 hover:bg-gray-50 py-3 px-4 transition-colors text-sm font-medium"
               >
                 <Mail size={15} />
-                Auf Warteliste setzen
+                {tr('Auf Warteliste setzen')}
               </a>
             </>
           )}
@@ -475,7 +475,7 @@ const ApartmentSidebar = ({ apt, t, showForm, setShowForm }) => {
           {/* Share + Favorite */}
           <div className="pt-1 flex items-center gap-2">
             <FavoriteButton propertyId={apt.id} size="md" />
-            <ShareButtons title={apt.title} />
+            <ShareButtons title={tr(apt.title)} />
           </div>
         </div>
       </div>
@@ -483,29 +483,29 @@ const ApartmentSidebar = ({ apt, t, showForm, setShowForm }) => {
       {/* Details card */}
       {apt.details && (
         <div className="bg-white border border-gray-100 p-5">
-          <p className="text-sm font-semibold text-gray-700 mb-3">Objektdetails</p>
+          <p className="text-sm font-semibold text-gray-700 mb-3">{tr('Objektdetails')}</p>
           <div className="space-y-2 text-sm">
             {apt.details.heating && (
               <div className="flex justify-between">
-                <span className="text-gray-500">Heizung</span>
-                <span className="font-medium text-gray-800">{apt.details.heating}</span>
+                <span className="text-gray-500">{tr('Heizung')}</span>
+                <span className="font-medium text-gray-800">{tr(apt.details.heating)}</span>
               </div>
             )}
             {apt.details.parking && (
               <div className="flex justify-between">
-                <span className="text-gray-500"><Car size={12} className="inline mr-1" />Parkplatz</span>
-                <span className="font-medium text-gray-800">{apt.details.parking}</span>
+                <span className="text-gray-500"><Car size={12} className="inline mr-1" />{tr('Parkplatz')}</span>
+                <span className="font-medium text-gray-800">{tr(apt.details.parking)}</span>
               </div>
             )}
             {apt.details.buildYear && (
               <div className="flex justify-between">
-                <span className="text-gray-500">Baujahr</span>
+                <span className="text-gray-500">{tr('Baujahr')}</span>
                 <span className="font-medium text-gray-800">{apt.details.buildYear}</span>
               </div>
             )}
             {apt.details.energyClass && (
               <div className="flex justify-between">
-                <span className="text-gray-500">Energieklasse</span>
+                <span className="text-gray-500">{tr('Energieklasse')}</span>
                 <span className="font-medium text-gray-800">{apt.details.energyClass}</span>
               </div>
             )}
@@ -519,6 +519,7 @@ const ApartmentSidebar = ({ apt, t, showForm, setShowForm }) => {
 // ─── Property Testimonials ─────────────────────────────────────────────────
 
 function PropertyTestimonials({ propertyTitle }) {
+  const { tr } = useTranslation();
   const [items, setItems] = useState([]);
 
   useEffect(() => {
@@ -537,7 +538,7 @@ function PropertyTestimonials({ propertyTitle }) {
 
   return (
     <div>
-      <h2 className="font-display text-2xl font-semibold leading-tight text-[#121D2B] mb-4">Bewertungen</h2>
+      <h2 className="font-display text-2xl font-semibold leading-tight text-[#121D2B] mb-4">{tr('Bewertungen')}</h2>
       <div className="space-y-3">
         {items.map(t => (
           <div key={t.id} className="bg-gray-50 border border-gray-100 p-4">
@@ -560,6 +561,7 @@ function PropertyTestimonials({ propertyTitle }) {
 // ─── Gallery grid ──────────────────────────────────────────────────────────
 
 const Gallery = ({ images, onOpen }) => {
+  const { tr } = useTranslation();
   const main = images[0];
   const rest = images.slice(1, 5);
 
@@ -570,7 +572,7 @@ const Gallery = ({ images, onOpen }) => {
         className={`col-span-2 row-span-2 cursor-pointer overflow-hidden group ${rest.length === 0 ? 'col-span-4' : ''}`}
         onClick={() => onOpen(0)}
       >
-        <RentalImage src={main.url} alt={main.alt} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+        <RentalImage src={main.url} alt={tr(main.alt)} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
       </div>
       {/* Thumbnails */}
       {rest.map((img, i) => (
@@ -579,10 +581,10 @@ const Gallery = ({ images, onOpen }) => {
           className="cursor-pointer overflow-hidden group relative"
           onClick={() => onOpen(i + 1)}
         >
-          <RentalImage src={img.url} alt={img.alt} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+          <RentalImage src={img.url} alt={tr(img.alt)} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
           {i === rest.length - 1 && images.length > 5 && (
             <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-              <span className="text-white font-semibold text-sm">+{images.length - 5} Fotos</span>
+              <span className="text-white font-semibold text-sm">{tr('+{count} Fotos', { count: images.length - 5 })}</span>
             </div>
           )}
         </div>
@@ -601,7 +603,7 @@ const ApartmentDetailPage = () => {
   }, []);
 
   const { slug }    = useParams();
-  const { t }       = useTranslation();
+  const { t, tr }   = useTranslation();
   const [lightbox, setLightbox] = useState({ open: false, index: 0 });
   const [showForm, setShowForm] = useState(false);
 
@@ -965,7 +967,7 @@ const ApartmentDetailPage = () => {
               <div className="grid grid-cols-4 gap-2">
                 {apt.images.slice(1, 5).map((img, i) => (
                   <div key={i} className="overflow-hidden h-28 cursor-pointer group relative" onClick={() => openLightbox(i + 1)}>
-                    <RentalImage src={img.url} alt={img.alt} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                    <RentalImage src={img.url} alt={tr(img.alt)} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                     {i === 3 && apt.images.length > 5 && (
                       <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
                         <span className="text-white font-semibold text-sm">+{apt.images.length - 5} Fotos</span>
