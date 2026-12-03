@@ -3,14 +3,15 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Search, X, MapPin, Coffee, Building2, Home, Sun, ArrowRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { getNormalizedVisibleProperties } from '@/data/propertiesStore';
+import { useTranslation, msg } from '@/i18n';
 
 // ─── Type config ──────────────────────────────────────────────────────────────
 
 const TYPE_CFG = {
-  apartment:   { icon: Home,      badge: 'bg-gray-100 text-gray-700',    label: 'Wohnung' },
+  apartment:   { icon: Home,      badge: 'bg-gray-100 text-gray-700',    label: msg('Wohnung') },
   'long-stay': { icon: Coffee,    badge: 'bg-gray-100 text-gray-700',    label: 'Long Stay' },
-  hotel:       { icon: Building2, badge: 'bg-gray-100 text-gray-700',    label: 'Hotel' },
-  project:     { icon: Sun,       badge: 'bg-gray-100 text-gray-700',    label: 'Ferienhaus' },
+  hotel:       { icon: Building2, badge: 'bg-gray-100 text-gray-700',    label: msg('Hotel') },
+  project:     { icon: Sun,       badge: 'bg-gray-100 text-gray-700',    label: msg('Ferienhaus') },
 };
 
 // ─── Detail URL mapping ───────────────────────────────────────────────────────
@@ -42,6 +43,7 @@ function searchProperties(query) {
 // ─── Result Row ───────────────────────────────────────────────────────────────
 
 const ResultRow = ({ item, isActive, onClick }) => {
+  const { tr } = useTranslation();
   const cfg = TYPE_CFG[item.type] || TYPE_CFG.apartment;
   const Icon = cfg.icon;
   const image = item.images?.[0]?.url || '';
@@ -56,7 +58,7 @@ const ResultRow = ({ item, isActive, onClick }) => {
       {/* Thumbnail */}
       <div className="w-12 h-12 overflow-hidden flex-shrink-0 bg-gray-100">
         {image ? (
-          <img src={image} alt={item.title} className="w-full h-full object-cover" loading="lazy" decoding="async" />
+          <img src={image} alt={tr(item.title)} className="w-full h-full object-cover" loading="lazy" decoding="async" />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
             <Icon size={18} className="text-gray-400" />
@@ -66,7 +68,7 @@ const ResultRow = ({ item, isActive, onClick }) => {
 
       {/* Text */}
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-semibold text-gray-900 truncate">{item.title}</p>
+        <p className="text-sm font-semibold text-gray-900 truncate">{tr(item.title)}</p>
         <div className="flex items-center gap-1.5 mt-0.5">
           <MapPin size={10} className="text-gray-400 flex-shrink-0" />
           <p className="text-xs text-gray-500 truncate">{item.location}</p>
@@ -76,7 +78,7 @@ const ResultRow = ({ item, isActive, onClick }) => {
       {/* Type badge */}
       <span className={`flex-shrink-0 inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium ${cfg.badge}`}>
         <Icon size={10} />
-        {cfg.label}
+        {tr(cfg.label)}
       </span>
 
       <ArrowRight size={14} className="flex-shrink-0 text-gray-300" />
@@ -87,6 +89,7 @@ const ResultRow = ({ item, isActive, onClick }) => {
 // ─── GlobalSearch overlay ─────────────────────────────────────────────────────
 
 const GlobalSearch = ({ isOpen, onClose }) => {
+  const { tr } = useTranslation();
   const [query, setQuery]     = useState('');
   const [results, setResults] = useState([]);
   const [activeIdx, setActiveIdx] = useState(-1);
@@ -173,14 +176,14 @@ const GlobalSearch = ({ isOpen, onClose }) => {
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   onKeyDown={handleKeyDown}
-                  placeholder="Objekt suchen… z.B. Kerzers, Long Stay, Hotel"
+                  placeholder={tr('Objekt suchen… z.B. Kerzers, Long Stay, Hotel')}
                   className="flex-1 text-base text-gray-900 placeholder-gray-400 outline-none bg-transparent"
                 />
                 {query && (
                   <button
                     onClick={() => setQuery('')}
                     className="p-1 hover:bg-gray-100 transition-colors"
-                    aria-label="Suche leeren"
+                    aria-label={tr('Suche leeren')}
                   >
                     <X size={16} className="text-gray-400" />
                   </button>
@@ -188,7 +191,7 @@ const GlobalSearch = ({ isOpen, onClose }) => {
                 <button
                   onClick={onClose}
                   className="p-1.5 hover:bg-gray-100 transition-colors ml-1"
-                  aria-label="Schliessen"
+                  aria-label={tr('Schliessen')}
                 >
                   <X size={18} className="text-gray-500" />
                 </button>
@@ -200,7 +203,7 @@ const GlobalSearch = ({ isOpen, onClose }) => {
                   {results.length > 0 ? (
                     <>
                       <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider px-3 py-1.5">
-                        Immobilien · {results.length} Treffer
+                        {tr('Immobilien · {count} Treffer', { count: results.length })}
                       </p>
                       {results.map((item, i) => (
                         <ResultRow
@@ -214,8 +217,8 @@ const GlobalSearch = ({ isOpen, onClose }) => {
                   ) : (
                     <div className="py-10 text-center">
                       <Search size={28} className="text-gray-300 mx-auto mb-3" />
-                      <p className="text-sm text-gray-500">Keine Ergebnisse für „{query}"</p>
-                      <p className="text-xs text-gray-400 mt-1">Versuchen Sie einen anderen Suchbegriff</p>
+                      <p className="text-sm text-gray-500">{tr('Keine Ergebnisse für „{query}"', { query })}</p>
+                      <p className="text-xs text-gray-400 mt-1">{tr('Versuchen Sie einen anderen Suchbegriff')}</p>
                     </div>
                   )}
                 </div>
@@ -225,16 +228,16 @@ const GlobalSearch = ({ isOpen, onClose }) => {
               {!query.trim() && (
                 <div className="px-4 py-5">
                   <p className="text-xs text-gray-400 text-center">
-                    Tippen Sie, um Immobilien zu suchen
+                    {tr('Tippen Sie, um Immobilien zu suchen')}
                   </p>
                 </div>
               )}
 
               {/* Keyboard hint */}
               <div className="border-t border-gray-100 px-4 py-2 flex items-center gap-4 text-[11px] text-gray-400">
-                <span><kbd className="bg-gray-100 px-1.5 py-0.5 rounded text-[10px]">↑↓</kbd> Navigieren</span>
-                <span><kbd className="bg-gray-100 px-1.5 py-0.5 rounded text-[10px]">↵</kbd> Öffnen</span>
-                <span><kbd className="bg-gray-100 px-1.5 py-0.5 rounded text-[10px]">Esc</kbd> Schliessen</span>
+                <span><kbd className="bg-gray-100 px-1.5 py-0.5 rounded text-[10px]">↑↓</kbd> {tr('Navigieren')}</span>
+                <span><kbd className="bg-gray-100 px-1.5 py-0.5 rounded text-[10px]">↵</kbd> {tr('Öffnen')}</span>
+                <span><kbd className="bg-gray-100 px-1.5 py-0.5 rounded text-[10px]">Esc</kbd> {tr('Schliessen')}</span>
               </div>
             </div>
           </motion.div>

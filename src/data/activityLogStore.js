@@ -1,4 +1,4 @@
-import { supabase } from '@/lib/supabase';
+import { getSupabase } from '@/lib/db';
 
 /**
  * Fire-and-forget activity log insert.
@@ -20,6 +20,7 @@ export async function logActivity(action, entityType, entityName, details) {
       // ignore
     }
 
+    const supabase = await getSupabase();
     await supabase.from('activity_log').insert({
       user_name: userName,
       action,
@@ -37,6 +38,7 @@ export async function logActivity(action, entityType, entityName, details) {
  * @param {number} limit - Max entries to return (default 50)
  */
 export async function getActivityLog(limit = 50) {
+  const supabase = await getSupabase();
   const { data, error } = await supabase
     .from('activity_log')
     .select('*')
@@ -51,6 +53,7 @@ export async function getActivityLog(limit = 50) {
  * Delete all activity log entries.
  */
 export async function clearActivityLog() {
+  const supabase = await getSupabase();
   const { error } = await supabase
     .from('activity_log')
     .delete()

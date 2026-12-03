@@ -1,7 +1,8 @@
-import { supabase } from '@/lib/supabase';
+import { getSupabase } from '@/lib/db';
 
 // ── Public: only visible FAQs, ordered by sort_order ────────────────────────
 export async function getFaqs() {
+  const supabase = await getSupabase();
   const { data, error } = await supabase
     .from('faqs')
     .select('*')
@@ -13,6 +14,7 @@ export async function getFaqs() {
 
 // ── Admin: all FAQs ──────────────────────────────────────────────────────────
 export async function getAllFaqs() {
+  const supabase = await getSupabase();
   const { data, error } = await supabase
     .from('faqs')
     .select('*')
@@ -23,6 +25,7 @@ export async function getAllFaqs() {
 
 // ── Admin: create ────────────────────────────────────────────────────────────
 export async function createFaq(faqData) {
+  const supabase = await getSupabase();
   const { data, error } = await supabase
     .from('faqs')
     .insert([faqData])
@@ -34,6 +37,7 @@ export async function createFaq(faqData) {
 
 // ── Admin: update ────────────────────────────────────────────────────────────
 export async function updateFaq(id, faqData) {
+  const supabase = await getSupabase();
   const { data, error } = await supabase
     .from('faqs')
     .update(faqData)
@@ -46,6 +50,7 @@ export async function updateFaq(id, faqData) {
 
 // ── Admin: delete ────────────────────────────────────────────────────────────
 export async function deleteFaq(id) {
+  const supabase = await getSupabase();
   const { error } = await supabase
     .from('faqs')
     .delete()

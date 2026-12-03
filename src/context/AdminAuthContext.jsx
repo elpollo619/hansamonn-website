@@ -1,7 +1,9 @@
-import React, { createContext, useContext, useState } from 'react';
-import { validateCredentials } from '@/data/usersStore';
+import React, { createContext, useContext, useEffect, useState } from 'react';
+import { getSupabase } from '@/lib/db';
+import { signIn, signOut, staffUser } from '@/data/staffAuth';
 
-const STORAGE_KEY    = 'ha_admin_user';
+// Sign-in with the office's Supabase accounts (src/data/staffAuth.js). The failed-attempt
+// lockout below only slows down guessing in this browser; Supabase limits attempts itself.
 const LOCKOUT_KEY    = 'ha_login_lockout';
 const MAX_ATTEMPTS   = 5;
 const LOCKOUT_MS     = 15 * 60 * 1000; // 15 minutes
@@ -52,18 +54,36 @@ function resetAttempts() {
 
 // ── Provider ─────────────────────────────────────────────────────────────────
 export default function AdminAuthProvider({ children }) {
-  const [user, setUser] = useState(() => {
-    try {
-      const raw = sessionStorage.getItem(STORAGE_KEY);
-      return raw ? JSON.parse(raw) : null;
-    } catch {
-      return null;
-    }
-  });
+  const [user, setUser] = useState(null);
+  // False until the saved Supabase session has been read, so the login screen does not flash
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    let subscription;
+    // Accounts of the old browser-only login (with the password in the website's code)
+    try { localStorage.removeItem('ha_users_v1'); sessionStorage.removeItem('ha_admin_user'); } catch { /* storage blocked */ }
+    getSupabase()
+      .then((supabase) => {
+        supabase.auth.getSession().then(({ data }) => {
+          if (!alive) return;
+          setUser(staffUser(data.session?.user));
+          setReady(true);
+        });
+        subscription = supabase.auth.onAuthStateChange((_event, session) => {
+          if (alive) setUser(staffUser(session?.user));
+        }).data.subscription;
+      })
+      .catch(() => alive && setReady(true));
+    return () => {
+      alive = false;
+      subscription?.unsubscribe();
+    };
+  }, []);
 
   /**
    * Returns { ok: true } on success.
-   * Returns { ok: false, locked: boolean, remainingMinutes?: number, attemptsLeft?: number } on failure.
+   * Returns { ok: false, locked, remainingMinutes?, attemptsLeft?, noAccess?, unreachable? } on failure.
    */
   async function login(email, password) {
     // Check lockout first
@@ -72,13 +92,14 @@ export default function AdminAuthProvider({ children }) {
       return { ok: false, locked: true, remainingMinutes: lockState.remainingMinutes };
     }
 
-    const validated = await validateCredentials(email, password);
-    if (validated) {
+    const result = await signIn(email, password);
+    if (result.user) {
       resetAttempts();
-      setUser(validated);
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(validated));
+      setUser(result.user);
       return { ok: true };
     }
+    if (result.error === 'no_role') return { ok: false, noAccess: true };
+    if (result.error === 'network') return { ok: false, unreachable: true };
 
     const after = recordFailedAttempt();
     return {
@@ -89,9 +110,9 @@ export default function AdminAuthProvider({ children }) {
     };
   }
 
-  function logout() {
+  async function logout() {
     setUser(null);
-    sessionStorage.removeItem(STORAGE_KEY);
+    try { await signOut(); } catch { /* already signed out */ }
   }
 
   const isAuthenticated = Boolean(user);
@@ -101,7 +122,7 @@ export default function AdminAuthProvider({ children }) {
   const canManageUsers = isAdmin;
 
   return (
-    <AdminAuthContext.Provider value={{ isAuthenticated, user, isAdmin, isStaff, canDelete, canManageUsers, login, logout }}>
+    <AdminAuthContext.Provider value={{ ready, isAuthenticated, user, isAdmin, isStaff, canDelete, canManageUsers, login, logout }}>
       {children}
     </AdminAuthContext.Provider>
   );

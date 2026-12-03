@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
+import FormPrivacyNote from '@/components/FormPrivacyNote';
 import { Calendar, Clock, User, Mail, Phone, MessageSquare, CheckCircle2, Loader2 } from 'lucide-react';
-import { supabase } from '@/lib/supabase';
+import { getSupabase } from '@/lib/db';
+import { useTranslation, msg } from '@/i18n';
 
-const ART_OPTIONS = ['Besichtigung', 'Beratungsgespräch', 'Online-Meeting'];
+const ART_OPTIONS = [msg('Besichtigung'), msg('Beratungsgespräch'), msg('Online-Meeting')];
 const UHRZEIT_OPTIONS = ['08:00–10:00', '10:00–12:00', '13:00–15:00', '15:00–17:00'];
 
 const TODAY = new Date().toISOString().split('T')[0];
@@ -18,6 +20,7 @@ const EMPTY = {
 };
 
 export default function TerminbuchungForm({ propertyId = '', propertyName = '' }) {
+  const { tr } = useTranslation();
   const [form, setForm] = useState({ ...EMPTY });
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -31,6 +34,7 @@ export default function TerminbuchungForm({ propertyId = '', propertyName = '' }
     setError('');
 
     try {
+      const supabase = await getSupabase();
       const { error: dbError } = await supabase.from('termine').insert([
         {
           property_id: propertyId || null,
@@ -60,28 +64,28 @@ export default function TerminbuchungForm({ propertyId = '', propertyName = '' }
       setSuccess(true);
       setForm({ ...EMPTY });
     } catch (err) {
-      setError('Es ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.');
+      setError(tr('Es ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.'));
     } finally {
       setSubmitting(false);
     }
   };
 
   const inputCls =
-    'w-full border border-gray-200 px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-[#1D3D78] transition';
+    'w-full border border-gray-300 px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-[#1F497D] transition';
   const labelCls = 'block text-xs font-semibold text-gray-600 mb-1.5';
 
   if (success) {
     return (
       <div className="bg-gray-50 border border-gray-200 p-6 text-center">
-        <CheckCircle2 size={40} className="mx-auto mb-3" style={{ color: 'var(--brand-color, #1D3D78)' }} />
+        <CheckCircle2 size={40} className="mx-auto mb-3" style={{ color: 'var(--brand-color, #1F497D)' }} />
         <p className="font-semibold text-gray-900 text-base">
-          Ihr Terminwunsch wurde übermittelt. Wir melden uns in Kürze.
+          {tr('Ihr Terminwunsch wurde übermittelt. Wir melden uns in Kürze.')}
         </p>
         <button
           onClick={() => setSuccess(false)}
           className="mt-4 text-sm text-gray-600 hover:underline"
         >
-          Weiteren Termin anfragen
+          {tr('Weiteren Termin anfragen')}
         </button>
       </div>
     );
@@ -91,35 +95,35 @@ export default function TerminbuchungForm({ propertyId = '', propertyName = '' }
     <form onSubmit={handleSubmit} className="space-y-4">
       {propertyName && (
         <div className="bg-gray-50 border border-gray-100 px-4 py-3 text-sm text-gray-700">
-          Termin anfragen für: <strong>{propertyName}</strong>
+          {tr('Termin anfragen für:')} <strong>{propertyName}</strong>
         </div>
       )}
 
       {/* Name + Email */}
       <div className="grid sm:grid-cols-2 gap-4">
         <div>
-          <label className={labelCls}>
-            <span className="flex items-center gap-1.5"><User size={12} />Name *</span>
+          <label className={labelCls} htmlFor="tb-name">
+            <span className="flex items-center gap-1.5"><User size={12} />{tr('Name')} *</span>
           </label>
-          <input
+          <input id="tb-name"
             className={inputCls}
             required
             value={form.name}
             onChange={(e) => set('name', e.target.value)}
-            placeholder="Ihr vollständiger Name"
+            placeholder={tr('Ihr vollständiger Name')}
           />
         </div>
         <div>
-          <label className={labelCls}>
-            <span className="flex items-center gap-1.5"><Mail size={12} />E-Mail *</span>
+          <label className={labelCls} htmlFor="tb-email">
+            <span className="flex items-center gap-1.5"><Mail size={12} />{tr('E-Mail')} *</span>
           </label>
-          <input
+          <input id="tb-email"
             className={inputCls}
             type="email"
             required
             value={form.email}
             onChange={(e) => set('email', e.target.value)}
-            placeholder="ihre@email.ch"
+            placeholder={tr('ihre@email.ch')}
           />
         </div>
       </div>
@@ -127,10 +131,10 @@ export default function TerminbuchungForm({ propertyId = '', propertyName = '' }
       {/* Telefon + Art */}
       <div className="grid sm:grid-cols-2 gap-4">
         <div>
-          <label className={labelCls}>
-            <span className="flex items-center gap-1.5"><Phone size={12} />Telefon</span>
+          <label className={labelCls} htmlFor="tb-telefon">
+            <span className="flex items-center gap-1.5"><Phone size={12} />{tr('Telefon')}</span>
           </label>
-          <input
+          <input id="tb-telefon"
             className={inputCls}
             type="tel"
             value={form.telefon}
@@ -139,14 +143,14 @@ export default function TerminbuchungForm({ propertyId = '', propertyName = '' }
           />
         </div>
         <div>
-          <label className={labelCls}>Art der Besichtigung</label>
-          <select
+          <label className={labelCls} htmlFor="tb-art">{tr('Art der Besichtigung')}</label>
+          <select id="tb-art"
             className={inputCls}
             value={form.art}
             onChange={(e) => set('art', e.target.value)}
           >
             {ART_OPTIONS.map((o) => (
-              <option key={o} value={o}>{o}</option>
+              <option key={o} value={o}>{tr(o)}</option>
             ))}
           </select>
         </div>
@@ -155,10 +159,10 @@ export default function TerminbuchungForm({ propertyId = '', propertyName = '' }
       {/* Datum + Uhrzeit */}
       <div className="grid sm:grid-cols-2 gap-4">
         <div>
-          <label className={labelCls}>
-            <span className="flex items-center gap-1.5"><Calendar size={12} />Wunschdatum *</span>
+          <label className={labelCls} htmlFor="tb-wunschtermin">
+            <span className="flex items-center gap-1.5"><Calendar size={12} />{tr('Wunschdatum')} *</span>
           </label>
-          <input
+          <input id="tb-wunschtermin"
             className={inputCls}
             type="date"
             required
@@ -168,10 +172,10 @@ export default function TerminbuchungForm({ propertyId = '', propertyName = '' }
           />
         </div>
         <div>
-          <label className={labelCls}>
-            <span className="flex items-center gap-1.5"><Clock size={12} />Wunschzeit</span>
+          <label className={labelCls} htmlFor="tb-uhrzeit">
+            <span className="flex items-center gap-1.5"><Clock size={12} />{tr('Wunschzeit')}</span>
           </label>
-          <select
+          <select id="tb-uhrzeit"
             className={inputCls}
             value={form.uhrzeit}
             onChange={(e) => set('uhrzeit', e.target.value)}
@@ -185,15 +189,15 @@ export default function TerminbuchungForm({ propertyId = '', propertyName = '' }
 
       {/* Nachricht */}
       <div>
-        <label className={labelCls}>
-          <span className="flex items-center gap-1.5"><MessageSquare size={12} />Nachricht (optional)</span>
+        <label className={labelCls} htmlFor="tb-nachricht">
+          <span className="flex items-center gap-1.5"><MessageSquare size={12} />{tr('Nachricht (optional)')}</span>
         </label>
-        <textarea
+        <textarea id="tb-nachricht"
           className={`${inputCls} resize-none`}
           rows={3}
           value={form.nachricht}
           onChange={(e) => set('nachricht', e.target.value)}
-          placeholder="Weitere Angaben oder Wünsche..."
+          placeholder={tr('Weitere Angaben oder Wünsche...')}
         />
       </div>
 
@@ -203,23 +207,24 @@ export default function TerminbuchungForm({ propertyId = '', propertyName = '' }
         </p>
       )}
 
+      <FormPrivacyNote className="mb-3" />
       <button
         type="submit"
         disabled={submitting}
         className="w-full flex items-center justify-center gap-2 disabled:opacity-60 text-white font-semibold py-3.5 px-4 transition-colors"
-        style={{ backgroundColor: 'var(--brand-color, #1D3D78)' }}
-        onMouseOver={e => !submitting && e.currentTarget.style.setProperty('background-color', 'var(--brand-color-dark, #162E5A)')}
-        onMouseOut={e => e.currentTarget.style.setProperty('background-color', 'var(--brand-color, #1D3D78)')}
+        style={{ backgroundColor: 'var(--brand-color, #1F497D)' }}
+        onMouseOver={e => !submitting && e.currentTarget.style.setProperty('background-color', 'var(--brand-color-dark, #173963)')}
+        onMouseOut={e => e.currentTarget.style.setProperty('background-color', 'var(--brand-color, #1F497D)')}
       >
         {submitting ? (
-          <><Loader2 size={16} className="animate-spin" /> Wird gesendet…</>
+          <><Loader2 size={16} className="animate-spin" /> {tr('Wird gesendet…')}</>
         ) : (
-          <><Calendar size={16} /> Terminwunsch absenden</>
+          <><Calendar size={16} /> {tr('Terminwunsch absenden')}</>
         )}
       </button>
 
       <p className="text-xs text-gray-400 text-center">
-        Wir bestätigen Ihren Terminwunsch in der Regel innerhalb von 1 Werktag.
+        {tr('Wir bestätigen Ihren Terminwunsch in der Regel innerhalb von 1 Werktag.')}
       </p>
     </form>
   );

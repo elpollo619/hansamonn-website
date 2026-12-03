@@ -1,11 +1,15 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react';
+import { useTranslation } from '@/i18n';
 
 export default function BeforeAfterSlider({
   beforeImage,
   afterImage,
-  beforeLabel = 'Vorher',
-  afterLabel = 'Nachher',
+  beforeLabel: beforeLabelProp,
+  afterLabel: afterLabelProp,
 }) {
+  const { tr } = useTranslation();
+  const beforeLabel = beforeLabelProp ?? tr('Vorher');
+  const afterLabel = afterLabelProp ?? tr('Nachher');
   const [position, setPosition] = useState(50);
   const [dragging, setDragging] = useState(false);
   const containerRef = useRef(null);
@@ -119,7 +123,7 @@ export default function BeforeAfterSlider({
           onKeyDown={onKeyDown}
           role="slider"
           tabIndex={0}
-          aria-label="Vorher/Nachher vergleichen"
+          aria-label={tr('Vorher/Nachher vergleichen')}
           aria-valuenow={Math.round(position)}
           aria-valuemin={0}
           aria-valuemax={100}

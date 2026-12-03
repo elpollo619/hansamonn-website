@@ -2,24 +2,26 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { Building2, MapPin, Mail, Phone, ArrowRight } from "lucide-react";
 import MietanfrageForm from "@/components/MietanfrageForm";
+import { useTranslation, msg } from "@/i18n";
 
 export default function VermietenPage() {
+  const { tr } = useTranslation();
   const properties = [
     {
       title: "Instrasse",
       location: "Bern",
       type: "Gewerbeflächen / Mietobjekte",
-      status: "Verfügbar",
+      status: msg("Verfügbar"),
       description:
-        "Moderne Flächen in guter Lage mit attraktiver Erreichbarkeit und flexiblen Nutzungsmöglichkeiten.",
+        msg("Moderne Flächen in guter Lage mit attraktiver Erreichbarkeit und flexiblen Nutzungsmöglichkeiten."),
     },
     {
       title: "Hochweck",
       location: "Region Bern",
       type: "Neue Vermietung",
-      status: "Demnächst verfügbar",
+      status: msg("Demnächst verfügbar"),
       description:
-        "Neue Vermietung in Vorbereitung. Weitere Informationen folgen in Kürze.",
+        msg("Neue Vermietung in Vorbereitung. Weitere Informationen folgen in Kürze."),
     },
   ];
 
@@ -30,24 +32,23 @@ export default function VermietenPage() {
           <div className="max-w-4xl">
             <div className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-white px-4 py-2 text-sm text-blue-700 mb-6">
               <Building2 size={16} />
-              Aktuelle Vermietungen
+              {tr('Aktuelle Vermietungen')}
             </div>
 
-            <h1 className="text-4xl md:text-6xl font-bold leading-tight mb-6">
-              Mietobjekte und
-              <span className="text-blue-600"> verfügbare Flächen</span>
+            <h1 className="text-3xl md:text-5xl font-bold leading-tight mb-6">
+              {tr('Mietobjekte und')}
+              <span className="text-blue-600"> {tr('verfügbare Flächen')}</span>
             </h1>
 
             <p className="text-lg text-gray-600 mb-8">
-              Hier finden Sie alle aktuellen Mietobjekte und verfügbaren
-              Gewerbeflächen der Hans Amonn AG.
+              {tr('Hier finden Sie alle aktuellen Mietobjekte und verfügbaren Gewerbeflächen der Hans Amonn AG.')}
             </p>
 
             <a
               href="#objekte"
               className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-white font-semibold hover:bg-blue-700 transition"
             >
-              Objekte ansehen
+              {tr('Objekte ansehen')}
               <ArrowRight size={18} />
             </a>
           </div>
@@ -55,7 +56,7 @@ export default function VermietenPage() {
       </section>
 
       <section id="objekte" className="container mx-auto px-6 py-16">
-        <h2 className="text-3xl font-bold mb-10">Verfügbare Objekte</h2>
+        <h2 className="text-3xl font-bold mb-10">{tr('Verfügbare Objekte')}</h2>
 
         <div className="grid gap-8 md:grid-cols-2">
           {properties.map((property) => (
@@ -70,10 +71,10 @@ export default function VermietenPage() {
                 {property.location}
               </div>
 
-              <p className="text-gray-600 mb-6">{property.description}</p>
+              <p className="text-gray-600 mb-6">{tr(property.description)}</p>
 
               <span className="bg-blue-50 text-blue-700 px-4 py-1 rounded-full text-sm font-semibold">
-                {property.status}
+                {tr(property.status)}
               </span>
             </div>
           ))}
@@ -86,13 +87,13 @@ export default function VermietenPage() {
 
       <section className="bg-gray-50 border-t">
         <div className="container mx-auto px-6 py-16 max-w-3xl">
-          <h2 className="text-3xl font-bold mb-4">Kontakt</h2>
+          <h2 className="text-3xl font-bold mb-4">{tr('Kontakt')}</h2>
 
           <div className="grid gap-4 md:grid-cols-2">
             <div className="flex items-center gap-4 bg-white border p-5 rounded-2xl">
               <Mail className="text-blue-600" size={20} />
               <div>
-                <div className="text-sm text-gray-500">E-Mail</div>
+                <div className="text-sm text-gray-500">{tr('E-Mail')}</div>
                 <div className="font-semibold">info@hansamonn.ch</div>
               </div>
             </div>
@@ -100,7 +101,7 @@ export default function VermietenPage() {
             <div className="flex items-center gap-4 bg-white border p-5 rounded-2xl">
               <Phone className="text-blue-600" size={20} />
               <div>
-                <div className="text-sm text-gray-500">Telefon</div>
+                <div className="text-sm text-gray-500">{tr('Telefon')}</div>
                 <div className="font-semibold">+41 XX XXX XX XX</div>
               </div>
             </div>

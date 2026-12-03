@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { FileText, Download, Loader2, FileArchive, File } from 'lucide-react';
 import { getDocumentsByProperty, getPublicUrl } from '@/data/documentsStore';
+import { useTranslation } from '@/i18n';
 
 const FILE_ICON = { pdf: FileText, zip: FileArchive, docx: File, doc: File };
 
@@ -12,6 +13,7 @@ function fmt(bytes) {
 }
 
 export default function PropertyDocuments({ propertyId }) {
+  const { tr } = useTranslation();
   const [docs, setDocs]       = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -29,7 +31,7 @@ export default function PropertyDocuments({ propertyId }) {
     <div className="bg-white border border-gray-100 p-5">
       <h3 className="text-sm font-bold text-gray-800 mb-3 flex items-center gap-2">
         <FileText size={16} className="text-gray-500" />
-        Dokumente
+        {tr('Dokumente')}
       </h3>
       <div className="space-y-2">
         {docs.map(doc => {

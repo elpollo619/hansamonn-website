@@ -1,47 +1,55 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-
-  <!-- ── Core ── -->
-  <url><loc>https://www.hansamonn.ch/</loc><lastmod>2026-04-09</lastmod><priority>1.0</priority><changefreq>weekly</changefreq></url>
-  <url><loc>https://www.hansamonn.ch/uber-uns</loc><lastmod>2026-04-09</lastmod><priority>0.8</priority><changefreq>monthly</changefreq></url>
-  <url><loc>https://www.hansamonn.ch/team</loc><lastmod>2026-04-09</lastmod><priority>0.7</priority><changefreq>monthly</changefreq></url>
-  <url><loc>https://www.hansamonn.ch/kontakt</loc><lastmod>2026-04-09</lastmod><priority>0.8</priority><changefreq>monthly</changefreq></url>
-  <url><loc>https://www.hansamonn.ch/termin</loc><lastmod>2026-04-09</lastmod><priority>0.7</priority><changefreq>monthly</changefreq></url>
-  <url><loc>https://www.hansamonn.ch/faq</loc><lastmod>2026-04-09</lastmod><priority>0.6</priority><changefreq>monthly</changefreq></url>
-
-  <!-- ── Immobilien ── -->
-  <url><loc>https://www.hansamonn.ch/immobilien</loc><lastmod>2026-04-09</lastmod><priority>0.9</priority><changefreq>weekly</changefreq></url>
-  <url><loc>https://www.hansamonn.ch/immobilien/vermietung</loc><lastmod>2026-04-09</lastmod><priority>0.9</priority><changefreq>weekly</changefreq></url>
-  <url><loc>https://www.hansamonn.ch/immobilien/long-stay</loc><lastmod>2026-04-09</lastmod><priority>0.8</priority><changefreq>weekly</changefreq></url>
-  <url><loc>https://www.hansamonn.ch/immobilien/short-stay</loc><lastmod>2026-04-09</lastmod><priority>0.8</priority><changefreq>weekly</changefreq></url>
-  <url><loc>https://www.hansamonn.ch/immobilien/apartments</loc><lastmod>2026-04-09</lastmod><priority>0.7</priority><changefreq>weekly</changefreq></url>
-  <url><loc>https://www.hansamonn.ch/immobilien/verkauf</loc><lastmod>2026-04-09</lastmod><priority>0.7</priority><changefreq>weekly</changefreq></url>
-  <url><loc>https://www.hansamonn.ch/immobilien/anfrage</loc><lastmod>2026-04-09</lastmod><priority>0.7</priority><changefreq>monthly</changefreq></url>
-
-  <!-- ── Einzelne Objekte (canonical URLs) ── -->
-  <url><loc>https://www.hansamonn.ch/ns-hotel</loc><lastmod>2026-04-09</lastmod><priority>0.9</priority><changefreq>weekly</changefreq></url>
-  <url><loc>https://www.hansamonn.ch/immobilien/casa-reto</loc><lastmod>2026-04-09</lastmod><priority>0.9</priority><changefreq>weekly</changefreq></url>
-  <url><loc>https://www.hansamonn.ch/immobilien/kerzers-ls</loc><lastmod>2026-04-09</lastmod><priority>0.8</priority><changefreq>weekly</changefreq></url>
-  <url><loc>https://www.hansamonn.ch/immobilien/munchenbuchsee-ls</loc><lastmod>2026-04-09</lastmod><priority>0.8</priority><changefreq>weekly</changefreq></url>
-  <url><loc>https://www.hansamonn.ch/immobilien/muri-ls</loc><lastmod>2026-04-09</lastmod><priority>0.8</priority><changefreq>weekly</changefreq></url>
-
-  <!-- ── Projekte & Leistungen ── -->
-  <url><loc>https://www.hansamonn.ch/projekte</loc><lastmod>2026-04-09</lastmod><priority>0.7</priority><changefreq>monthly</changefreq></url>
-  <url><loc>https://www.hansamonn.ch/leistungen</loc><lastmod>2026-04-09</lastmod><priority>0.7</priority><changefreq>monthly</changefreq></url>
-  <url><loc>https://www.hansamonn.ch/architektur</loc><lastmod>2026-04-09</lastmod><priority>0.6</priority><changefreq>monthly</changefreq></url>
-
-  <!-- ── Tools ── -->
-  <url><loc>https://www.hansamonn.ch/preisrechner</loc><lastmod>2026-04-09</lastmod><priority>0.6</priority><changefreq>monthly</changefreq></url>
-  <url><loc>https://www.hansamonn.ch/hyporechner</loc><lastmod>2026-04-09</lastmod><priority>0.6</priority><changefreq>monthly</changefreq></url>
-  <url><loc>https://www.hansamonn.ch/vergleich</loc><lastmod>2026-04-09</lastmod><priority>0.5</priority><changefreq>monthly</changefreq></url>
-  <url><loc>https://www.hansamonn.ch/karte</loc><lastmod>2026-04-09</lastmod><priority>0.6</priority><changefreq>monthly</changefreq></url>
-  <url><loc>https://www.hansamonn.ch/favoriten</loc><lastmod>2026-04-09</lastmod><priority>0.4</priority><changefreq>monthly</changefreq></url>
-
-  <!-- ── Content ── -->
-  <url><loc>https://www.hansamonn.ch/neuigkeiten</loc><lastmod>2026-04-09</lastmod><priority>0.7</priority><changefreq>weekly</changefreq></url>
-
-  <!-- ── Legal ── -->
-  <url><loc>https://www.hansamonn.ch/impressum</loc><lastmod>2026-04-09</lastmod><priority>0.3</priority><changefreq>yearly</changefreq></url>
-  <url><loc>https://www.hansamonn.ch/datenschutz</loc><lastmod>2026-04-09</lastmod><priority>0.3</priority><changefreq>yearly</changefreq></url>
-
+  <url><loc>https://www.hansamonn.ch/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://www.hansamonn.ch/immobilien</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://www.hansamonn.ch/immobilien/vermietung</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://www.hansamonn.ch/immobilien/long-stay</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://www.hansamonn.ch/immobilien/short-stay</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.hansamonn.ch/immobilien/apartments</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.hansamonn.ch/immobilien/verkauf</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.hansamonn.ch/immobilien/anfrage</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.hansamonn.ch/ns-hotel</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://www.hansamonn.ch/immobilien/casa-reto</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://www.hansamonn.ch/immobilien/kerzers-ls</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.hansamonn.ch/immobilien/munchenbuchsee-ls</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.hansamonn.ch/immobilien/muri-ls</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.hansamonn.ch/architektur</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.hansamonn.ch/leistungen</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.hansamonn.ch/projekte</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.hansamonn.ch/uber-uns</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.hansamonn.ch/team</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.hansamonn.ch/kontakt</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.hansamonn.ch/termin</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.hansamonn.ch/faq</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.hansamonn.ch/neuigkeiten</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.hansamonn.ch/karte</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://www.hansamonn.ch/preisrechner</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://www.hansamonn.ch/hyporechner</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://www.hansamonn.ch/impressum</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://www.hansamonn.ch/datenschutz</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://www.hansamonn.ch/agb</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://www.hansamonn.ch/cookies</loc><changefreq>yearly</changefreq><priority>0.2</priority></url>
+  <url><loc>https://www.hansamonn.ch/stornierung</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://www.hansamonn.ch/projekte/1</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.hansamonn.ch/projekte/2</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.hansamonn.ch/projekte/3</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.hansamonn.ch/projekte/4</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.hansamonn.ch/projekte/5</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.hansamonn.ch/leistungen/planung-entwurf</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.hansamonn.ch/leistungen/neubauten</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.hansamonn.ch/leistungen/sanierungen-umbauten</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.hansamonn.ch/leistungen/projektbegleitung</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.hansamonn.ch/leistungen/kauf-verkauf</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.hansamonn.ch/leistungen/vermietung</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.hansamonn.ch/leistungen/projektentwicklung</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.hansamonn.ch/leistungen/immobilienbewirtschaftung</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.hansamonn.ch/team/reto-amonn</loc><changefreq>yearly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://www.hansamonn.ch/team/roberta-amonn</loc><changefreq>yearly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://www.hansamonn.ch/team/martin-brand</loc><changefreq>yearly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://www.hansamonn.ch/team/beatriz-soares-araujo</loc><changefreq>yearly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://www.hansamonn.ch/team/jasmina-jungi</loc><changefreq>yearly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://www.hansamonn.ch/team/cristian-amaya-orrego</loc><changefreq>yearly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://www.hansamonn.ch/team/daniel-it-support</loc><changefreq>yearly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://www.hansamonn.ch/team/rayna-mridha</loc><changefreq>yearly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://www.hansamonn.ch/team/sirin-boutouil</loc><changefreq>yearly</changefreq><priority>0.4</priority></url>
 </urlset>

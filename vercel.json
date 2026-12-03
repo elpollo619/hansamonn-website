@@ -2,20 +2,81 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "framework": "vite",
+  "redirects": [
+    {
+      "source": "/casa-reto",
+      "destination": "/immobilien/casa-reto",
+      "permanent": true
+    },
+    {
+      "source": "/long-stay/kerzers",
+      "destination": "/immobilien/kerzers-ls",
+      "permanent": true
+    },
+    {
+      "source": "/long-stay/munchenbuchsee",
+      "destination": "/immobilien/munchenbuchsee-ls",
+      "permanent": true
+    },
+    {
+      "source": "/long-stay/muri",
+      "destination": "/immobilien/muri-ls",
+      "permanent": true
+    },
+    {
+      "source": "/vermietung",
+      "destination": "/immobilien/vermietung",
+      "permanent": true
+    },
+    {
+      "source": "/vermietung/long-stay",
+      "destination": "/immobilien/long-stay",
+      "permanent": true
+    },
+    {
+      "source": "/vermietung/short-stay",
+      "destination": "/immobilien/short-stay",
+      "permanent": true
+    },
+    {
+      "source": "/vermietung/apartments",
+      "destination": "/immobilien/apartments",
+      "permanent": true
+    },
+    {
+      "source": "/vermietung/:slug",
+      "destination": "/immobilien",
+      "permanent": true
+    },
+    {
+      "source": "/vermieten",
+      "destination": "/immobilien/anfrage",
+      "permanent": true
+    }
+  ],
   "rewrites": [
-    { "source": "/(.*)", "destination": "/index.html" }
+    {
+      "source": "/((?!api/).*)",
+      "destination": "/app.html"
+    }
   ],
   "headers": [
     {
       "source": "/index.html",
       "headers": [
-        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, no-store, must-revalidate"
+        }
       ]
     },
     {
       "source": "/assets/(.*)",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
       ]
     }
   ]

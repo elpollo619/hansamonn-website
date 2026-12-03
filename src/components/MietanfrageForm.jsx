@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
-import { supabase } from "../lib/supabase";
-import { jsPDF } from "jspdf";
-import { useTranslation } from "@/i18n";
+import FormPrivacyNote from '@/components/FormPrivacyNote';
+import { Link, useSearchParams } from "react-router-dom";
+import { getSupabase } from "../lib/db";
+import { useTranslation, msg } from "@/i18n";
 import {
   User, Building2, Car, PhoneCall, FileText, CheckSquare,
   Upload, X, AlertCircle, CheckCircle2, Loader2, CalendarDays,
@@ -11,35 +11,13 @@ import {
 
 // ─── Constants ──────────────────────────────────────────────────────────────
 
-const NATIONALITIES = [
-  "Schweiz", "Deutschland", "Österreich", "Frankreich", "Italien",
-  "Spanien", "Portugal", "Polen", "Rumänien", "Türkei", "Kosovo",
-  "Albanien", "Nordmazedonien", "Bosnien und Herzegowina", "Serbien",
-  "Kroatien", "Slowenien", "Ungarn", "Slowakei", "Tschechien",
-  "Belgien", "Niederlande", "Schweden", "Norwegen", "Dänemark",
-  "Finnland", "Irland", "Vereinigtes Königreich", "USA", "Kanada",
-  "Australien", "Neuseeland", "Indien", "China", "Japan",
-  "Brasilien", "Argentinien", "Kolumbien", "Mexiko", "Afghanistan",
-  "Albanien", "Algerien", "Andorra", "Angola", "Armenien",
-  "Aserbaidschan", "Bahamas", "Bahrain", "Bangladesch", "Barbados",
-  "Belize", "Benin", "Bhutan", "Bolivien", "Botswana", "Brunei",
-  "Bulgarien", "Burkina Faso", "Burundi", "Kambodscha", "Kamerun",
-  "Chile", "Dominikanische Republik", "Ecuador", "Ägypten",
-  "El Salvador", "Estland", "Äthiopien", "Georgien", "Ghana",
-  "Griechenland", "Guatemala", "Honduras", "Island", "Indonesien",
-  "Iran", "Irak", "Israel", "Jordanien", "Kenia", "Kuwait",
-  "Laos", "Lettland", "Libanon", "Liechtenstein", "Litauen",
-  "Luxemburg", "Malaysia", "Malta", "Monaco", "Mongolei",
-  "Marokko", "Namibia", "Nepal", "Nigeria", "Pakistan",
-  "Panama", "Paraguay", "Peru", "Philippinen",
-  "Russland", "Saudi-Arabien", "Singapur", "Südafrika",
-  "Südkorea", "Sri Lanka", "Syrien", "Taiwan", "Tansania",
-  "Thailand", "Tunesien", "Uganda", "Ukraine",
-  "Vereinigte Arabische Emirate", "Uruguay", "Usbekistan",
-  "Venezuela", "Vietnam", "Sambia", "Simbabwe",
+// Residence status instead of nationality (EDÖB guidance on rental application forms)
+const RESIDENCE_STATUS = [
+  msg("Schweizer/in"), msg("Niederlassungsbewilligung C"), msg("Aufenthaltsbewilligung B"),
+  msg("Kurzaufenthaltsbewilligung L"), msg("Grenzgängerbewilligung G"), msg("Zuzug aus dem Ausland (Bewilligung folgt)"), msg("Andere"),
 ];
 
-const LANGUAGES = ["Deutsch", "Französisch", "Englisch", "Spanisch", "Italienisch", "Portugiesisch", "Arabisch", "Türkisch", "Andere"];
+const LANGUAGES = [msg("Deutsch"), msg("Französisch"), msg("Englisch"), msg("Spanisch"), msg("Italienisch"), msg("Portugiesisch"), msg("Arabisch"), msg("Türkisch"), msg("Andere")];
 
 const MIETORTE = ["Muri bei Bern", "Kerzers", "Münchenbuchsee"];
 
@@ -88,7 +66,9 @@ const INITIAL = {
 
 // ─── PDF Generator ────────────────────────────────────────────────────────────
 
-function generatePDF(data, docFiles) {
+// jsPDF is large, so it is loaded only when a request is actually sent
+async function generatePDF(data, docFiles) {
+  const { jsPDF } = await import("jspdf");
   const doc = new jsPDF({ unit: "mm", format: "a4" });
   const W = 210;
   const MARGIN = 18;
@@ -184,7 +164,7 @@ function generatePDF(data, docFiles) {
   sectionTitle("Angaben Bewerber");
   twoFields("Vorname", data.vorname, "Nachname", data.nachname);
   field("Adresse", [data.strasse, `${data.plz} ${data.ort}`.trim()].filter(Boolean).join(", "));
-  twoFields("Geburtsdatum", data.geburtsdatum ? new Date(data.geburtsdatum).toLocaleDateString("de-CH") : "", "Nationalität", data.nationalitaet);
+  twoFields("Geburtsdatum", data.geburtsdatum ? new Date(data.geburtsdatum).toLocaleDateString("de-CH") : "", "Aufenthaltsstatus", data.nationalitaet);
   twoFields("Sprache", data.sprache, "Beruf", data.beruf);
   twoFields("Handynummer", data.handynummer, "E-Mail", data.email);
   twoFields("WhatsApp", data.whatsapp, "", "");
@@ -281,7 +261,7 @@ function Section({ icon: Icon, title, children, className = "" }) {
     <div className={`bg-white border border-gray-200 overflow-hidden ${className}`}>
       <div className="flex items-center gap-3 px-6 py-4 bg-gray-50 border-b border-gray-200">
         <div className="w-8 h-8 bg-gray-100 flex items-center justify-center flex-shrink-0">
-          <Icon size={16} style={{ color: 'var(--brand-color, #1D3D78)' }} />
+          <Icon size={16} style={{ color: 'var(--brand-color, #1F497D)' }} />
         </div>
         <h3 className="text-base font-semibold text-gray-800">{title}</h3>
       </div>
@@ -292,17 +272,34 @@ function Section({ icon: Icon, title, children, className = "" }) {
 
 // ─── Field helpers ────────────────────────────────────────────────────────────
 
-const inp = "w-full border border-gray-200 px-4 py-2.5 text-sm outline-none focus:border-[#1D3D78] transition bg-white";
+const inp = "w-full border border-gray-300 px-4 py-2.5 text-sm outline-none focus:border-[#1F497D] transition bg-white";
 const sel = inp + " cursor-pointer";
-const lbl = "block text-xs font-semibold text-gray-600 mb-1.5 uppercase tracking-wide";
+const lbl = "block text-sm font-semibold text-gray-700 mb-1.5";
 
+// Ties the label to its control (id / htmlFor); groups of controls get a labelled group instead.
 function Field({ label, required, children, className = "" }) {
+  const id = React.useId();
+  let linked = false;
+  const kids = React.Children.map(children, (c) => {
+    if (!linked && React.isValidElement(c) && ["input", "select", "textarea"].includes(c.type)) {
+      linked = true;
+      return React.cloneElement(c, { id: c.props.id || id, "aria-required": required || undefined });
+    }
+    return c;
+  });
+  const mark = required && <span className="text-red-500" aria-hidden="true">*</span>;
+  if (linked) {
+    return (
+      <div className={className}>
+        <label htmlFor={id} className={lbl}>{label} {mark}</label>
+        {kids}
+      </div>
+    );
+  }
   return (
-    <div className={className}>
-      <label className={lbl}>
-        {label} {required && <span className="text-red-500">*</span>}
-      </label>
-      {children}
+    <div className={className} role="group" aria-labelledby={`${id}-l`}>
+      <p id={`${id}-l`} className={lbl}>{label} {mark}</p>
+      {kids}
     </div>
   );
 }
@@ -318,6 +315,7 @@ function Grid({ children, cols = 2 }) {
 // ─── Radio button group ───────────────────────────────────────────────────────
 
 function RadioGroup({ name, value, onChange, options }) {
+  const { tr } = useTranslation();
   return (
     <div className="flex gap-4">
       {options.map((opt) => (
@@ -328,9 +326,9 @@ function RadioGroup({ name, value, onChange, options }) {
             value={opt}
             checked={value === opt}
             onChange={onChange}
-            className="accent-[#1D3D78]"
+            className="accent-[#1F497D]"
           />
-          <span className="text-sm text-gray-700">{opt}</span>
+          <span className="text-sm text-gray-700">{tr(opt)}</span>
         </label>
       ))}
     </div>
@@ -340,6 +338,7 @@ function RadioGroup({ name, value, onChange, options }) {
 // ─── File upload area ─────────────────────────────────────────────────────────
 
 function FileUploadArea({ label, required, files, onAdd, onRemove, accept = "*", hint, uploadText }) {
+  const { tr } = useTranslation();
   const ref = useRef(null);
   return (
     <div>
@@ -348,7 +347,7 @@ function FileUploadArea({ label, required, files, onAdd, onRemove, accept = "*",
       </label>
       <div
         onClick={() => ref.current?.click()}
-        className="relative border-2 border-dashed border-gray-200 hover:border-[#1D3D78] p-5 cursor-pointer transition group bg-gray-50 hover:bg-gray-100"
+        className="relative border-2 border-dashed border-gray-200 hover:border-[#1F497D] p-5 cursor-pointer transition group bg-gray-50 hover:bg-gray-100"
       >
         <input
           ref={ref}
@@ -361,9 +360,9 @@ function FileUploadArea({ label, required, files, onAdd, onRemove, accept = "*",
             e.target.value = "";
           }}
         />
-        <div className="flex flex-col items-center gap-2 text-gray-400 group-hover:text-[#1D3D78] transition">
+        <div className="flex flex-col items-center gap-2 text-gray-400 group-hover:text-[#1F497D] transition">
           <Upload size={24} />
-          <span className="text-sm font-medium">{uploadText || 'Dateien hier ablegen oder klicken'}</span>
+          <span className="text-sm font-medium">{uploadText || tr('Dateien hier ablegen oder klicken')}</span>
           {hint && <span className="text-xs">{hint}</span>}
         </div>
       </div>
@@ -372,7 +371,7 @@ function FileUploadArea({ label, required, files, onAdd, onRemove, accept = "*",
           {files.map((f, i) => (
             <div key={i} className="flex items-center justify-between bg-white border border-gray-200 px-3 py-2">
               <div className="flex items-center gap-2 min-w-0">
-                <FileText size={14} className="flex-shrink-0" style={{ color: 'var(--brand-color, #1D3D78)' }} />
+                <FileText size={14} className="flex-shrink-0" style={{ color: 'var(--brand-color, #1F497D)' }} />
                 <span className="text-xs text-gray-700 truncate">{f.name}</span>
                 <span className="text-xs text-gray-400 flex-shrink-0">({(f.size / 1024).toFixed(0)} KB)</span>
               </div>
@@ -390,7 +389,7 @@ function FileUploadArea({ label, required, files, onAdd, onRemove, accept = "*",
 // ─── Main Component ───────────────────────────────────────────────────────────
 
 export default function MietanfrageForm() {
-  const { t } = useTranslation();
+  const { t, tr } = useTranslation();
   const [searchParams] = useSearchParams();
   const [form, setForm] = useState(INITIAL);
   const [idFiles, setIdFiles] = useState([]);
@@ -428,7 +427,7 @@ export default function MietanfrageForm() {
   };
 
   const validate = () => {
-    const required = t('mietanfrage.errRequired') || 'Pflichtfeld';
+    const required = t('mietanfrage.errRequired') || tr('Pflichtfeld');
     const e = {};
     if (!form.mietbeginn) e.mietbeginn = required;
     if (form.mietort.length === 0) e.mietort = t('mietanfrage.errLocation') || required;
@@ -439,15 +438,10 @@ export default function MietanfrageForm() {
     if (!form.ort.trim()) e.ort = required;
     if (!form.geburtsdatum) e.geburtsdatum = required;
     if (!form.nationalitaet) e.nationalitaet = required;
-    if (!form.sprache) e.sprache = required;
     if (!form.beruf.trim()) e.beruf = required;
     if (!form.handynummer.trim()) e.handynummer = required;
-    if (!form.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) e.email = t('mietanfrage.errEmail') || 'Gültige E-Mail erforderlich';
-    if (idFiles.length === 0) e.idFiles = t('mietanfrage.errId') || required;
-    if (!form.notfallVorname.trim() || !form.notfallNachname.trim()) e.notfall = required;
-    if (!form.notfallHandynummer.trim()) e.notfallHandynummer = required;
-    if (!form.notfallEmail.trim()) e.notfallEmail = required;
-    if (!form.akzept1 || !form.akzept2 || !form.akzept3) e.akzept = t('mietanfrage.errConsent') || 'Bitte alle Punkte bestätigen';
+    if (!form.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) e.email = t('mietanfrage.errEmail') || tr('Gültige E-Mail erforderlich');
+    if (!form.akzept1 || !form.akzept2 || !form.akzept3) e.akzept = t('mietanfrage.errConsent') || tr('Bitte alle Punkte bestätigen');
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -461,13 +455,15 @@ export default function MietanfrageForm() {
     }
     setLoading(true);
     try {
+      const supabase = await getSupabase();
       const allFiles = [...idFiles, ...extraFiles];
       const uploadedUrls = [];
 
       // Upload all documents to Supabase storage
       for (const file of allFiles) {
-        const ext = file.name.split(".").pop();
-        const fname = `${Date.now()}-${form.vorname.replace(/\s/g, "-")}-${form.nachname.replace(/\s/g, "-")}-${file.name}`;
+        // A random name: the files lie in a storage bucket that serves anything whose name is known
+        const random = window.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2, 14)}`;
+        const fname = `${random}-${file.name.replace(/[^\w.-]+/g, "_").slice(-80)}`;
         const { error } = await supabase.storage.from("bewerber-dokumente").upload(fname, file);
         if (!error) uploadedUrls.push(fname);
       }
@@ -503,15 +499,19 @@ export default function MietanfrageForm() {
         },
       }).catch(() => {});
 
-      // Generate and download PDF for the applicant
-      const pdf = generatePDF(form, allFiles);
-      const pdfName = `Mietanfrage_${form.vorname}_${form.nachname}_${new Date().toLocaleDateString("de-CH").replace(/\./g, "-")}.pdf`;
-      pdf.save(pdfName);
+      // Generate and download PDF for the applicant (a copy only: the request is already saved)
+      try {
+        const pdf = await generatePDF(form, allFiles);
+        const pdfName = `Mietanfrage_${form.vorname}_${form.nachname}_${new Date().toLocaleDateString("de-CH").replace(/\./g, "-")}.pdf`;
+        pdf.save(pdfName);
+      } catch {
+        // no PDF copy, the request itself went through
+      }
 
       setDone(true);
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch {
-      alert(t('mietanfrage.errSend') || "Unerwarteter Fehler beim Senden. Bitte versuchen Sie es erneut.");
+      alert(t('mietanfrage.errSend') || tr("Unerwarteter Fehler beim Senden. Bitte versuchen Sie es erneut."));
     } finally {
       setLoading(false);
     }
@@ -520,29 +520,29 @@ export default function MietanfrageForm() {
   // ─── Success screen ───────────────────────────────────────────────────────
 
   if (done) {
-    const successText = (t('mietanfrage.successText') || 'Vielen Dank, {{name}}!')
+    const successText = (t('mietanfrage.successText') || tr('Vielen Dank, {{name}}!'))
       .replace('{{name}}', `${form.vorname} ${form.nachname}`);
     return (
       <div className="max-w-2xl mx-auto py-16 text-center">
         <div className="w-20 h-20 bg-gray-100 flex items-center justify-center mx-auto mb-6">
-          <CheckCircle2 size={40} style={{ color: 'var(--brand-color, #1D3D78)' }} />
+          <CheckCircle2 size={40} style={{ color: 'var(--brand-color, #1F497D)' }} />
         </div>
         <h2 className="text-3xl font-bold text-gray-900 mb-3">{t('mietanfrage.successTitle')}</h2>
         <p className="text-gray-600 mb-4 leading-relaxed" dangerouslySetInnerHTML={{ __html: successText.replace('\n', '<br />') }} />
         <div className="bg-gray-50 border border-gray-200 p-5 text-left mb-6">
-          <p className="text-sm font-semibold text-gray-800 mb-2">{t('mietanfrage.successNext') || 'Was passiert als nächstes?'}</p>
+          <p className="text-sm font-semibold text-gray-800 mb-2">{t('mietanfrage.successNext') || tr('Was passiert als nächstes?')}</p>
           <ul className="text-sm text-gray-700 space-y-1.5 list-disc list-inside">
             <li>{t('mietanfrage.successPdf')}</li>
             <li>{t('mietanfrage.successReply')}</li>
-            <li>{t('mietanfrage.successContact')} <a href="mailto:office@reto-amonn.ch" className="underline">office@reto-amonn.ch</a> {t('common.or') || 'oder'} +41 31 951 85 54</li>
+            <li>{t('mietanfrage.successContact')} <a href="mailto:office@reto-amonn.ch" className="underline">office@reto-amonn.ch</a> {t('common.or') || tr('oder')} +41 31 951 85 54</li>
           </ul>
         </div>
         <button
           onClick={() => { setDone(false); setForm(INITIAL); setIdFiles([]); setExtraFiles([]); }}
           className="px-6 py-3 text-white font-semibold transition text-sm"
-          style={{ backgroundColor: 'var(--brand-color, #1D3D78)' }}
-          onMouseOver={e => e.currentTarget.style.setProperty('background-color', 'var(--brand-color-dark, #162E5A)')}
-          onMouseOut={e => e.currentTarget.style.setProperty('background-color', 'var(--brand-color, #1D3D78)')}
+          style={{ backgroundColor: 'var(--brand-color, #1F497D)' }}
+          onMouseOver={e => e.currentTarget.style.setProperty('background-color', 'var(--brand-color-dark, #173963)')}
+          onMouseOut={e => e.currentTarget.style.setProperty('background-color', 'var(--brand-color, #1F497D)')}
         >
           {t('mietanfrage.newRequest')}
         </button>
@@ -563,7 +563,7 @@ export default function MietanfrageForm() {
     <div className="max-w-4xl mx-auto">
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-3">{t('mietanfrage.title')}</h1>
+        <h2 className="display-heading text-3xl md:text-4xl mb-3">{t('mietanfrage.title')}</h2>
         <p className="text-gray-500 text-base leading-relaxed max-w-2xl">
           {t('mietanfrage.subtitle')}
         </p>
@@ -589,11 +589,12 @@ export default function MietanfrageForm() {
                 <button
                   key={ort}
                   type="button"
+                  aria-pressed={form.mietort.includes(ort)}
                   onClick={() => toggleMietort(ort)}
                   className={`flex items-center gap-2 px-4 py-2 text-sm font-medium border-2 transition ${
                     form.mietort.includes(ort)
-                      ? "border-[#1D3D78] bg-gray-50 text-[#1D3D78]"
-                      : "border-gray-200 bg-white text-gray-600 hover:border-[#1D3D78]"
+                      ? "border-[#1F497D] bg-gray-50 text-[#1F497D]"
+                      : "border-gray-200 bg-white text-gray-600 hover:border-[#1F497D]"
                   }`}
                 >
                   <MapPin size={13} />
@@ -619,12 +620,12 @@ export default function MietanfrageForm() {
           </Grid>
 
           <Field label={t('mietanfrage.strasse')} required>
-            <input name="strasse" value={form.strasse} onChange={handleChange} placeholder="Strasse und Hausnummer" className={inp} />
+            <input name="strasse" value={form.strasse} onChange={handleChange} placeholder={tr('Strasse und Hausnummer')} className={inp} />
             {errMsg("strasse")}
           </Field>
           <Grid cols={2}>
             <Field label={t('mietanfrage.plz')} required>
-              <input name="plz" value={form.plz} onChange={handleChange} placeholder="PLZ" className={inp} />
+              <input name="plz" value={form.plz} onChange={handleChange} placeholder={tr('PLZ')} className={inp} />
               {errMsg("plz")}
             </Field>
             <Field label={t('mietanfrage.ort')} required>
@@ -640,18 +641,18 @@ export default function MietanfrageForm() {
             </Field>
             <Field label={t('mietanfrage.nationalitaet')} required>
               <select name="nationalitaet" value={form.nationalitaet} onChange={handleChange} className={sel}>
-                <option value="">{t('common.selectOption') || 'Bitte wählen...'}</option>
-                {NATIONALITIES.map((n) => <option key={n}>{n}</option>)}
+                <option value="">{t('common.selectOption') || tr('Bitte wählen...')}</option>
+                {RESIDENCE_STATUS.map((n) => <option key={n} value={n}>{tr(n)}</option>)}
               </select>
               {errMsg("nationalitaet")}
             </Field>
           </Grid>
 
           <Grid>
-            <Field label={t('mietanfrage.sprache')} required>
+            <Field label={t('mietanfrage.sprache')}>
               <select name="sprache" value={form.sprache} onChange={handleChange} className={sel}>
-                <option value="">{t('common.selectOption') || 'Bitte wählen...'}</option>
-                {LANGUAGES.map((l) => <option key={l}>{l}</option>)}
+                <option value="">{t('common.selectOption') || tr('Bitte wählen...')}</option>
+                {LANGUAGES.map((l) => <option key={l} value={l}>{tr(l)}</option>)}
               </select>
               {errMsg("sprache")}
             </Field>
@@ -667,18 +668,17 @@ export default function MietanfrageForm() {
               {errMsg("handynummer")}
             </Field>
             <Field label={t('mietanfrage.email')} required>
-              <input type="email" name="email" value={form.email} onChange={handleChange} placeholder="beispiel@gmail.com" className={inp} />
+              <input type="email" name="email" value={form.email} onChange={handleChange} placeholder={tr('beispiel@gmail.com')} className={inp} />
               {errMsg("email")}
             </Field>
           </Grid>
 
           <Field label={t('mietanfrage.whatsapp')}>
-            <RadioGroup name="whatsapp" value={form.whatsapp} onChange={handleChange} options={["Ja", "Nein"]} />
+            <RadioGroup name="whatsapp" value={form.whatsapp} onChange={handleChange} options={[msg("Ja"), msg("Nein")]} />
           </Field>
 
           <FileUploadArea
             label={t('mietanfrage.idUpload')}
-            required
             files={idFiles}
             onAdd={(f) => setIdFiles((prev) => [...prev, f])}
             onRemove={(i) => setIdFiles((prev) => prev.filter((_, idx) => idx !== i))}
@@ -717,11 +717,11 @@ export default function MietanfrageForm() {
             </Field>
           </Grid>
           <Field label={t('mietanfrage.firmaStrasse')}>
-            <input name="firmaStrasse" value={form.firmaStrasse} onChange={handleChange} placeholder="Strasse und Hausnummer" className={inp} />
+            <input name="firmaStrasse" value={form.firmaStrasse} onChange={handleChange} placeholder={tr('Strasse und Hausnummer')} className={inp} />
           </Field>
           <Grid>
             <Field label={t('mietanfrage.firmaPlz')}>
-              <input name="firmaPlz" value={form.firmaPlz} onChange={handleChange} placeholder="PLZ" className={inp} />
+              <input name="firmaPlz" value={form.firmaPlz} onChange={handleChange} placeholder={tr('PLZ')} className={inp} />
             </Field>
             <Field label={t('mietanfrage.firmaOrt')}>
               <input name="firmaOrt" value={form.firmaOrt} onChange={handleChange} placeholder={t('mietanfrage.ort')} className={inp} />
@@ -735,18 +735,18 @@ export default function MietanfrageForm() {
         {/* ── 4. Angaben Fahrzeug ── */}
         <Section icon={Car} title={t('mietanfrage.sectionFahrzeug')}>
           <Field label={t('mietanfrage.fahrzeugVorhanden')}>
-            <RadioGroup name="fahrzeug" value={form.fahrzeug} onChange={handleChange} options={["Ja", "Nein"]} />
+            <RadioGroup name="fahrzeug" value={form.fahrzeug} onChange={handleChange} options={[msg("Ja"), msg("Nein")]} />
           </Field>
           {form.fahrzeug === "Ja" && (
             <Grid cols={3}>
               <Field label={t('mietanfrage.fahrzeugmarke')}>
-                <input name="fahrzeugmarke" value={form.fahrzeugmarke} onChange={handleChange} placeholder="z.B. VW, BMW" className={inp} />
+                <input name="fahrzeugmarke" value={form.fahrzeugmarke} onChange={handleChange} placeholder={tr('z.B. VW, BMW')} className={inp} />
               </Field>
               <Field label={t('mietanfrage.fahrzeugfarbe')}>
-                <input name="fahrzeugfarbe" value={form.fahrzeugfarbe} onChange={handleChange} placeholder="z.B. Schwarz" className={inp} />
+                <input name="fahrzeugfarbe" value={form.fahrzeugfarbe} onChange={handleChange} placeholder={tr('z.B. Schwarz')} className={inp} />
               </Field>
               <Field label={t('mietanfrage.kennzeichen')}>
-                <input name="kennzeichen" value={form.kennzeichen} onChange={handleChange} placeholder="z.B. BE 123 456" className={inp} />
+                <input name="kennzeichen" value={form.kennzeichen} onChange={handleChange} placeholder={tr('z.B. BE 123 456')} className={inp} />
               </Field>
             </Grid>
           )}
@@ -755,21 +755,21 @@ export default function MietanfrageForm() {
         {/* ── 5. Notfallkontakt ── */}
         <Section icon={PhoneCall} title={t('mietanfrage.sectionNotfall')}>
           <Grid>
-            <Field label={t('mietanfrage.notfallVorname')} required>
+            <Field label={t('mietanfrage.notfallVorname')}>
               <input name="notfallVorname" value={form.notfallVorname} onChange={handleChange} placeholder={t('mietanfrage.vorname')} className={inp} />
             </Field>
-            <Field label={t('mietanfrage.notfallNachname')} required>
+            <Field label={t('mietanfrage.notfallNachname')}>
               <input name="notfallNachname" value={form.notfallNachname} onChange={handleChange} placeholder={t('mietanfrage.nachname')} className={inp} />
             </Field>
           </Grid>
           {errMsg("notfall")}
           <Grid>
-            <Field label={t('mietanfrage.notfallHandynummer')} required>
+            <Field label={t('mietanfrage.notfallHandynummer')}>
               <input name="notfallHandynummer" value={form.notfallHandynummer} onChange={handleChange} placeholder="+41 79 000 00 00" className={inp} />
               {errMsg("notfallHandynummer")}
             </Field>
-            <Field label={t('mietanfrage.notfallEmail')} required>
-              <input name="notfallEmail" value={form.notfallEmail} onChange={handleChange} placeholder="beispiel@gmail.com" className={inp} />
+            <Field label={t('mietanfrage.notfallEmail')}>
+              <input name="notfallEmail" value={form.notfallEmail} onChange={handleChange} placeholder={tr('beispiel@gmail.com')} className={inp} />
               {errMsg("notfallEmail")}
             </Field>
           </Grid>
@@ -795,13 +795,18 @@ export default function MietanfrageForm() {
             { key: "akzept3", text: t('mietanfrage.consent3') },
           ].map(({ key, text }) => (
             <label key={key} className="flex items-start gap-3 cursor-pointer group">
-              <div className={`mt-0.5 w-5 h-5 border-2 flex items-center justify-center flex-shrink-0 transition ${form[key] ? "border-[#1D3D78] bg-[#1D3D78]" : "border-gray-300 group-hover:border-[#1D3D78]"}`}>
+              <input type="checkbox" name={key} checked={form[key]} onChange={handleChange} className="sr-only peer" />
+              <div aria-hidden="true" className={`mt-0.5 w-5 h-5 border-2 flex items-center justify-center flex-shrink-0 transition peer-focus-visible:ring-2 peer-focus-visible:ring-[#1F497D] peer-focus-visible:ring-offset-2 ${form[key] ? "border-[#1F497D] bg-[#1F497D]" : "border-gray-300 group-hover:border-[#1F497D]"}`}>
                 {form[key] && <CheckCircle2 size={12} className="text-white" />}
               </div>
-              <input type="checkbox" name={key} checked={form[key]} onChange={handleChange} className="sr-only" />
               <span className="text-sm text-gray-700 leading-relaxed">{text}</span>
             </label>
           ))}
+          <p className="text-xs text-gray-500">
+            <Link to="/agb" target="_blank" className="underline hover:text-gray-800">{tr('AGB lesen')}</Link>
+            {' · '}
+            <Link to="/datenschutz" target="_blank" className="underline hover:text-gray-800">{tr('Datenschutzerklärung')}</Link>
+          </p>
           {errMsg("akzept")}
 
           <div className="bg-gray-50 border border-gray-200 p-4 mt-2">
@@ -813,13 +818,14 @@ export default function MietanfrageForm() {
         </Section>
 
         {/* Submit */}
+        <FormPrivacyNote className="mb-3" />
         <button
           type="submit"
           disabled={loading}
           className="w-full flex items-center justify-center gap-3 disabled:opacity-60 text-white font-bold py-4 px-8 text-base transition"
-          style={{ backgroundColor: 'var(--brand-color, #1D3D78)' }}
-          onMouseOver={e => !loading && e.currentTarget.style.setProperty('background-color', 'var(--brand-color-dark, #162E5A)')}
-          onMouseOut={e => e.currentTarget.style.setProperty('background-color', 'var(--brand-color, #1D3D78)')}
+          style={{ backgroundColor: 'var(--brand-color, #1F497D)' }}
+          onMouseOver={e => !loading && e.currentTarget.style.setProperty('background-color', 'var(--brand-color-dark, #173963)')}
+          onMouseOut={e => e.currentTarget.style.setProperty('background-color', 'var(--brand-color, #1F497D)')}
         >
           {loading ? (
             <>

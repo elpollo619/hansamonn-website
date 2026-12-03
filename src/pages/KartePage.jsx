@@ -1,28 +1,31 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { loadLeaflet, addBaseMap } from '@/lib/leaflet';
 import { Helmet } from 'react-helmet';
 import { motion } from 'framer-motion';
 import { MapPin, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { rentalData } from '@/data/rentalData';
+import PageHero from '@/components/PageHero';
+import { useTranslation, msg } from '@/i18n';
 
 // ── Type labels & colours ─────────────────────────────────────────────────────
 const TYPE_CFG = {
-  'long-stay': { label: 'Long Stay',       hex: '#1D3D78', bg: 'bg-gray-100',   text: 'text-gray-600'  },
-  hotel:       { label: 'Short Stay',      hex: '#1D3D78', bg: 'bg-gray-100',  text: 'text-gray-600' },
-  project:     { label: 'Ferienhaus',      hex: '#1D3D78', bg: 'bg-gray-100',    text: 'text-gray-600'   },
-  apartment:   { label: 'Wohnung',         hex: '#1D3D78', bg: 'bg-gray-100',    text: 'text-gray-600'   },
+  'long-stay': { label: 'Long Stay',       hex: '#1F497D', bg: 'bg-gray-100',   text: 'text-gray-600'  },
+  hotel:       { label: 'Short Stay',      hex: '#1F497D', bg: 'bg-gray-100',  text: 'text-gray-600' },
+  project:     { label: msg('Ferienhaus'),      hex: '#1F497D', bg: 'bg-gray-100',    text: 'text-gray-600'   },
+  apartment:   { label: msg('Wohnung'),         hex: '#1F497D', bg: 'bg-gray-100',    text: 'text-gray-600'   },
 };
 function cfg(type) { return TYPE_CFG[type] || TYPE_CFG['long-stay']; }
 
 // Resolve the detail-page link for a listing
 function detailLink(item) {
-  if (item.type === 'project' && item.slug === 'casa-reto') return '/casa-reto';
+  if (item.type === 'project' && item.slug === 'casa-reto') return '/immobilien/casa-reto';
   if (item.type === 'hotel'   && item.slug === 'ns-hotel-kerzers') return '/ns-hotel';
   if (item.type === 'long-stay') {
     const slugMap = {
-      'long-stay-kerzers':        '/long-stay/kerzers',
-      'long-stay-munchenbuchsee': '/long-stay/munchenbuchsee',
-      'long-stay-muri':           '/long-stay/muri',
+      'long-stay-kerzers':        '/immobilien/kerzers-ls',
+      'long-stay-munchenbuchsee': '/immobilien/munchenbuchsee-ls',
+      'long-stay-muri':           '/immobilien/muri-ls',
     };
     return slugMap[item.slug] || `/immobilien/${item.slug}`;
   }
@@ -36,6 +39,7 @@ const LISTINGS = rentalData.filter(
 
 // ── Leaflet map (plain, no react-leaflet) ────────────────────────────────────
 function LeafletMap({ listings, activeId, onMarkerClick }) {
+  const { tr } = useTranslation();
   const mapDivRef      = useRef(null);
   const mapInstanceRef = useRef(null);
   const markersRef     = useRef({});
@@ -43,14 +47,7 @@ function LeafletMap({ listings, activeId, onMarkerClick }) {
   useEffect(() => {
     if (typeof window === 'undefined' || mapInstanceRef.current) return;
 
-    import('leaflet').then((L) => {
-      // Fix default icon paths when bundled
-      delete L.Icon.Default.prototype._getIconUrl;
-      L.Icon.Default.mergeOptions({
-        iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
-        iconUrl:       'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
-        shadowUrl:     'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
-      });
+    loadLeaflet().then((L) => {
 
       const map = L.map(mapDivRef.current, {
         center: [46.9, 7.8],
@@ -61,14 +58,7 @@ function LeafletMap({ listings, activeId, onMarkerClick }) {
       });
       mapInstanceRef.current = map;
 
-      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19,
-      }).addTo(map);
-
-      L.control.zoom({ position: 'bottomright' }).addTo(map);
-      L.control.attribution({ position: 'bottomleft', prefix: false })
-        .addAttribution('© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>')
-        .addTo(map);
+      addBaseMap(L, map);
 
       // Add markers
       listings.forEach((item) => {
@@ -92,7 +82,7 @@ function LeafletMap({ listings, activeId, onMarkerClick }) {
           iconAnchor: [17, 17],
         });
 
-        const marker = L.marker([item.lat, item.lng], { icon })
+        const marker = L.marker([item.lat, item.lng], { icon, title: tr(item.name || item.title), alt: tr(item.name || item.title) })
           .addTo(map)
           .on('click', () => onMarkerClick(item.id));
 
@@ -104,7 +94,7 @@ function LeafletMap({ listings, activeId, onMarkerClick }) {
         const bounds = L.latLngBounds(listings.map((i) => [i.lat, i.lng]));
         map.fitBounds(bounds, { padding: [60, 60] });
       } else if (listings.length === 1) {
-        map.setView([listings[0].lat, listings[0].lng], 12);
+        map.setView([listings[0].lat, listings[0].lng], 13);
       }
     });
 
@@ -127,7 +117,7 @@ function LeafletMap({ listings, activeId, onMarkerClick }) {
       const isActive = String(id) === String(activeId);
       inner.style.transform  = isActive ? 'scale(1.3)' : 'scale(1)';
       inner.style.boxShadow  = isActive
-        ? '0 0 0 6px rgba(99,102,241,0.25), 0 2px 8px rgba(0,0,0,0.22)'
+        ? '0 0 0 6px rgba(31, 73, 125,0.25), 0 2px 8px rgba(0,0,0,0.22)'
         : '0 2px 8px rgba(0,0,0,0.22)';
     });
   }, [activeId]);
@@ -143,19 +133,13 @@ function LeafletMap({ listings, activeId, onMarkerClick }) {
 
 // ── Page ──────────────────────────────────────────────────────────────────────
 export default function KartePage() {
+  const { tr } = useTranslation();
   const [cssLoaded, setCssLoaded]  = useState(false);
   const [activeId, setActiveId]    = useState(null);
 
   // Load Leaflet CSS once
   useEffect(() => {
-    if (document.getElementById('leaflet-css')) { setCssLoaded(true); return; }
-    const link    = document.createElement('link');
-    link.id       = 'leaflet-css';
-    link.rel      = 'stylesheet';
-    link.href     = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
-    link.onload   = () => setCssLoaded(true);
-    link.onerror  = () => setCssLoaded(true); // still render even if CDN fails
-    document.head.appendChild(link);
+    loadLeaflet().then(() => setCssLoaded(true));
   }, []);
 
   const activeListing = LISTINGS.find((l) => l.id === activeId) ?? null;
@@ -163,56 +147,41 @@ export default function KartePage() {
   return (
     <>
       <Helmet>
-        <title>Karte – Alle Immobilien | Hans Amonn AG</title>
+        <title>{`${tr('Karte – Alle Immobilien')} | Hans Amonn AG`}</title>
         <meta
           name="description"
-          content="Alle Immobilien von Hans Amonn AG auf einer Karte: Long Stay in Kerzers, Münchenbuchsee und Muri bei Bern, N's Hotel und Casa Reto am Lago Maggiore."
+          content={tr("Alle Immobilien von Hans Amonn AG auf einer Karte: Long Stay in Kerzers, Münchenbuchsee und Muri bei Bern, N's Hotel und Casa Reto am Lago Maggiore.")}
         />
       </Helmet>
 
       {/* Hero */}
-      <section className="bg-gray-50 border-b border-gray-100">
-        <div className="container mx-auto px-4 sm:px-6 py-16 md:py-20">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="max-w-2xl"
-          >
-            <div className="inline-flex items-center gap-2 bg-gray-100 text-gray-600 text-xs font-semibold px-3 py-1.5 mb-5">
-              <MapPin size={13} />
-              Kartenansicht
-            </div>
-
-            <h1 className="text-3xl md:text-4xl font-black text-gray-900 mb-4 leading-tight">
-              Alle Immobilien auf der Karte
-            </h1>
-
-            <p className="text-gray-500 text-base md:text-lg leading-relaxed max-w-xl">
-              Von Long Stay in der Region Bern bis zum Ferienhaus am Lago Maggiore — alle
-              Objekte von Hans Amonn AG auf einen Blick.
-            </p>
-          </motion.div>
-        </div>
-      </section>
+      <PageHero
+        title={tr('Alle Immobilien auf der Karte')}
+        subtitle={
+          <>
+            {tr('Von Long Stay in der Region Bern bis zum Ferienhaus am Lago Maggiore, alle Objekte von Hans Amonn AG auf einen Blick.')}
+          </>
+        }
+        size="sm"
+      />
 
       {/* Map + sidebar */}
-      <section className="container mx-auto px-4 sm:px-6 py-12 md:py-16">
+      <section className="container mx-auto px-4 sm:px-6 py-16 md:py-20">
         {LISTINGS.length === 0 ? (
           <div className="text-center py-24 text-gray-400 text-sm">
-            Koordinaten werden in Kürze hinzugefügt.
+            {tr('Koordinaten werden in Kürze hinzugefügt.')}
           </div>
         ) : (
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-            className="grid lg:grid-cols-3 gap-8 items-start"
+            transition={{ duration: 0.6, delay: 0.1 }}
+            className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start"
           >
             {/* Map card */}
             <div className="lg:col-span-2">
               <div
-                className="relative border border-gray-200 overflow-hidden bg-gray-50"
+                className="relative border border-gray-100 overflow-hidden surface-warm"
                 style={{ height: 500 }}
               >
                 {cssLoaded ? (
@@ -223,22 +192,9 @@ export default function KartePage() {
                   />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center text-gray-300 text-sm">
-                    Karte wird geladen…
+                    {tr('Karte wird geladen…')}
                   </div>
                 )}
-              </div>
-
-              {/* Legend */}
-              <div className="flex flex-wrap gap-4 mt-4">
-                {Object.entries(TYPE_CFG).map(([type, c]) => (
-                  <div key={type} className="flex items-center gap-1.5 text-xs text-gray-500">
-                    <span
-                      className="inline-block w-2.5 h-2.5 rounded-full"
-                      style={{ background: c.hex }}
-                    />
-                    {c.label}
-                  </div>
-                ))}
               </div>
             </div>
 
@@ -246,62 +202,62 @@ export default function KartePage() {
             <div className="space-y-2">
               {activeListing ? (
                 /* Detail card */
-                <div className="bg-white border border-gray-200 overflow-hidden">
+                <div className="bg-white border border-gray-100 overflow-hidden">
                   {/* colour bar */}
                   <div
                     className="h-1.5"
                     style={{ background: cfg(activeListing.type).hex }}
                   />
-                  <div className="p-5">
-                    <div className="flex items-start justify-between mb-2">
+                  <div className="p-6">
+                    <div className="flex items-start justify-between gap-3 mb-2">
                       <div>
                         <span
-                          className={`inline-block text-[10px] font-semibold px-2 py-0.5 mb-1.5 ${cfg(activeListing.type).bg} ${cfg(activeListing.type).text}`}
+                          className={`inline-block text-xs font-semibold uppercase tracking-wider mb-2 ${cfg(activeListing.type).text}`}
                         >
-                          {cfg(activeListing.type).label}
+                          {tr(cfg(activeListing.type).label)}
                         </span>
-                        <h3 className="text-lg font-bold text-gray-900 leading-snug">
-                          {activeListing.title}
+                        <h3 className="font-display text-2xl font-semibold text-[#121D2B] leading-tight">
+                          {tr(activeListing.title)}
                         </h3>
                       </div>
                       <button
                         onClick={() => setActiveId(null)}
                         className="p-1.5 hover:bg-gray-100 transition-colors text-gray-400 hover:text-gray-600 text-xs"
-                        aria-label="Schliessen"
+                        aria-label={tr('Schliessen')}
                       >
                         ✕
                       </button>
                     </div>
 
-                    <p className="text-xs text-gray-400 mb-3">{activeListing.location}</p>
+                    <p className="text-xs text-gray-500 mb-4">{activeListing.location}</p>
 
                     {activeListing.price && (
                       <p className="text-sm font-semibold text-gray-700 mb-3">
-                        ab CHF {activeListing.price.toLocaleString('de-CH')}
-                        <span className="font-normal text-gray-400 ml-1">{activeListing.priceLabel}</span>
+                        {tr('ab CHF {price}', { price: activeListing.price.toLocaleString('de-CH') })}
+                        <span className="font-normal text-gray-400 ml-1">{tr(activeListing.priceLabel)}</span>
                       </p>
                     )}
 
-                    <p className="text-sm text-gray-600 leading-relaxed mb-4 line-clamp-3">
-                      {activeListing.description}
+                    <p className="text-sm text-gray-600 leading-relaxed mb-5 line-clamp-3">
+                      {tr(activeListing.description)}
                     </p>
 
                     <Link
                       to={detailLink(activeListing)}
-                      className="flex items-center justify-center gap-2 text-white text-sm font-semibold py-2.5 px-4 transition-colors"
-                      style={{ backgroundColor: 'var(--brand-color, #1D3D78)' }}
-                      onMouseOver={e => e.currentTarget.style.setProperty('background-color', 'var(--brand-color-dark, #162E5A)')}
-                      onMouseOut={e => e.currentTarget.style.setProperty('background-color', 'var(--brand-color, #1D3D78)')}
+                      className="flex items-center justify-center gap-2 text-white text-sm font-semibold py-3 px-6 transition-colors"
+                      style={{ backgroundColor: 'var(--brand-color, #1F497D)' }}
+                      onMouseOver={e => e.currentTarget.style.setProperty('background-color', 'var(--brand-color-dark, #173963)')}
+                      onMouseOut={e => e.currentTarget.style.setProperty('background-color', 'var(--brand-color, #1F497D)')}
                     >
-                      Details ansehen <ArrowRight size={13} />
+                      {tr('Details ansehen')} <ArrowRight size={13} />
                     </Link>
                   </div>
                 </div>
               ) : (
                 /* Property list */
                 <div>
-                  <p className="text-xs text-gray-400 font-medium uppercase tracking-wider mb-3">
-                    Pin auf der Karte anklicken
+                  <p className="text-sm font-semibold text-gray-700 mb-4">
+                    {tr('Pin auf der Karte anklicken')}
                   </p>
                   {LISTINGS.map((item) => {
                     const c = cfg(item.type);
@@ -309,18 +265,18 @@ export default function KartePage() {
                       <button
                         key={item.id}
                         onClick={() => setActiveId(item.id)}
-                        className="w-full flex items-center gap-3 p-3 border border-gray-100 hover:border-gray-200 hover:bg-gray-50 transition-all duration-200 text-left mb-2"
+                        className="group w-full flex items-center gap-4 p-4 bg-white border border-gray-100 hover:border-gray-300 transition-colors text-left mb-2"
                       >
                         <div
-                          className="w-8 h-8 bg-gray-100 flex items-center justify-center flex-shrink-0"
+                          className="w-9 h-9 surface-warm flex items-center justify-center flex-shrink-0"
                         >
-                          <MapPin size={14} style={{ color: 'var(--brand-color, #1D3D78)' }} />
+                          <MapPin size={14} style={{ color: 'var(--brand-color, #1F497D)' }} />
                         </div>
                         <div className="min-w-0">
-                          <p className="text-sm font-semibold text-gray-900 truncate">{item.title}</p>
-                          <p className="text-xs text-gray-400 truncate">{item.location}</p>
+                          <p className="font-display text-lg font-semibold text-[#121D2B] leading-tight truncate">{tr(item.title)}</p>
+                          <p className="text-xs text-gray-500 truncate mt-0.5">{item.location}</p>
                         </div>
-                        <ArrowRight size={14} className="text-gray-300 ml-auto flex-shrink-0" />
+                        <ArrowRight size={14} className="text-gray-300 group-hover:text-gray-600 transition-colors ml-auto flex-shrink-0" />
                       </button>
                     );
                   })}

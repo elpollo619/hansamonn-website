@@ -4,6 +4,7 @@ import { Home, Coffee, Building2, Sun } from 'lucide-react';
 import { getRecentlyViewed } from '@/hooks/useRecentlyViewed';
 import { rentalData } from '@/data/rentalData';
 import { getProperties } from '@/data/propertiesStore';
+import { useTranslation, msg } from '@/i18n';
 
 // Map propertiesStore IDs to rentalData-based detail page URLs
 const DETAIL_URL_MAP = {
@@ -15,10 +16,10 @@ const DETAIL_URL_MAP = {
 };
 
 const TYPE_CFG = {
-  apartment:   { badge: 'bg-gray-100 text-gray-600',   icon: Home,      label: 'Wohnung' },
+  apartment:   { badge: 'bg-gray-100 text-gray-600',   icon: Home,      label: msg('Wohnung') },
   'long-stay': { badge: 'bg-gray-100 text-gray-600',   icon: Coffee,    label: 'Long Stay' },
-  hotel:       { badge: 'bg-gray-100 text-gray-600',   icon: Building2, label: 'Hotel' },
-  project:     { badge: 'bg-gray-100 text-gray-600',   icon: Sun,       label: 'Ferienhaus' },
+  hotel:       { badge: 'bg-gray-100 text-gray-600',   icon: Building2, label: msg('Hotel') },
+  project:     { badge: 'bg-gray-100 text-gray-600',   icon: Sun,       label: msg('Ferienhaus') },
 };
 
 function getDetailUrl(id, slug) {
@@ -96,6 +97,7 @@ const CardImage = ({ src, alt }) => {
 };
 
 const RecentlyViewedSection = ({ currentId }) => {
+  const { tr } = useTranslation();
   const ids = getRecentlyViewed(currentId ? String(currentId) : null);
   const items = resolveProperties(ids).slice(0, 4);
 
@@ -103,7 +105,7 @@ const RecentlyViewedSection = ({ currentId }) => {
 
   return (
     <section className="mt-10 pt-8 border-t border-gray-100">
-      <h2 className="text-lg font-semibold text-gray-900 mb-4">Zuletzt angesehen</h2>
+      <h2 className="text-lg font-semibold text-gray-900 mb-4">{tr('Zuletzt angesehen')}</h2>
       <div className="flex gap-4 overflow-x-auto pb-2 -mx-1 px-1 scrollbar-hide">
         {items.map((item) => {
           const cfg = TYPE_CFG[item.type] || TYPE_CFG.apartment;
@@ -116,7 +118,7 @@ const RecentlyViewedSection = ({ currentId }) => {
             >
               {/* Image */}
               <div className="h-32 overflow-hidden bg-gray-50">
-                <CardImage src={item.image} alt={item.imageAlt} />
+                <CardImage src={item.image} alt={tr(item.imageAlt)} />
               </div>
 
               {/* Content */}
@@ -124,12 +126,12 @@ const RecentlyViewedSection = ({ currentId }) => {
                 {/* Type badge */}
                 <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold ${cfg.badge}`}>
                   <Icon size={10} />
-                  {cfg.label}
+                  {tr(cfg.label)}
                 </span>
 
                 {/* Title */}
-                <p className="text-sm font-semibold text-gray-900 leading-snug line-clamp-2 group-hover:text-[#1D3D78] transition-colors">
-                  {item.title}
+                <p className="text-sm font-semibold text-gray-900 leading-snug line-clamp-2 group-hover:text-[#1F497D] transition-colors">
+                  {tr(item.title)}
                 </p>
 
                 {/* Location */}

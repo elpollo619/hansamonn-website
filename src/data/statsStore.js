@@ -1,4 +1,4 @@
-import { supabase } from '@/lib/supabase';
+import { getSupabase } from '@/lib/db';
 
 /**
  * Fire-and-forget: insert a view event for a property.
@@ -6,6 +6,7 @@ import { supabase } from '@/lib/supabase';
  */
 export async function trackPropertyView(propertyId, propertyName) {
   try {
+    const supabase = await getSupabase();
     await supabase.from('property_views').insert({ property_id: propertyId, property_name: propertyName });
   } catch {
     // silently ignore
@@ -19,6 +20,7 @@ export async function trackPropertyView(propertyId, propertyName) {
 export async function getPropertyViewStats() {
   try {
     const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+    const supabase = await getSupabase();
     const { data, error } = await supabase
       .from('property_views')
       .select('property_id, property_name')
@@ -41,6 +43,7 @@ export async function getPropertyViewStats() {
 /** Count of mietanfragen */
 export async function getMietanfragenCount() {
   try {
+    const supabase = await getSupabase();
     const { count, error } = await supabase
       .from('mietanfragen')
       .select('*', { count: 'exact', head: true });
@@ -54,6 +57,7 @@ export async function getMietanfragenCount() {
 /** Count of newsletter subscribers */
 export async function getNewsletterCount() {
   try {
+    const supabase = await getSupabase();
     const { count, error } = await supabase
       .from('newsletter_subscribers')
       .select('*', { count: 'exact', head: true });
@@ -67,6 +71,7 @@ export async function getNewsletterCount() {
 /** Count of testimonials */
 export async function getTestimonialsCount() {
   try {
+    const supabase = await getSupabase();
     const { count, error } = await supabase
       .from('testimonials')
       .select('*', { count: 'exact', head: true });
@@ -80,6 +85,7 @@ export async function getTestimonialsCount() {
 /** Count of published blog posts */
 export async function getBlogPostsCount() {
   try {
+    const supabase = await getSupabase();
     const { count, error } = await supabase
       .from('blog_posts')
       .select('*', { count: 'exact', head: true })
