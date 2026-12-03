@@ -5,6 +5,7 @@ import { ChevronDown } from 'lucide-react';
 import { getFaqs } from '@/data/faqStore';
 import PageHero from '@/components/PageHero';
 import { FAQ_DEFAULTS } from '@/data/assistantKnowledge';
+import { useTranslation } from '@/i18n';
 
 
 function FAQItem({ faq, isOpen, onToggle }) {
@@ -50,6 +51,7 @@ function FAQItem({ faq, isOpen, onToggle }) {
 }
 
 export default function FAQPage() {
+  const { tr } = useTranslation();
   const [faqs, setFaqs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [openId, setOpenId] = useState(null);
@@ -78,14 +80,14 @@ export default function FAQPage() {
         <title>FAQ – Hans Amonn AG</title>
         <meta
           name="description"
-          content="Häufig gestellte Fragen rund um Vermietung und Immobilien bei Hans Amonn AG."
+          content={tr('Häufig gestellte Fragen rund um Vermietung und Immobilien bei Hans Amonn AG.')}
         />
       </Helmet>
 
       {/* Hero */}
       <PageHero
-        title="Häufig gestellte Fragen"
-        subtitle="Hier finden Sie Antworten auf die wichtigsten Fragen rund um Vermietung und Immobilien."
+        title={tr('Häufig gestellte Fragen')}
+        subtitle={tr('Hier finden Sie Antworten auf die wichtigsten Fragen rund um Vermietung und Immobilien.')}
         size="sm"
       />
 
@@ -108,7 +110,7 @@ export default function FAQPage() {
                       : 'bg-white text-gray-600 border-gray-200 hover:border-gray-400'
                   }`}
                 >
-                  {cat}
+                  {cat === 'Alle' ? tr('Alle') : cat}
                 </button>
               ))}
             </div>
@@ -154,16 +156,16 @@ export default function FAQPage() {
               className="mt-16 bg-[#0D1B2B] text-white p-8 md:p-12 flex flex-col md:flex-row md:items-end md:justify-between gap-6"
             >
               <div>
-                <h2 className="font-display font-semibold text-3xl md:text-4xl leading-tight mb-3">Noch Fragen?</h2>
+                <h2 className="font-display font-semibold text-3xl md:text-4xl leading-tight mb-3">{tr('Noch Fragen?')}</h2>
                 <p className="text-white/70">
-                  Unser Team hilft Ihnen gerne persönlich weiter.
+                  {tr('Unser Team hilft Ihnen gerne persönlich weiter.')}
                 </p>
               </div>
               <a
                 href="/kontakt"
                 className="self-start md:self-auto shrink-0 inline-block bg-white text-gray-900 px-6 py-3 font-semibold text-sm hover:bg-gray-100 transition-colors"
               >
-                Jetzt kontaktieren
+                {tr('Jetzt kontaktieren')}
               </a>
             </motion.div>
           )}

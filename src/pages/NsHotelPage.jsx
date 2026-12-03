@@ -9,6 +9,7 @@ import { Helmet } from 'react-helmet';
 import Lightbox from '@/components/Lightbox';
 import PanoramaViewer from '@/components/PanoramaViewer';
 import Model3DSection from '@/components/Model3DSection';
+import { useTranslation, msg } from '@/i18n';
 
 const BRAND = 'var(--brand-color, #1F497D)';
 const IMG = '/images/ns-hotel';
@@ -21,10 +22,10 @@ function getBookingDates() {
 }
 
 const FACTS = [
-  { Icon: KeyRound, label: 'Self Check-in', sub: 'Kontaktlos' },
-  { Icon: Car,      label: 'Parkplatz',     sub: 'Kostenlos' },
-  { Icon: Wifi,     label: 'WLAN',          sub: 'Inklusive' },
-  { Icon: Train,    label: 'Bern',          sub: '22 km entfernt' },
+  { Icon: KeyRound, label: msg('Self Check-in'), sub: msg('Kontaktlos') },
+  { Icon: Car,      label: msg('Parkplatz'),     sub: msg('Kostenlos') },
+  { Icon: Wifi,     label: msg('WLAN'),          sub: msg('Inklusive') },
+  { Icon: Train,    label: 'Bern',          sub: msg('22 km entfernt') },
 ];
 
 // What search engines read about the hotel: only facts shown on this page
@@ -45,55 +46,55 @@ const HOTEL_JSON_LD = {
 const ROOMS = [
   {
     key: 'doppel',
-    name: 'Doppelzimmer',
-    text: 'Helle Doppelzimmer mit grossem Bett, Flachbild-TV, Kaffeemaschine und eigenem Badezimmer. Ideal für Paare und Geschäftsreisende.',
+    name: msg('Doppelzimmer'),
+    text: msg('Helle Doppelzimmer mit grossem Bett, Flachbild-TV, Kaffeemaschine und eigenem Badezimmer. Ideal für Paare und Geschäftsreisende.'),
     images: [
-      { url: `${IMG}/doppelzimmer.jpg`,   alt: 'Doppelzimmer mit Fenster' },
-      { url: `${IMG}/doppelzimmer-2.jpg`, alt: 'Doppelzimmer mit Garderobe' },
-      { url: `${IMG}/bad.jpg`,            alt: 'Badezimmer mit Dusche' },
+      { url: `${IMG}/doppelzimmer.jpg`,   alt: msg('Doppelzimmer mit Fenster') },
+      { url: `${IMG}/doppelzimmer-2.jpg`, alt: msg('Doppelzimmer mit Garderobe') },
+      { url: `${IMG}/bad.jpg`,            alt: msg('Badezimmer mit Dusche') },
     ],
   },
   {
     key: 'familie',
-    name: 'Familienzimmer',
-    text: 'Zwei Zimmer mit Verbindungstür, genug Platz und Privatsphäre für Familien oder kleine Teams, die zusammen reisen.',
+    name: msg('Familienzimmer'),
+    text: msg('Zwei Zimmer mit Verbindungstür, genug Platz und Privatsphäre für Familien oder kleine Teams, die zusammen reisen.'),
     images: [
-      { url: `${IMG}/familienzimmer.jpg`, alt: 'Familienzimmer mit Verbindungstür' },
-      { url: `${IMG}/zimmer-hell.jpg`,    alt: 'Zimmer mit Sitzecke' },
-      { url: `${IMG}/kueche.jpg`,         alt: 'Gemeinschaftsküche' },
+      { url: `${IMG}/familienzimmer.jpg`, alt: msg('Familienzimmer mit Verbindungstür') },
+      { url: `${IMG}/zimmer-hell.jpg`,    alt: msg('Zimmer mit Sitzecke') },
+      { url: `${IMG}/kueche.jpg`,         alt: msg('Gemeinschaftsküche') },
     ],
   },
   {
     key: 'barrierefrei',
-    name: 'Barrierefrei',
-    text: 'Rollstuhlgängige Zimmer mit schwellenlosem Zugang und barrierefreiem Badezimmer mit Haltegriffen und Duschsitz.',
+    name: msg('Barrierefrei'),
+    text: msg('Rollstuhlgängige Zimmer mit schwellenlosem Zugang und barrierefreiem Badezimmer mit Haltegriffen und Duschsitz.'),
     images: [
-      { url: `${IMG}/zimmer-barrierefrei.jpg`, alt: 'Barrierefreies Zimmer' },
-      { url: `${IMG}/bad-barrierefrei.jpg`,    alt: 'Barrierefreies Badezimmer' },
+      { url: `${IMG}/zimmer-barrierefrei.jpg`, alt: msg('Barrierefreies Zimmer') },
+      { url: `${IMG}/bad-barrierefrei.jpg`,    alt: msg('Barrierefreies Badezimmer') },
     ],
   },
   {
     key: 'gemeinschaft',
-    name: 'Gemeinschaft',
-    text: 'Lounge, voll ausgestattete Gemeinschaftsküche und Schliessfächer, Treffpunkt für Gäste, die länger bleiben oder selbst kochen möchten.',
+    name: msg('Gemeinschaft'),
+    text: msg('Lounge, voll ausgestattete Gemeinschaftsküche und Schliessfächer, Treffpunkt für Gäste, die länger bleiben oder selbst kochen möchten.'),
     images: [
-      { url: `${IMG}/lounge.jpg`,          alt: 'Lounge' },
-      { url: `${IMG}/kueche.jpg`,          alt: 'Gemeinschaftsküche' },
-      { url: `${IMG}/lounge-kueche.jpg`,   alt: 'Essbereich' },
-      { url: `${IMG}/kochnische.jpg`,      alt: 'Kochnische' },
-      { url: `${IMG}/schliessfaecher.jpg`, alt: 'Schliessfächer' },
-      { url: `${IMG}/signaletik.jpg`,      alt: "N's Hotel Signaletik" },
+      { url: `${IMG}/lounge.jpg`,          alt: msg('Lounge') },
+      { url: `${IMG}/kueche.jpg`,          alt: msg('Gemeinschaftsküche') },
+      { url: `${IMG}/lounge-kueche.jpg`,   alt: msg('Essbereich') },
+      { url: `${IMG}/kochnische.jpg`,      alt: msg('Kochnische') },
+      { url: `${IMG}/schliessfaecher.jpg`, alt: msg('Schliessfächer') },
+      { url: `${IMG}/signaletik.jpg`,      alt: msg("N's Hotel Signaletik") },
     ],
   },
 ];
 
 const PANORAMAS = [
-  { id: '01', label: 'Eingang',                lon: 100 },
-  { id: '06', label: 'Schlafbereich',          lon: 250 },
-  { id: '10', label: 'Fenster & Arbeitsplatz', lon: 65 },
-  { id: '08', label: 'Bett & Garderobe',       lon: 70 },
-  { id: '04', label: 'Dusche',                 lon: 145 },
-  { id: '05', label: 'Lavabo',                 lon: 160 },
+  { id: '01', label: msg('Eingang'),                lon: 100 },
+  { id: '06', label: msg('Schlafbereich'),          lon: 250 },
+  { id: '10', label: msg('Fenster & Arbeitsplatz'), lon: 65 },
+  { id: '08', label: msg('Bett & Garderobe'),       lon: 70 },
+  { id: '04', label: msg('Dusche'),                 lon: 145 },
+  { id: '05', label: msg('Lavabo'),                 lon: 160 },
 ];
 
 const fadeUp = {
@@ -104,6 +105,7 @@ const fadeUp = {
 };
 
 export default function NsHotelPage() {
+  const { tr } = useTranslation();
   const { arrival, departure } = getBookingDates();
   const [roomKey, setRoomKey] = useState(ROOMS[0].key);
   const [pano, setPano] = useState(PANORAMAS[0].id);
@@ -117,11 +119,11 @@ export default function NsHotelPage() {
   return (
     <div className="bg-white text-gray-900">
       <Helmet>
-        <title>N's Hotel Kerzers – Boutique Hotel | Hans Amonn AG</title>
-        <meta name="description" content="Modernes Boutique-Hotel in Kerzers mit Self Check-in. Ideal für Geschäftsreisen und Kurzaufenthalte." />
+        <title>{`${tr("N's Hotel Kerzers – Boutique Hotel")} | Hans Amonn AG`}</title>
+        <meta name="description" content={tr('Modernes Boutique-Hotel in Kerzers mit Self Check-in. Ideal für Geschäftsreisen und Kurzaufenthalte.')} />
         <meta property="og:type" content="website" />
-        <meta property="og:title" content="N's Hotel Kerzers – Boutique Hotel | Hans Amonn AG" />
-        <meta property="og:description" content="Modernes Boutique-Hotel in Kerzers mit Self Check-in. Ideal für Geschäftsreisen und Kurzaufenthalte." />
+        <meta property="og:title" content={`${tr("N's Hotel Kerzers – Boutique Hotel")} | Hans Amonn AG`} />
+        <meta property="og:description" content={tr('Modernes Boutique-Hotel in Kerzers mit Self Check-in. Ideal für Geschäftsreisen und Kurzaufenthalte.')} />
         <meta property="og:image" content="https://www.hansamonn.ch/images/ns-hotel/aussen.jpg" />
         <meta property="og:url" content="https://www.hansamonn.ch/ns-hotel" />
         <meta property="og:site_name" content="Hans Amonn AG" />
@@ -152,8 +154,7 @@ export default function NsHotelPage() {
               N&apos;s Hotel
             </h1>
             <p className="text-lg md:text-xl text-white/80 max-w-2xl leading-relaxed mb-9">
-              Modernes Boutique-Hotel mit Self Check-in, für Geschäftsreisen,
-              Kurzaufenthalte und alle, die unkompliziert übernachten möchten.
+              {tr('Modernes Boutique-Hotel mit Self Check-in, für Geschäftsreisen, Kurzaufenthalte und alle, die unkompliziert übernachten möchten.')}
             </p>
             <div className="flex flex-wrap gap-3">
               <a
@@ -162,7 +163,7 @@ export default function NsHotelPage() {
                 rel="noreferrer"
                 className="inline-flex items-center gap-2 px-7 py-3.5 bg-white text-gray-900 font-semibold text-sm hover:bg-gray-100 transition-colors"
               >
-                <CalendarDays size={16} /> Direkt buchen
+                <CalendarDays size={16} /> {tr('Direkt buchen')}
               </a>
               <a href="https://www.booking.com/Share-WIWuII" target="_blank" rel="noreferrer"
                 className="px-6 py-3.5 border border-white/40 text-white font-semibold text-sm hover:bg-white/10 transition-colors">
@@ -174,7 +175,7 @@ export default function NsHotelPage() {
               </a>
             </div>
             <p className="mt-4 text-xs text-white/60">
-              Preise pro Zimmer und Nacht in CHF, zuzüglich Aufenthaltstaxe des Kantons Freiburg.
+              {tr('Preise pro Zimmer und Nacht in CHF, zuzüglich Aufenthaltstaxe des Kantons Freiburg.')}
             </p>
           </motion.div>
         </div>
@@ -188,8 +189,8 @@ export default function NsHotelPage() {
               <div key={label} className="flex items-center gap-4 py-7 px-4 md:px-8">
                 <Icon size={22} style={{ color: BRAND }} className="shrink-0" />
                 <div>
-                  <div className="font-display text-base md:text-lg font-semibold leading-tight">{label}</div>
-                  <div className="text-xs text-gray-500 mt-1">{sub}</div>
+                  <div className="font-display text-base md:text-lg font-semibold leading-tight">{tr(label)}</div>
+                  <div className="text-xs text-gray-500 mt-1">{tr(sub)}</div>
                 </div>
               </div>
             ))}
@@ -201,33 +202,31 @@ export default function NsHotelPage() {
       <section className="container mx-auto px-6 py-24">
         <div className="grid gap-12 lg:grid-cols-12 items-center">
           <motion.div {...fadeUp} className="lg:col-span-5">
-            <p className="eyebrow mb-3">Ihr Aufenthalt</p>
+            <p className="eyebrow mb-3">{tr('Ihr Aufenthalt')}</p>
             <h2 className="display-heading text-3xl md:text-4xl mb-6">
-              Ankommen, <br />einchecken, wohlfühlen
+              {tr('Ankommen,')} <br />{tr('einchecken, wohlfühlen')}
             </h2>
             <p className="text-gray-600 leading-relaxed mb-5">
-              Das N&apos;s Hotel ist ideal für Gäste, Touristen und Business-Trips.
-              Buchungen können direkt über unsere eigene Plattform oder alternativ
-              über Booking und Airbnb erfolgen.
+              {tr("Das N's Hotel ist ideal für Gäste, Touristen und Business-Trips. Buchungen können direkt über unsere eigene Plattform oder alternativ über Booking und Airbnb erfolgen.")}
             </p>
             <p className="text-gray-600 leading-relaxed mb-8">
-              Für direkte Anfragen kann das Formular ebenfalls verwendet werden.
+              {tr('Für direkte Anfragen kann das Formular ebenfalls verwendet werden.')}
             </p>
             <Link
               to="/immobilien/anfrage"
               className="inline-flex items-center gap-2 font-semibold text-sm hover:gap-3 transition-all"
               style={{ color: BRAND }}
             >
-              Direkt anfragen <ArrowRight size={15} />
+              {tr('Direkt anfragen')} <ArrowRight size={15} />
             </Link>
           </motion.div>
 
           <motion.div {...fadeUp} className="lg:col-span-7 grid grid-cols-6 grid-rows-2 gap-3 h-[420px] md:h-[520px]">
             {[
-              { url: `${IMG}/lounge.jpg`,        alt: 'Lounge',            cls: 'col-span-4 row-span-1' },
-              { url: `${IMG}/detail-blumen.jpg`, alt: 'Essbereich',        cls: 'col-span-2 row-span-2' },
-              { url: `${IMG}/schliessfaecher.jpg`, alt: 'Self-Check-in Schliessfächer', cls: 'col-span-2 row-span-1' },
-              { url: `${IMG}/kochnische.jpg`,    alt: 'Kochnische',        cls: 'col-span-2 row-span-1' },
+              { url: `${IMG}/lounge.jpg`,        alt: tr('Lounge'),            cls: 'col-span-4 row-span-1' },
+              { url: `${IMG}/detail-blumen.jpg`, alt: tr('Essbereich'),        cls: 'col-span-2 row-span-2' },
+              { url: `${IMG}/schliessfaecher.jpg`, alt: tr('Self-Check-in Schliessfächer'), cls: 'col-span-2 row-span-1' },
+              { url: `${IMG}/kochnische.jpg`,    alt: tr('Kochnische'),        cls: 'col-span-2 row-span-1' },
             ].map((img, i, arr) => (
               <button
                 key={img.url}
@@ -248,8 +247,8 @@ export default function NsHotelPage() {
         <div className="container mx-auto px-6">
           <motion.div {...fadeUp} className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-10">
             <div>
-              <p className="eyebrow mb-3">Zimmer & Räume</p>
-              <h2 className="display-heading text-3xl md:text-4xl">Für jeden Aufenthalt</h2>
+              <p className="eyebrow mb-3">{tr('Zimmer & Räume')}</p>
+              <h2 className="display-heading text-3xl md:text-4xl">{tr('Für jeden Aufenthalt')}</h2>
             </div>
             <div className="flex flex-wrap gap-2" role="tablist">
               {ROOMS.map((r) => (
@@ -265,7 +264,7 @@ export default function NsHotelPage() {
                   }`}
                   style={r.key === roomKey ? { backgroundColor: BRAND } : undefined}
                 >
-                  {r.name}
+                  {tr(r.name)}
                 </button>
               ))}
             </div>
@@ -282,28 +281,28 @@ export default function NsHotelPage() {
             >
               <button
                 type="button"
-                onClick={() => setLightbox({ images: room.images, index: 0 })}
+                onClick={() => setLightbox({ images: room.images.map((img) => ({ ...img, alt: tr(img.alt) })), index: 0 })}
                 className="lg:col-span-8 relative overflow-hidden group bg-gray-200 aspect-[3/2]"
               >
-                <img src={room.images[0].url} alt={room.images[0].alt}
+                <img src={room.images[0].url} alt={tr(room.images[0].alt)}
                   className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
                 <span className="absolute top-4 right-4 inline-flex items-center gap-1.5 bg-white/90 px-3 py-1.5 text-xs font-semibold text-gray-800">
-                  <Expand size={13} /> {room.images.length} Bilder
+                  <Expand size={13} /> {tr('{count} Bilder', { count: room.images.length })}
                 </span>
               </button>
 
               <div className="lg:col-span-4 flex flex-col">
-                <h3 className="font-display text-3xl font-semibold mb-3">{room.name}</h3>
-                <p className="text-gray-600 leading-relaxed mb-6">{room.text}</p>
+                <h3 className="font-display text-3xl font-semibold mb-3">{tr(room.name)}</h3>
+                <p className="text-gray-600 leading-relaxed mb-6">{tr(room.text)}</p>
                 <div className="grid grid-cols-2 gap-3 mt-auto">
                   {room.images.slice(1, 5).map((img, i) => (
                     <button
                       key={img.url + i}
                       type="button"
-                      onClick={() => setLightbox({ images: room.images, index: i + 1 })}
+                      onClick={() => setLightbox({ images: room.images.map((im) => ({ ...im, alt: tr(im.alt) })), index: i + 1 })}
                       className="relative overflow-hidden group bg-gray-200 aspect-[3/2]"
                     >
-                      <img src={img.url} alt={img.alt} loading="lazy"
+                      <img src={img.url} alt={tr(img.alt)} loading="lazy"
                         className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
                     </button>
                   ))}
@@ -320,15 +319,14 @@ export default function NsHotelPage() {
           <motion.div {...fadeUp} className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-10">
             <div>
               <p className="text-[11px] font-semibold tracking-hairline text-white/60 uppercase mb-3 inline-flex items-center gap-2">
-                <Rotate3d size={14} /> 360° Rundgang
+                <Rotate3d size={14} /> {tr('360° Rundgang')}
               </p>
               <h2 className="font-display text-3xl md:text-4xl font-semibold leading-tight">
-                Das Musterzimmer
+                {tr('Das Musterzimmer')}
               </h2>
             </div>
             <p className="text-white/60 max-w-md leading-relaxed">
-              Schauen Sie sich um, bevor Sie buchen: Ziehen Sie mit der Maus oder
-              dem Finger, um sich im Zimmer zu drehen.
+              {tr('Schauen Sie sich um, bevor Sie buchen: Ziehen Sie mit der Maus oder dem Finger, um sich im Zimmer zu drehen.')}
             </p>
           </motion.div>
 
@@ -338,7 +336,7 @@ export default function NsHotelPage() {
               src={`${IMG}/360/${currentPano.id}.jpg`}
               initialLon={currentPano.lon}
               fallback={`${IMG}/360/${currentPano.id}-thumb.jpg`}
-              alt={`360° Ansicht Musterzimmer – ${currentPano.label}`}
+              alt={tr('360° Ansicht Musterzimmer – {label}', { label: tr(currentPano.label) })}
             />
           </div>
 
@@ -354,7 +352,7 @@ export default function NsHotelPage() {
               >
                 <img src={`${IMG}/360/${p.id}-thumb.jpg`} alt="" loading="lazy" className="w-full h-full object-cover" />
                 <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-2 pt-4 pb-1.5 text-left text-[11px] font-semibold tracking-wide">
-                  {p.label}
+                  {tr(p.label)}
                 </span>
               </button>
             ))}
@@ -369,17 +367,16 @@ export default function NsHotelPage() {
       <section className="py-24">
         <div className="container mx-auto px-6">
           <motion.div {...fadeUp} className="max-w-2xl mb-10">
-            <p className="eyebrow mb-3">Von oben</p>
+            <p className="eyebrow mb-3">{tr('Von oben')}</p>
             <h2 className="display-heading text-3xl md:text-4xl mb-4">Allmendstrasse 12 + 14</h2>
             <p className="text-gray-600 leading-relaxed">
-              Ruhig gelegen in Kerzers, direkt an der Bahnlinie Bern–Neuchâtel,
-              mit begrünten Dächern, Garten und eigenen Parkplätzen.
+              {tr('Ruhig gelegen in Kerzers, direkt an der Bahnlinie Bern–Neuchâtel, mit begrünten Dächern, Garten und eigenen Parkplätzen.')}
             </p>
           </motion.div>
           <div className="grid md:grid-cols-2 gap-3">
             {[
-              { url: `${IMG}/drohne-2.jpg`, alt: "Luftaufnahme N's Hotel Kerzers" },
-              { url: `${IMG}/drohne-1.jpg`, alt: "Luftaufnahme Allmendstrasse Kerzers" },
+              { url: `${IMG}/drohne-2.jpg`, alt: tr("Luftaufnahme N's Hotel Kerzers") },
+              { url: `${IMG}/drohne-1.jpg`, alt: tr("Luftaufnahme Allmendstrasse Kerzers") },
             ].map((img, i, arr) => (
               <motion.button
                 key={img.url}
@@ -403,17 +400,17 @@ export default function NsHotelPage() {
             <div className="lg:col-span-5">
               <MessageSquare style={{ color: BRAND }} size={30} className="mb-5" />
               <h3 className="display-heading text-3xl md:text-4xl mb-4">
-                Fragen oder Probleme?
+                {tr('Fragen oder Probleme?')}
               </h3>
               <p className="text-gray-600 leading-relaxed">
-                Kontaktieren Sie uns, wir helfen gerne weiter, auch kurzfristig.
+                {tr('Kontaktieren Sie uns, wir helfen gerne weiter, auch kurzfristig.')}
               </p>
             </div>
             <div className="lg:col-span-7 grid sm:grid-cols-2 gap-3">
               {[
-                { href: 'tel:+41319518554', Icon: Phone, label: 'Telefon', value: '+41 31 951 85 54' },
+                { href: 'tel:+41319518554', Icon: Phone, label: msg('Telefon'), value: '+41 31 951 85 54' },
                 { href: 'https://wa.me/41319518553', Icon: MessageCircle, label: 'WhatsApp', value: '+41 31 951 85 53', external: true },
-                { href: 'mailto:info@ns-hotel.ch', Icon: Mail, label: 'E-Mail', value: 'info@ns-hotel.ch' },
+                { href: 'mailto:info@ns-hotel.ch', Icon: Mail, label: msg('E-Mail'), value: 'info@ns-hotel.ch' },
                 { href: 'sms:+41775350668', Icon: MessageSquare, label: 'SMS', value: '+41 77 535 06 68' },
               ].map(({ href, Icon, label, value, external }) => (
                 <a
@@ -424,7 +421,7 @@ export default function NsHotelPage() {
                 >
                   <Icon style={{ color: BRAND }} className="shrink-0" size={24} />
                   <div>
-                    <div className="text-sm text-gray-600">{label}</div>
+                    <div className="text-sm text-gray-600">{tr(label)}</div>
                     <div className="text-base font-semibold" style={{ color: BRAND }}>{value}</div>
                   </div>
                 </a>

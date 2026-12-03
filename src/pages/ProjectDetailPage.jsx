@@ -12,9 +12,11 @@ import { Button } from '@/components/ui/button';
 import PageHero from '@/components/PageHero';
 import Model3DSection, { PROJECT_MODELS } from '@/components/Model3DSection';
 import { metaDescription } from '@/lib/seo';
+import { useTranslation } from '@/i18n';
 
 const ProjectDetailPage = () => {
   const { id } = useParams();
+  const { tr } = useTranslation();
   const navigate = useNavigate();
   // Looked up during render, so the page never flashes "not found" first (scrolling is done by the router)
   const project = useMemo(() => getProjectById(id), [id]);
@@ -33,7 +35,7 @@ const ProjectDetailPage = () => {
   };
 
   if (!project) {
-    return <div className="text-center py-24 text-gray-600">Projekt nicht gefunden.</div>;
+    return <div className="text-center py-24 text-gray-600">{tr('Projekt nicht gefunden.')}</div>;
   }
 
   // The top gallery shows the first three photos — only list the rest below
@@ -43,8 +45,8 @@ const ProjectDetailPage = () => {
   return (
     <>
       <Helmet>
-        <title>{project.title} - Hans Amonn AG</title>
-        <meta name="description" content={metaDescription(project.description)} />
+        <title>{`${tr(project.title)} - Hans Amonn AG`}</title>
+        <meta name="description" content={metaDescription(tr(project.description))} />
       </Helmet>
 
       <motion.div
@@ -54,9 +56,9 @@ const ProjectDetailPage = () => {
       >
         <PageHero
           size="sm"
-          back={{ to: '/projekte', label: 'Zurück zu den Projekten' }}
-          eyebrow={[categories.find((c) => c.id === project.category)?.label, project.location, project.year].filter(Boolean).join(' · ')}
-          title={<span className="break-words hyphens-auto">{project.title}</span>}
+          back={{ to: '/projekte', label: tr('Zurück zu den Projekten') }}
+          eyebrow={[tr(categories.find((c) => c.id === project.category)?.label), project.location, project.year].filter(Boolean).join(' · ')}
+          title={<span className="break-words hyphens-auto">{tr(project.title)}</span>}
         />
 
         <div className="bg-white">

@@ -680,7 +680,7 @@ const ApartmentDetailPage = () => {
       doc.setTextColor(17, 24, 39);
       doc.setFontSize(22);
       doc.setFont('helvetica', 'bold');
-      const titleLines = doc.splitTextToSize(apt.title, contentW);
+      const titleLines = doc.splitTextToSize(tr(apt.title), contentW);
       doc.text(titleLines, margin, y);
       y += titleLines.length * 9;
 
@@ -689,11 +689,11 @@ const ApartmentDetailPage = () => {
       doc.setFont('helvetica', 'normal');
       doc.setTextColor(107, 114, 128);
       if (apt.subtitle) {
-        const subLines = doc.splitTextToSize(apt.subtitle, contentW);
+        const subLines = doc.splitTextToSize(tr(apt.subtitle), contentW);
         doc.text(subLines, margin, y);
         y += subLines.length * 6;
       }
-      if (apt.location) { doc.text(`Standort: ${apt.location}`, margin, y); line(6); }
+      if (apt.location) { doc.text(tr('Standort: {location}', { location: apt.location }), margin, y); line(6); }
 
       // Divider
       line(3);
@@ -703,10 +703,10 @@ const ApartmentDetailPage = () => {
 
       // Key stats
       const stats = [];
-      if (apt.price)         stats.push({ label: 'Preis', value: `${apt.currency ?? 'CHF'} ${apt.price?.toLocaleString('de-CH')}${apt.type === 'apartment' ? ' / Mt.' : apt.type === 'hotel' ? ' / Nacht' : ''}` });
-      if (apt.rooms)         stats.push({ label: 'Zimmer', value: String(apt.rooms) });
-      if (apt.size)          stats.push({ label: 'Fläche', value: `${apt.size} m²` });
-      if (apt.availableFrom) stats.push({ label: 'Verfügbar ab', value: new Date(apt.availableFrom).toLocaleDateString('de-CH') });
+      if (apt.price)         stats.push({ label: tr('Preis'), value: `${apt.currency ?? 'CHF'} ${apt.price?.toLocaleString('de-CH')}${apt.type === 'apartment' ? ` ${tr('/ Mt.')}` : apt.type === 'hotel' ? ` ${tr('/ Nacht')}` : ''}` });
+      if (apt.rooms)         stats.push({ label: tr('Zimmer'), value: String(apt.rooms) });
+      if (apt.size)          stats.push({ label: tr('Fläche'), value: `${apt.size} m²` });
+      if (apt.availableFrom) stats.push({ label: tr('Verfügbar ab'), value: new Date(apt.availableFrom).toLocaleDateString('de-CH') });
 
       if (stats.length) {
         checkPage(20);
@@ -733,12 +733,12 @@ const ApartmentDetailPage = () => {
         doc.setFontSize(12);
         doc.setFont('helvetica', 'bold');
         doc.setTextColor(17, 24, 39);
-        doc.text('Beschreibung', margin, y);
+        doc.text(tr('Beschreibung'), margin, y);
         line(7);
         doc.setFontSize(10);
         doc.setFont('helvetica', 'normal');
         doc.setTextColor(55, 65, 81);
-        const descLines = doc.splitTextToSize(apt.description, contentW);
+        const descLines = doc.splitTextToSize(tr(apt.description), contentW);
         descLines.forEach((dl) => { checkPage(6); doc.text(dl, margin, y); line(5.5); });
         line(2);
       }
@@ -749,7 +749,7 @@ const ApartmentDetailPage = () => {
         doc.setFontSize(12);
         doc.setFont('helvetica', 'bold');
         doc.setTextColor(17, 24, 39);
-        doc.text('Ausstattung', margin, y);
+        doc.text(tr('Ausstattung'), margin, y);
         line(7);
         const cols = 2;
         const fColW = contentW / cols;
@@ -764,7 +764,7 @@ const ApartmentDetailPage = () => {
           doc.setFontSize(10);
           doc.setFont('helvetica', 'normal');
           doc.setTextColor(55, 65, 81);
-          doc.text(f, fx + 6, fy);
+          doc.text(tr(f), fx + 6, fy);
         });
         y += Math.ceil(apt.features.length / cols) * 7 + 4;
       }
@@ -777,14 +777,14 @@ const ApartmentDetailPage = () => {
       doc.setFontSize(12);
       doc.setFont('helvetica', 'bold');
       doc.setTextColor(17, 24, 39);
-      doc.text('Kontakt', margin, y);
+      doc.text(tr('Kontakt'), margin, y);
       line(7);
       doc.setFontSize(10);
       doc.setFont('helvetica', 'normal');
       doc.setTextColor(55, 65, 81);
       doc.text('Hans Amonn AG', margin, y); line(5.5);
-      doc.text(`Tel: ${apt.contact?.phone ?? '+41 (0)31 951 85 54'}`, margin, y); line(5.5);
-      doc.text(`E-Mail: ${apt.contact?.email ?? 'office@reto-amonn.ch'}`, margin, y);
+      doc.text(tr('Tel: {phone}', { phone: apt.contact?.phone ?? '+41 (0)31 951 85 54' }), margin, y); line(5.5);
+      doc.text(tr('E-Mail: {email}', { email: apt.contact?.email ?? 'office@reto-amonn.ch' }), margin, y);
 
       // Page footers
       const pages = doc.getNumberOfPages();
@@ -794,7 +794,7 @@ const ApartmentDetailPage = () => {
         doc.setFont('helvetica', 'normal');
         doc.setTextColor(156, 163, 175);
         doc.text(
-          `AMONN IMMOBILIEN · Hans Amonn AG · ${getSetting('email')} · ${getSetting('phone')} · Seite ${p} / ${pages}`,
+          `AMONN IMMOBILIEN · Hans Amonn AG · ${getSetting('email')} · ${getSetting('phone')} · ${tr('Seite {page} / {pages}', { page: p, pages })}`,
           margin, 291,
         );
       }
@@ -808,8 +808,8 @@ const ApartmentDetailPage = () => {
   };
 
   // Long addresses make the title too long for search results; then the name alone is enough
-  const fullTitle = `${apt.title} – ${apt.location} | Hans Amonn AG`;
-  const pageTitle = fullTitle.length <= 65 ? fullTitle : `${apt.title} | Hans Amonn AG`;
+  const fullTitle = `${tr(apt.title)} – ${apt.location} | Hans Amonn AG`;
+  const pageTitle = fullTitle.length <= 65 ? fullTitle : `${tr(apt.title)} | Hans Amonn AG`;
   const pageUrl   = `https://www.hansamonn.ch/immobilien/${apt.slug}`;
 
   const schemaType = apt.type === 'hotel' ? 'LodgingBusiness'
@@ -863,16 +863,16 @@ const ApartmentDetailPage = () => {
     <>
       <Helmet>
         <title>{pageTitle}</title>
-        <meta name="description" content={metaDescription(apt.description)} />
+        <meta name="description" content={metaDescription(tr(apt.description))} />
         <meta property="og:type" content="website" />
-        <meta property="og:title" content={`${apt.title} – Hans Amonn AG`} />
-        <meta property="og:description" content={apt.description?.slice(0, 160)} />
+        <meta property="og:title" content={`${tr(apt.title)} – Hans Amonn AG`} />
+        <meta property="og:description" content={tr(apt.description)?.slice(0, 160)} />
         <meta property="og:image" content={new URL(apt.images?.[0]?.url || apt.titleImage || '/images/kerzers/titel.jpg', 'https://www.hansamonn.ch').href} />
         <meta property="og:url" content={pageUrl} />
         <meta property="og:site_name" content="Hans Amonn AG" />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content={`${apt.title} – Hans Amonn AG`} />
-        <meta name="twitter:description" content={apt.description?.slice(0, 160)} />
+        <meta name="twitter:title" content={`${tr(apt.title)} – Hans Amonn AG`} />
+        <meta name="twitter:description" content={tr(apt.description)?.slice(0, 160)} />
         <meta name="twitter:image" content={apt.images?.[0]?.url || apt.titleImage || ''} />
       </Helmet>
       <StructuredData data={structuredData} />
@@ -889,18 +889,18 @@ const ApartmentDetailPage = () => {
       {(() => {
         const breadcrumbCategory =
           apt.type === 'project'
-            ? { label: 'Ferienhaus', href: '/immobilien' }
+            ? { label: tr('Ferienhaus'), href: '/immobilien' }
             : apt.type === 'hotel'
-            ? { label: 'Hotel', href: '/immobilien' }
+            ? { label: tr('Hotel'), href: '/immobilien' }
             : apt.type === 'long-stay'
-            ? { label: 'Langzeitmiete', href: '/immobilien/long-stay' }
-            : { label: 'Vermietung', href: '/immobilien/vermietung' };
+            ? { label: tr('Langzeitmiete'), href: '/immobilien/long-stay' }
+            : { label: tr('Vermietung'), href: '/immobilien/vermietung' };
 
         const items = [
-          { label: 'Home', href: '/' },
-          { label: 'Immobilien', href: '/immobilien' },
+          { label: tr('Home'), href: '/' },
+          { label: tr('Immobilien'), href: '/immobilien' },
           { label: breadcrumbCategory.label, href: breadcrumbCategory.href },
-          { label: apt.title },
+          { label: tr(apt.title) },
         ];
 
         return (
@@ -927,7 +927,7 @@ const ApartmentDetailPage = () => {
             className="inline-flex items-center gap-2 text-sm font-medium text-gray-600 hover:text-[#1F497D] border border-gray-200 hover:border-gray-400 bg-white hover:bg-gray-50 px-3 py-1.5 transition-colors"
           >
             <Download size={14} />
-            Exposé herunterladen
+            {tr('Exposé herunterladen')}
           </button>
         </div>
       </div>
@@ -937,7 +937,7 @@ const ApartmentDetailPage = () => {
         <div className="relative h-72 md:h-[460px] overflow-hidden bg-[#0D1B2B]">
           <img
             src={apt.images[0].url}
-            alt={apt.images[0].alt}
+            alt={tr(apt.images[0].alt)}
             className="w-full h-full object-cover"
             loading="eager"
             decoding="async"
@@ -946,7 +946,7 @@ const ApartmentDetailPage = () => {
           <div className="absolute bottom-0 left-0 right-0 p-6 md:p-8 text-white">
             <div className="container mx-auto max-w-6xl">
               <TypeBadge type={apt.type} t={t} />
-              <h1 className="font-display text-3xl md:text-5xl font-semibold leading-[1.04] mt-4 mb-3">{apt.title}</h1>
+              <h1 className="font-display text-3xl md:text-5xl font-semibold leading-[1.04] mt-4 mb-3">{tr(apt.title)}</h1>
               <p className="text-white/80 flex items-center gap-2 text-sm">
                 <MapPin size={14} />
                 {apt.location}
@@ -970,7 +970,7 @@ const ApartmentDetailPage = () => {
                     <RentalImage src={img.url} alt={tr(img.alt)} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                     {i === 3 && apt.images.length > 5 && (
                       <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-                        <span className="text-white font-semibold text-sm">+{apt.images.length - 5} Fotos</span>
+                        <span className="text-white font-semibold text-sm">{tr('+{count} Fotos', { count: apt.images.length - 5 })}</span>
                       </div>
                     )}
                   </div>
@@ -1023,7 +1023,7 @@ const ApartmentDetailPage = () => {
                 <h2 className="font-display text-2xl font-semibold leading-tight text-[#121D2B] mb-3">
                   {t('vermietung.detail.description')}
                 </h2>
-                <p className="text-gray-600 leading-relaxed whitespace-pre-line">{apt.description}</p>
+                <p className="text-gray-600 leading-relaxed whitespace-pre-line">{tr(apt.description)}</p>
               </div>
             )}
 
@@ -1041,12 +1041,12 @@ const ApartmentDetailPage = () => {
                   {apt.longStayRooms.map((room, i) => (
                     <div key={i} className={`flex items-center justify-between px-4 py-3 text-sm bg-gray-50`}>
                       <span className="font-medium text-gray-800">
-                        {room.label}
+                        {tr(room.label)}
                         {room.size && <span className="text-gray-400 font-normal ml-1">{room.size} m²</span>}
                       </span>
                       <span className={`font-bold ${room.isAddon ? 'text-gray-500' : 'text-gray-700'}`}>
-                        {room.isFrom && <span className="font-normal text-xs mr-1">ab</span>}
-                        CHF {room.price}<span className="text-xs font-normal">/Mt.</span>
+                        {room.isFrom && <span className="font-normal text-xs mr-1">{tr('ab')}</span>}
+                        CHF {room.price}<span className="text-xs font-normal">{tr('/Mt.')}</span>
                       </span>
                     </div>
                   ))}
@@ -1056,7 +1056,7 @@ const ApartmentDetailPage = () => {
                     {apt.includes.map((inc) => (
                       <span key={inc} className="flex items-center gap-1 bg-gray-50 text-gray-600 text-xs px-2.5 py-1 border border-gray-200">
                         <CheckCircle2 size={10} />
-                        {inc}
+                        {tr(inc)}
                       </span>
                     ))}
                   </div>
@@ -1074,7 +1074,7 @@ const ApartmentDetailPage = () => {
                   {apt.features.map((f) => (
                     <div key={f} className="flex items-center gap-2 text-sm text-gray-700 bg-gray-50 px-3 py-2.5">
                       <CheckCircle2 size={14} className="flex-shrink-0" style={{ color: 'var(--brand-color, #1F497D)' }} />
-                      {f}
+                      {tr(f)}
                     </div>
                   ))}
                 </div>
@@ -1087,7 +1087,7 @@ const ApartmentDetailPage = () => {
             {/* Availability calendar (main content — shown for all types when icalUrl set) */}
             {apt.icalUrl && (
               <div>
-                <h2 className="font-display text-2xl font-semibold leading-tight text-[#121D2B] mb-3">Verfügbarkeit</h2>
+                <h2 className="font-display text-2xl font-semibold leading-tight text-[#121D2B] mb-3">{tr('Verfügbarkeit')}</h2>
                 <AvailabilityCalendar
                   icalUrls={[apt.icalUrl, apt.icalUrl2, apt.icalUrl3].filter(Boolean)}
                 />
@@ -1097,15 +1097,15 @@ const ApartmentDetailPage = () => {
             {/* Location map */}
             {apt.lat && apt.lng && (
               <div>
-                <h2 className="font-display text-2xl font-semibold leading-tight text-[#121D2B] mb-2">Lage & Standort</h2>
+                <h2 className="font-display text-2xl font-semibold leading-tight text-[#121D2B] mb-2">{tr('Lage & Standort')}</h2>
                 <p className="flex items-center gap-1.5 text-sm text-gray-500 mb-3">
                   <MapPin size={13} />
                   {apt.location}
                 </p>
                 {/* Street address known → building level; otherwise only the village */}
-                <LocationMap lat={apt.lat} lng={apt.lng} label={apt.title} zoom={/strasse|weg|platz|gasse/i.test(apt.location || '') ? 16 : 13} height={320} />
+                <LocationMap lat={apt.lat} lng={apt.lng} label={tr(apt.title)} zoom={/strasse|weg|platz|gasse/i.test(apt.location || '') ? 16 : 13} height={320} />
                 {!/strasse|weg|platz|gasse/i.test(apt.location || '') && (
-                  <p className="mt-2 text-sm text-gray-600">Ungefähre Lage. Die genaue Adresse erhalten Sie mit der Bestätigung.</p>
+                  <p className="mt-2 text-sm text-gray-600">{tr('Ungefähre Lage. Die genaue Adresse erhalten Sie mit der Bestätigung.')}</p>
                 )}
                 <a
                   href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(apt.location)}`}
@@ -1115,7 +1115,7 @@ const ApartmentDetailPage = () => {
                   style={{ color: 'var(--brand-color, #1F497D)' }}
                 >
                   <MapPin size={13} />
-                  Route in Google Maps öffnen
+                  {tr('Route in Google Maps öffnen')}
                 </a>
               </div>
             )}
@@ -1132,7 +1132,7 @@ const ApartmentDetailPage = () => {
                     className="text-sm hover:underline"
                     style={{ color: 'var(--brand-color, #1F497D)' }}
                   >
-                    {showForm ? 'Formular ausblenden' : 'Formular öffnen'}
+                    {tr(showForm ? 'Formular ausblenden' : 'Formular öffnen')}
                   </button>
                 </div>
                 {showForm && (
@@ -1175,13 +1175,13 @@ const ApartmentDetailPage = () => {
                 </div>
                 <div className="bg-gray-50 p-5 text-center border border-gray-100">
                   <Wifi size={24} className="mx-auto mb-2" style={{ color: 'var(--brand-color, #1F497D)' }} />
-                  <p className="font-semibold text-gray-800 text-sm">Vollmöbliert</p>
-                  <p className="text-xs text-gray-500 mt-1">Alles vorhanden</p>
+                  <p className="font-semibold text-gray-800 text-sm">{tr('Vollmöbliert')}</p>
+                  <p className="text-xs text-gray-500 mt-1">{tr('Alles vorhanden')}</p>
                 </div>
                 <div className="bg-gray-50 p-5 text-center border border-gray-100">
                   <MapPin size={24} className="mx-auto mb-2" style={{ color: 'var(--brand-color, #1F497D)' }} />
-                  <p className="font-semibold text-gray-800 text-sm">Familien</p>
-                  <p className="text-xs text-gray-500 mt-1">Ideal für Gruppen</p>
+                  <p className="font-semibold text-gray-800 text-sm">{tr('Familien')}</p>
+                  <p className="text-xs text-gray-500 mt-1">{tr('Ideal für Gruppen')}</p>
                 </div>
               </div>
             )}
@@ -1189,7 +1189,7 @@ const ApartmentDetailPage = () => {
             {/* Vorher / Nachher Slider */}
             {apt.beforeImage && apt.afterImage && (
               <div>
-                <h2 className="font-display text-2xl font-semibold leading-tight text-[#121D2B] mb-3">Vorher / Nachher</h2>
+                <h2 className="font-display text-2xl font-semibold leading-tight text-[#121D2B] mb-3">{tr('Vorher / Nachher')}</h2>
                 <BeforeAfterSlider
                   beforeImage={apt.beforeImage}
                   afterImage={apt.afterImage}
@@ -1201,8 +1201,8 @@ const ApartmentDetailPage = () => {
             <details className="group border border-gray-200 bg-white">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-5 [&::-webkit-details-marker]:hidden">
                 <span>
-                  <span className="block font-display text-xl font-semibold text-[#121D2B]">Besichtigung vereinbaren</span>
-                  <span className="block text-sm text-gray-600 mt-0.5">Wunschtermin für eine Besichtigung oder ein Gespräch vorschlagen</span>
+                  <span className="block font-display text-xl font-semibold text-[#121D2B]">{tr('Besichtigung vereinbaren')}</span>
+                  <span className="block text-sm text-gray-600 mt-0.5">{tr('Wunschtermin für eine Besichtigung oder ein Gespräch vorschlagen')}</span>
                 </span>
                 <ChevronDown size={20} className="shrink-0 text-gray-500 transition-transform group-open:rotate-180" aria-hidden="true" />
               </summary>
@@ -1219,16 +1219,16 @@ const ApartmentDetailPage = () => {
               <div id="anfrage" className="scroll-mt-24 border-t border-gray-100 pt-8">
                 <div className="grid lg:grid-cols-2 gap-10 items-start">
                   <div>
-                    <h2 className="display-heading text-2xl md:text-3xl mb-3">Direkt anfragen</h2>
+                    <h2 className="display-heading text-2xl md:text-3xl mb-3">{tr('Direkt anfragen')}</h2>
                     <p className="text-gray-500 text-sm mb-6 leading-relaxed">
-                      {apt.type === 'long-stay'
+                      {tr(apt.type === 'long-stay'
                         ? 'Interesse an einer Unterkunft? Füllen Sie das Formular aus, wir melden uns innerhalb von 24 Stunden.'
-                        : 'Fragen oder Buchungswunsch? Wir melden uns innerhalb von 24 Stunden.'}
+                        : 'Fragen oder Buchungswunsch? Wir melden uns innerhalb von 24 Stunden.')}
                     </p>
                     <div className="space-y-3">
                       {[
-                        { href: `tel:${(apt.contact?.phone ?? '+41319518554').replace(/\s/g, '')}`, icon: Phone, label: 'Telefon', value: apt.contact?.phone ?? '+41 31 951 85 54' },
-                        { href: `mailto:${apt.contact?.email ?? 'office@reto-amonn.ch'}`, icon: Mail, label: 'E-Mail', value: apt.contact?.email ?? 'office@reto-amonn.ch' },
+                        { href: `tel:${(apt.contact?.phone ?? '+41319518554').replace(/\s/g, '')}`, icon: Phone, label: tr('Telefon'), value: apt.contact?.phone ?? '+41 31 951 85 54' },
+                        { href: `mailto:${apt.contact?.email ?? 'office@reto-amonn.ch'}`, icon: Mail, label: tr('E-Mail'), value: apt.contact?.email ?? 'office@reto-amonn.ch' },
                       ].map(({ href, icon: Icon, label, value }) => (
                         <a key={label} href={href}
                           className="flex items-center gap-4 bg-gray-50 border border-gray-100 p-4 hover:bg-gray-100 transition-colors">
@@ -1258,11 +1258,11 @@ const ApartmentDetailPage = () => {
 
           {/* ── Sidebar ── */}
           <div className="order-first lg:order-none lg:col-span-1 space-y-4">
-            {apt.type === 'hotel'      && <HotelSidebar apt={apt} t={t} />}
-            {apt.type === 'long-stay'  && <LongStaySidebar apt={apt} t={t} />}
-            {apt.type === 'project'    && <ProjectSidebar apt={apt} t={t} icalUrl={apt.icalUrl} />}
+            {apt.type === 'hotel'      && <HotelSidebar apt={apt} t={t} tr={tr} />}
+            {apt.type === 'long-stay'  && <LongStaySidebar apt={apt} t={t} tr={tr} />}
+            {apt.type === 'project'    && <ProjectSidebar apt={apt} t={t} tr={tr} icalUrl={apt.icalUrl} />}
             {apt.type === 'apartment'  && (
-              <ApartmentSidebar apt={apt} t={t} showForm={showForm} setShowForm={setShowForm} />
+              <ApartmentSidebar apt={apt} t={t} tr={tr} showForm={showForm} setShowForm={setShowForm} />
             )}
           </div>
 
@@ -1297,7 +1297,7 @@ const ApartmentDetailPage = () => {
             style={{ backgroundColor: 'var(--brand-color, #1F497D)' }}
           >
             <Mail size={16} />
-            Aufenthalt anfragen
+            {tr('Aufenthalt anfragen')}
           </a>
         ) : apt.type === 'long-stay' ? (
           <a
