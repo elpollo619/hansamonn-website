@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Home as House, ChevronRight } from 'lucide-react';
+import { useTranslation } from '@/i18n';
 
 /**
  * Breadcrumbs
@@ -12,10 +13,11 @@ import { Home as House, ChevronRight } from 'lucide-react';
  * (non-clickable, darker weight). All other items are links.
  */
 const Breadcrumbs = ({ items = [] }) => {
+  const { tr } = useTranslation();
   if (!items.length) return null;
 
   return (
-    <nav aria-label="Breadcrumb" className="flex items-center flex-wrap gap-1 text-sm">
+    <nav aria-label={tr('Breadcrumb')} className="flex items-center flex-wrap gap-1 text-sm">
       {items.map((item, index) => {
         const isFirst = index === 0;
         const isLast  = index === items.length - 1;

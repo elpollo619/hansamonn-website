@@ -3,26 +3,27 @@ import { Helmet } from 'react-helmet';
 import { motion } from 'framer-motion';
 import RentCalculator from '@/components/RentCalculator';
 import PageHero from '@/components/PageHero';
+import { useTranslation } from '@/i18n';
 
 const PreisrechnerPage = () => {
+  const { tr } = useTranslation();
   return (
     <>
       <Helmet>
-        <title>Preisrechner | Hans Amonn AG</title>
+        <title>{`${tr('Preisrechner')} | Hans Amonn AG`}</title>
         <meta
           name="description"
-          content="Berechnen Sie unverbindlich Ihren geschätzten Mietpreis für Long Stay, Short Stay oder Wohnungen in Muri bei Bern, Kerzers und Münchenbuchsee."
+          content={tr('Berechnen Sie unverbindlich Ihren geschätzten Mietpreis für Long Stay, Short Stay oder Wohnungen in Muri bei Bern, Kerzers und Münchenbuchsee.')}
         />
       </Helmet>
 
       {/* Hero */}
       <PageHero
-        eyebrow="Vermietung"
-        title="Mietpreis schnell berechnen"
+        eyebrow={tr('Vermietung')}
+        title={tr('Mietpreis schnell berechnen')}
         subtitle={
           <>
-            Wählen Sie Wohnfläche, Standort und Miettyp, Sie erhalten sofort eine unverbindliche
-            Preisorientierung für unsere Angebote in der Region Bern.
+            {tr('Wählen Sie Wohnfläche, Standort und Miettyp, Sie erhalten sofort eine unverbindliche Preisorientierung für unsere Angebote in der Region Bern.')}
           </>
         }
         size="sm"

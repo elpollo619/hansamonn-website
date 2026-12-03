@@ -4,8 +4,10 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { X, ArrowRight, GitCompare } from 'lucide-react';
 import { useComparison } from '@/context/ComparisonContext';
 import { getNormalizedVisibleProperties } from '@/data/propertiesStore';
+import { useTranslation } from '@/i18n';
 
 const CompareBar = () => {
+  const { tr } = useTranslation();
   const { compared, clearComparison } = useComparison();
 
   // Look up property data for each selected ID
@@ -33,10 +35,12 @@ const CompareBar = () => {
                   <GitCompare size={15} className="text-gray-600" />
                 </div>
                 <span className="text-sm font-semibold text-gray-700 hidden sm:block">
-                  {compared.length} {compared.length === 1 ? 'Objekt' : 'Objekte'} ausgewählt
+                  {compared.length === 1
+                    ? tr('{count} Objekt ausgewählt', { count: compared.length })
+                    : tr('{count} Objekte ausgewählt', { count: compared.length })}
                 </span>
                 <span className="text-sm font-semibold text-gray-700 sm:hidden">
-                  {compared.length} ausgewählt
+                  {tr('{count} ausgewählt', { count: compared.length })}
                 </span>
               </div>
 
@@ -58,7 +62,7 @@ const CompareBar = () => {
                       {imgSrc ? (
                         <img
                           src={imgSrc}
-                          alt={prop.title}
+                          alt={tr(prop.title)}
                           className="w-8 h-8 object-cover rounded-md flex-shrink-0"
                           loading="lazy"
                           decoding="async"
@@ -67,7 +71,7 @@ const CompareBar = () => {
                         <div className="w-8 h-8 bg-gray-200 rounded-md flex-shrink-0" />
                       )}
                       <span className="text-xs font-medium text-gray-700 truncate max-w-[120px]">
-                        {prop.title || prop.name}
+                        {tr(prop.title || prop.name)}
                       </span>
                     </div>
                   );
@@ -79,7 +83,7 @@ const CompareBar = () => {
                 <button
                   onClick={clearComparison}
                   className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
-                  title="Vergleich zurücksetzen"
+                  title={tr('Vergleich zurücksetzen')}
                 >
                   <X size={16} />
                 </button>
@@ -91,7 +95,7 @@ const CompareBar = () => {
                   onMouseOver={e => e.currentTarget.style.setProperty('background-color', 'var(--brand-color-dark, #173963)')}
                   onMouseOut={e => e.currentTarget.style.setProperty('background-color', 'var(--brand-color, #1F497D)')}
                 >
-                  Vergleichen
+                  {tr('Vergleichen')}
                   <ArrowRight size={14} />
                 </Link>
               </div>

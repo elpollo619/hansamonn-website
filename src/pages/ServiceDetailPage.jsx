@@ -6,9 +6,11 @@ import { ArrowLeft, CheckCircle2, Phone, Mail } from 'lucide-react';
 import { servicesData } from '@/components/servicesData';
 import PageHero from '@/components/PageHero';
 import { metaDescription } from '@/lib/seo';
+import { useTranslation } from '@/i18n';
 
 const ServiceDetailPage = () => {
   const { slug } = useParams();
+  const { tr } = useTranslation();
   const service = servicesData.find((s) => s.slug === slug);
 
   if (!service) {
@@ -24,21 +26,21 @@ const ServiceDetailPage = () => {
   return (
     <>
       <Helmet>
-        <title>{service.title} - Hans Amonn AG</title>
-        <meta name="description" content={metaDescription(service.shortDescription)} />
+        <title>{`${tr(service.title)} - Hans Amonn AG`}</title>
+        <meta name="description" content={metaDescription(tr(service.shortDescription))} />
       </Helmet>
 
       {/* Hero */}
       <PageHero
         image={service.coverImage}
         size="sm"
-        back={{ to: '/leistungen', label: 'Alle Leistungen' }}
+        back={{ to: '/leistungen', label: tr('Alle Leistungen') }}
         eyebrow={
           <span className="inline-flex items-center gap-2">
-            <Icon size={14} /> {service.category}
+            <Icon size={14} /> {tr(service.category === 'architektur' ? 'Architektur' : 'Immobilien')}
           </span>
         }
-        title={<span className="break-words hyphens-auto">{service.title}</span>}
+        title={<span className="break-words hyphens-auto">{tr(service.title)}</span>}
       />
 
       <section className="py-20 md:py-24 bg-white">
@@ -52,15 +54,15 @@ const ServiceDetailPage = () => {
                 transition={{ duration: 0.6 }}
               >
                 <p className="text-xl md:text-2xl text-[#121D2B] leading-relaxed mb-8">
-                  {service.shortDescription}
+                  {tr(service.shortDescription)}
                 </p>
                 <p className="text-gray-600 leading-relaxed mb-12">
-                  {service.fullDescription}
+                  {tr(service.fullDescription)}
                 </p>
 
                 {/* Bullet Points */}
                 <h2 className="display-heading text-3xl md:text-4xl mb-8">
-                  Was wir für Sie tun
+                  {tr('Was wir für Sie tun')}
                 </h2>
                 <ul className="border-t border-gray-100 mb-10">
                   {service.bullets.map((bullet, i) => (
@@ -72,7 +74,7 @@ const ServiceDetailPage = () => {
                       className="flex items-start gap-4 py-4 border-b border-gray-100"
                     >
                       <CheckCircle2 className="w-5 h-5 mt-0.5 flex-shrink-0" style={{ color: 'var(--brand-color, #1F497D)' }} />
-                      <span className="text-gray-600 leading-relaxed">{bullet}</span>
+                      <span className="text-gray-600 leading-relaxed">{tr(bullet)}</span>
                     </motion.li>
                   ))}
                 </ul>
@@ -84,7 +86,7 @@ const ServiceDetailPage = () => {
                       key={feature}
                       className="text-[13px] text-gray-600 bg-gray-100 px-2.5 py-1"
                     >
-                      {feature}
+                      {tr(feature)}
                     </span>
                   ))}
                 </div>
@@ -101,10 +103,10 @@ const ServiceDetailPage = () => {
                 className="surface-warm p-8 border border-gray-100"
               >
                 <h3 className="font-display text-2xl font-semibold text-[#121D2B] mb-3">
-                  Haben Sie Fragen?
+                  {tr('Haben Sie Fragen?')}
                 </h3>
                 <p className="text-gray-600 leading-relaxed mb-6">
-                  Wir beraten Sie gerne unverbindlich zu diesem Leistungsbereich.
+                  {tr('Wir beraten Sie gerne unverbindlich zu diesem Leistungsbereich.')}
                 </p>
                 <div className="space-y-3">
                   <a
@@ -120,13 +122,13 @@ const ServiceDetailPage = () => {
                     href="mailto:office@reto-amonn.ch"
                     className="w-full flex items-center justify-center gap-2 bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 font-semibold py-3 px-6 text-sm transition-colors"
                   >
-                    <Mail size={15} /> E-Mail schreiben
+                    <Mail size={15} /> {tr('E-Mail schreiben')}
                   </a>
                   <Link
                     to="/kontakt"
                     className="w-full flex items-center justify-center bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 font-semibold py-3 px-6 text-sm transition-colors"
                   >
-                    Kontaktformular
+                    {tr('Kontaktformular')}
                   </Link>
                 </div>
               </motion.div>
@@ -140,7 +142,7 @@ const ServiceDetailPage = () => {
                   className="surface-warm p-8 border border-gray-100"
                 >
                   <h3 className="font-display text-2xl font-semibold text-[#121D2B] mb-5">
-                    Weitere Leistungen
+                    {tr('Weitere Leistungen')}
                   </h3>
                   <ul className="space-y-2">
                     {related.map((s) => {
@@ -154,7 +156,7 @@ const ServiceDetailPage = () => {
                             <div className="w-9 h-9 border border-gray-200 flex items-center justify-center group-hover:border-gray-400 transition-colors shrink-0">
                               <RelIcon className="w-4 h-4" style={{ color: 'var(--brand-color, #1F497D)' }} />
                             </div>
-                            <span className="text-sm font-semibold">{s.title}</span>
+                            <span className="text-sm font-semibold">{tr(s.title)}</span>
                           </Link>
                         </li>
                       );
@@ -165,7 +167,7 @@ const ServiceDetailPage = () => {
                     className="mt-5 inline-flex items-center text-sm font-semibold" style={{ color: 'var(--brand-color, #1F497D)' }}
                   >
                     <ArrowLeft size={14} className="mr-1" />
-                    Alle Leistungen
+                    {tr('Alle Leistungen')}
                   </Link>
                 </motion.div>
               )}

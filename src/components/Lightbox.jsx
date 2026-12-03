@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useTranslation } from '@/i18n';
 
 /**
  * Lightbox – full-screen image gallery overlay.
@@ -11,6 +12,7 @@ import { X, ChevronLeft, ChevronRight } from 'lucide-react';
  *   onClose       {Function} Called when user closes the lightbox
  */
 const Lightbox = ({ images = [], initialIndex = 0, onClose }) => {
+  const { tr } = useTranslation();
   const [activeIndex, setActiveIndex] = React.useState(initialIndex);
   const touchStartX = useRef(null);
 
@@ -75,7 +77,7 @@ const Lightbox = ({ images = [], initialIndex = 0, onClose }) => {
         <button
           onClick={onClose}
           className="absolute top-4 right-4 z-10 text-white/70 hover:text-white bg-white/10 hover:bg-white/20 p-2 rounded-full transition-colors"
-          aria-label="Schliessen"
+          aria-label={tr('Schliessen')}
         >
           <X size={22} />
         </button>
@@ -90,7 +92,7 @@ const Lightbox = ({ images = [], initialIndex = 0, onClose }) => {
           <button
             onClick={(e) => { e.stopPropagation(); prev(); }}
             className="absolute left-3 md:left-6 text-white/70 hover:text-white bg-white/10 hover:bg-white/20 p-3 rounded-full transition-colors"
-            aria-label="Vorheriges Bild"
+            aria-label={tr('Vorheriges Bild')}
           >
             <ChevronLeft size={28} />
           </button>
@@ -107,7 +109,7 @@ const Lightbox = ({ images = [], initialIndex = 0, onClose }) => {
         >
           <img
             src={current.url || current}
-            alt={current.alt || `Bild ${activeIndex + 1}`}
+            alt={current.alt ? tr(current.alt) : tr('Bild {number}', { number: activeIndex + 1 })}
             className="max-h-[85vh] max-w-full object-contain rounded-lg shadow-2xl"
             draggable={false}
             loading="lazy"
@@ -120,7 +122,7 @@ const Lightbox = ({ images = [], initialIndex = 0, onClose }) => {
           <button
             onClick={(e) => { e.stopPropagation(); next(); }}
             className="absolute right-3 md:right-6 text-white/70 hover:text-white bg-white/10 hover:bg-white/20 p-3 rounded-full transition-colors"
-            aria-label="Nächstes Bild"
+            aria-label={tr('Nächstes Bild')}
           >
             <ChevronRight size={28} />
           </button>
@@ -136,7 +138,7 @@ const Lightbox = ({ images = [], initialIndex = 0, onClose }) => {
                 className={`w-2 h-2 rounded-full transition-colors ${
                   i === activeIndex ? 'bg-white' : 'bg-white/40 hover:bg-white/70'
                 }`}
-                aria-label={`Bild ${i + 1}`}
+                aria-label={tr('Bild {number}', { number: i + 1 })}
               />
             ))}
           </div>

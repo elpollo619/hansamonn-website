@@ -4,12 +4,15 @@ import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { servicesData } from '@/components/servicesData';
 import PageHero from '@/components/PageHero';
+import { useTranslation } from '@/i18n';
 
 const archServices = servicesData.filter((s) => s.category === 'architektur');
 const immServices  = servicesData.filter((s) => s.category === 'immobilien');
 
 /* ─── Reusable service card grid ───────────────────────────────────────── */
-const ServiceGrid = ({ services, indexOffset = 0 }) => (
+const ServiceGrid = ({ services, indexOffset = 0 }) => {
+  const { tr } = useTranslation();
+  return (
   <div className="grid md:grid-cols-2 gap-3">
     {services.map((s, i) => (
       <motion.div
@@ -31,12 +34,12 @@ const ServiceGrid = ({ services, indexOffset = 0 }) => (
               className="text-gray-300 group-hover:text-gray-700 group-hover:translate-x-1 transition-all"
             />
           </div>
-          <h3 className="font-display text-2xl font-semibold text-[#121D2B] mb-3 break-words hyphens-auto">{s.title}</h3>
-          <p className="text-gray-600 leading-relaxed">{s.shortDescription}</p>
+          <h3 className="font-display text-2xl font-semibold text-[#121D2B] mb-3 break-words hyphens-auto">{tr(s.title)}</h3>
+          <p className="text-gray-600 leading-relaxed">{tr(s.shortDescription)}</p>
           <div className="flex flex-wrap gap-2 mt-6">
             {s.features.map((f) => (
               <span key={f} className="text-[13px] text-gray-600 bg-gray-100 px-2.5 py-1">
-                {f}
+                {tr(f)}
               </span>
             ))}
           </div>
@@ -44,7 +47,8 @@ const ServiceGrid = ({ services, indexOffset = 0 }) => (
       </motion.div>
     ))}
   </div>
-);
+  );
+};
 
 /* ─── Section header ────────────────────────────────────────────────────── */
 const SectionHeader = ({ label, title, bold }) => (
@@ -63,20 +67,22 @@ const SectionHeader = ({ label, title, bold }) => (
 );
 
 /* ─── Main ───────────────────────────────────────────────────────────────── */
-const Services = () => (
+const Services = () => {
+  const { tr } = useTranslation();
+  return (
   <div className="bg-white text-gray-900">
 
     {/* ── Header ── */}
     <PageHero
-      eyebrow="Leistungen"
-      title="Was wir anbieten."
-      subtitle={<>Architektur und Immobilien aus einer Hand, seit über 55 Jahren in der Region Bern.</>}
+      eyebrow={tr('Leistungen')}
+      title={tr('Was wir anbieten.')}
+      subtitle={<>{tr('Architektur und Immobilien aus einer Hand, seit über 55 Jahren in der Region Bern.')}</>}
     />
 
     {/* ── Architektur ── */}
     <section className="py-20 md:py-24">
       <div className="container mx-auto px-6">
-        <SectionHeader label="Architektur" title="Von der Planung" bold="zum Bau." />
+        <SectionHeader label={tr('Architektur')} title={tr('Von der Planung zum Bau.')} />
         <ServiceGrid services={archServices} indexOffset={0} />
       </div>
     </section>
@@ -84,7 +90,7 @@ const Services = () => (
     {/* ── Immobilien ── */}
     <section className="surface-warm py-20 md:py-24">
       <div className="container mx-auto px-6">
-        <SectionHeader label="Immobilien" title="Wohnen, Mieten" bold="& Investieren." />
+        <SectionHeader label={tr('Immobilien')} title={tr('Wohnen, Mieten & Investieren.')} />
         <ServiceGrid services={immServices} indexOffset={4} />
       </div>
     </section>
@@ -92,6 +98,7 @@ const Services = () => (
     {/* ── CTA ── */}
 
   </div>
-);
+  );
+};
 
 export default Services;

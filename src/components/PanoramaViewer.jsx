@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Move3d, Loader2, ImageOff } from 'lucide-react';
+import { useTranslation, msg } from '@/i18n';
 
 /**
  * PanoramaViewer – drag-to-look 360° viewer for equirectangular photos.
@@ -12,7 +13,8 @@ import { Move3d, Loader2, ImageOff } from 'lucide-react';
  *   initialLon {number}  start heading in degrees (0 = left edge of the photo)
  *   fallback   {string}  flat preview shown if WebGL or the panorama fails
  */
-const PanoramaViewer = ({ src, alt = '360° Ansicht', autoRotate = true, initialLon = 0, fallback, className = '' }) => {
+const PanoramaViewer = ({ src, alt = msg('360° Ansicht'), autoRotate = true, initialLon = 0, fallback, className = '' }) => {
+  const { tr } = useTranslation();
   const mountRef = useRef(null);
   const [loading, setLoading] = useState(true);
   const [hint, setHint] = useState(true);
@@ -139,14 +141,14 @@ const PanoramaViewer = ({ src, alt = '360° Ansicht', autoRotate = true, initial
     <div
       ref={mountRef}
       role="img"
-      aria-label={alt}
+      aria-label={tr(alt)}
       className={`relative w-full h-full cursor-grab active:cursor-grabbing touch-none select-none bg-[#0D1B2B] ${className}`}
     >
       {failed && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-white/70 text-sm">
-          {fallback && <img src={fallback} alt={alt} className="absolute inset-0 w-full h-full object-cover opacity-60" />}
+          {fallback && <img src={fallback} alt={tr(alt)} className="absolute inset-0 w-full h-full object-cover opacity-60" />}
           <span className="relative inline-flex items-center gap-2 bg-black/55 px-4 py-2">
-            <ImageOff size={15} /> 360° Ansicht konnte nicht geladen werden
+            <ImageOff size={15} /> {tr('360° Ansicht konnte nicht geladen werden')}
           </span>
         </div>
       )}
@@ -157,7 +159,7 @@ const PanoramaViewer = ({ src, alt = '360° Ansicht', autoRotate = true, initial
       )}
       {!loading && !failed && hint && (
         <div className="pointer-events-none absolute left-1/2 bottom-5 -translate-x-1/2 inline-flex items-center gap-2 whitespace-nowrap bg-black/55 backdrop-blur px-4 py-2 text-xs text-white tracking-wide">
-          <Move3d size={15} /> Ziehen zum Umsehen
+          <Move3d size={15} /> {tr('Ziehen zum Umsehen')}
         </div>
       )}
     </div>

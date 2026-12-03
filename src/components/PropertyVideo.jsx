@@ -1,6 +1,7 @@
 import React from 'react';
 import { Play } from 'lucide-react';
 import ConsentEmbed from '@/components/ConsentEmbed';
+import { useTranslation, msg } from '@/i18n';
 
 /**
  * PropertyVideo — renders an embedded YouTube or Vimeo video.
@@ -31,6 +32,7 @@ function getEmbedUrl(url) {
 }
 
 export default function PropertyVideo({ videoUrl }) {
+  const { tr } = useTranslation();
   const embedUrl = getEmbedUrl(videoUrl);
   if (!embedUrl) return null;
 
@@ -38,13 +40,13 @@ export default function PropertyVideo({ videoUrl }) {
     <div>
       <h2 className="text-lg font-semibold text-gray-900 mb-3 flex items-center gap-2">
         <Play size={18} className="text-gray-500" />
-        Video
+        {tr('Video')}
       </h2>
       <div className="relative w-full overflow-hidden" style={{ paddingTop: '56.25%' }}>
-        <ConsentEmbed provider={embedUrl.includes('vimeo') ? 'Vimeo' : 'YouTube (Google)'} label="Video laden" className="absolute inset-0">
+        <ConsentEmbed provider={embedUrl.includes('vimeo') ? 'Vimeo' : 'YouTube (Google)'} label={msg('Video laden')} className="absolute inset-0">
           <iframe
             src={embedUrl}
-            title="Video"
+            title={tr('Video')}
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             allowFullScreen
             className="absolute inset-0 w-full h-full"

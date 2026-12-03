@@ -1,18 +1,20 @@
 import React from 'react';
 import { Plus, Check } from 'lucide-react';
 import { useComparison } from '@/context/ComparisonContext';
+import { useTranslation } from '@/i18n';
 
 const CompareButton = ({ propertyId, propertyName }) => {
+  const { tr } = useTranslation();
   const { isCompared, toggleCompare, compared } = useComparison();
 
   const active = isCompared(propertyId);
   const maxReached = compared.length >= 3 && !active;
 
   const label = maxReached
-    ? 'Maximal 3 Objekte vergleichbar'
+    ? tr('Maximal 3 Objekte vergleichbar')
     : active
-    ? `${propertyName} aus Vergleich entfernen`
-    : `${propertyName} zum Vergleich hinzufügen`;
+    ? tr('{name} aus Vergleich entfernen', { name: propertyName })
+    : tr('{name} zum Vergleich hinzufügen', { name: propertyName });
 
   return (
     <button
@@ -36,12 +38,12 @@ const CompareButton = ({ propertyId, propertyName }) => {
       {active ? (
         <>
           <Check size={11} />
-          Ausgewählt<span className="sr-only"> zum Vergleich: {propertyName}</span>
+          {tr('Ausgewählt')}<span className="sr-only"> {tr('zum Vergleich: {name}', { name: propertyName })}</span>
         </>
       ) : (
         <>
           <Plus size={11} />
-          Vergleichen<span className="sr-only">: {propertyName}</span>
+          {tr('Vergleichen')}<span className="sr-only">: {propertyName}</span>
         </>
       )}
     </button>

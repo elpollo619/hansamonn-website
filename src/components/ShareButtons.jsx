@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { MessageCircle, Mail, Link2, Check } from 'lucide-react';
+import { useTranslation } from '@/i18n';
 
 const ShareButtons = ({ title, url }) => {
+  const { tr } = useTranslation();
   const [copied, setCopied] = useState(false);
 
   const shareUrl = url || (typeof window !== 'undefined' ? window.location.href : '');
@@ -33,7 +35,7 @@ const ShareButtons = ({ title, url }) => {
   return (
     <div>
       <p className="text-sm font-semibold text-gray-700 mb-2">
-        Teilen
+        {tr('Teilen')}
       </p>
       <div className="flex gap-2 flex-wrap">
         {/* WhatsApp */}
@@ -42,7 +44,7 @@ const ShareButtons = ({ title, url }) => {
           target="_blank"
           rel="noopener noreferrer"
           className={btnBase}
-          aria-label="Via WhatsApp teilen"
+          aria-label={tr('Via WhatsApp teilen')}
         >
           <MessageCircle size={13} />
           WhatsApp
@@ -52,10 +54,10 @@ const ShareButtons = ({ title, url }) => {
         <a
           href={mailHref}
           className={btnBase}
-          aria-label="Per E-Mail teilen"
+          aria-label={tr('Per E-Mail teilen')}
         >
           <Mail size={13} />
-          E-Mail
+          {tr('E-Mail')}
         </a>
 
         {/* Copy link */}
@@ -63,10 +65,10 @@ const ShareButtons = ({ title, url }) => {
           type="button"
           onClick={handleCopy}
           className={`${btnBase} ${copied ? 'border-gray-400 text-gray-700 bg-gray-100 hover:bg-gray-100' : ''}`}
-          aria-label="Link kopieren"
+          aria-label={tr('Link kopieren')}
         >
           {copied ? <Check size={13} /> : <Link2 size={13} />}
-          {copied ? 'Kopiert!' : 'Link'}
+          {tr(copied ? 'Kopiert!' : 'Link')}
         </button>
       </div>
     </div>
