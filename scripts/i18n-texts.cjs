@@ -37,9 +37,12 @@ const DATA_FILES = [
 // Fields in those files that are addresses, names of files or codes, never shown as text
 const NOT_TEXT_KEYS = new Set([
   'id', 'slug', 'url', 'src', 'href', 'to', 'path', 'image', 'images', 'coverImage', 'titleImage', 'photoUrl',
-  'poster', 'video', 'file', 'pdf', 'icon', 'category', 'type', 'key', 'email', 'phone', 'ical', 'color', 'model',
+  'poster', 'video', 'file', 'pdf', 'icon', 'type', 'key', 'email', 'phone', 'ical', 'color', 'model',
   'lat', 'lng', 'coords', '@type', 'dayOfWeek', 'opens', 'closes', 'propertyId', 'status_code',
 ]);
+
+// Lists built from other data when the site runs: [file, export, fields shown to the visitor]
+const BUILT_LISTS = [['src/data/assistantKnowledge.js', 'FAQ_DEFAULTS', ['question', 'answer', 'category']]];
 
 // 3D models (src/data/models/*.json): floor names, room lists, facts and plan sources
 const MODEL_DIR = 'src/data/models';
@@ -71,7 +74,7 @@ function literals(node) {
   return [];
 }
 
-function collect() {
+async function collect() {
   const catalog = new Map(); // normalized German text -> Set of files
   const add = (text, file) => {
     const key = normalize(text);
@@ -123,6 +126,12 @@ function collect() {
       else if (typeof node === 'string' && MODEL_FIELDS.has(key) && /[A-Za-zÄÖÜäöü]{2,}/.test(node.replace(/\b\d+(\.\d+)? ?m\b/g, ''))) add(node, file);
     })(JSON.parse(fs.readFileSync(file, 'utf8')));
   }
+  // The built-in FAQ (shown on /faq while the office has not entered its own)
+  for (const [rel, name, fields] of BUILT_LISTS) {
+    const file = path.join(ROOT, rel);
+    const mod = await import(require('url').pathToFileURL(file).href);
+    for (const item of mod[name] || []) fields.forEach((f) => typeof item[f] === 'string' && add(item[f], file));
+  }
   return catalog;
 }
 
@@ -135,7 +144,8 @@ const writeLang = (lang, data) => {
   fs.writeFileSync(path.join(TEXTS, `${lang}.json`), `${JSON.stringify(sorted, null, 2)}\n`);
 };
 
-const catalog = collect();
+(async () => {
+const catalog = await collect();
 const args = process.argv.slice(2);
 
 if (args[0] === '--catalog') {
@@ -161,3 +171,4 @@ if (args[0] === '--catalog') {
     console.log(`${lang}: ${catalog.size - missing} translated, ${missing} missing${unused ? `, ${unused} unused (--prune)` : ''}`);
   }
 }
+})();

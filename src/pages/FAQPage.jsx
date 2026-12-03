@@ -8,7 +8,9 @@ import { FAQ_DEFAULTS } from '@/data/assistantKnowledge';
 import { useTranslation } from '@/i18n';
 
 
+// The built-in questions are translated; questions the office adds in the admin area stay as written
 function FAQItem({ faq, isOpen, onToggle }) {
+  const { tr } = useTranslation();
   return (
     <div className="border-b border-gray-200">
       <button
@@ -17,7 +19,7 @@ function FAQItem({ faq, isOpen, onToggle }) {
         aria-expanded={isOpen}
       >
         <span className="font-semibold text-[#121D2B] text-base md:text-lg leading-snug group-hover:text-[#1F497D] transition-colors">
-          {faq.question}
+          {tr(faq.question)}
         </span>
         <motion.span
           animate={{ rotate: isOpen ? 180 : 0 }}
@@ -41,7 +43,7 @@ function FAQItem({ faq, isOpen, onToggle }) {
             className="overflow-hidden"
           >
             <div className="pb-6 pr-12">
-              <p className="text-gray-600 leading-relaxed">{faq.answer}</p>
+              <p className="text-gray-600 leading-relaxed">{tr(faq.answer)}</p>
             </div>
           </motion.div>
         )}
@@ -110,7 +112,7 @@ export default function FAQPage() {
                       : 'bg-white text-gray-600 border-gray-200 hover:border-gray-400'
                   }`}
                 >
-                  {cat === 'Alle' ? tr('Alle') : cat}
+                  {cat === 'Alle' ? tr('Alle') : tr(cat)}
                 </button>
               ))}
             </div>
