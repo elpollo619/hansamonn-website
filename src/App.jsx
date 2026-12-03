@@ -8,6 +8,7 @@ import {
 } from 'react-router-dom';
 
 import { motion } from 'framer-motion';
+import { Helmet } from 'react-helmet';
 import { Toaster } from '@/components/ui/toaster';
 import { LanguageProvider } from '@/i18n';
 import { ComparisonProvider } from '@/context/ComparisonContext';
@@ -130,11 +131,25 @@ const ScrollToTop = () => {
   return null;
 };
 
+/** The page's address on www.hansamonn.ch, so search engines count preview and old addresses as one page. */
+const SITE_URL = 'https://www.hansamonn.ch';
+const SiteMeta = () => {
+  const { pathname } = useLocation();
+  const url = `${SITE_URL}${pathname.replace(/\/+$/, '') || '/'}`;
+  return (
+    <Helmet>
+      <link rel="canonical" href={url} />
+      <meta property="og:url" content={url} />
+    </Helmet>
+  );
+};
+
 function AppRoutes() {
   const { pathname } = useLocation();
   return (
     <>
       <GoogleAnalytics />
+      <SiteMeta />
       <ScrollToTop />
       <a
         href="#main"

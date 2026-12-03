@@ -11,6 +11,7 @@ export default function NotFoundPage() {
       <Helmet>
         <title>Seite nicht gefunden – Hans Amonn AG</title>
         <meta name="description" content="Die gesuchte Seite existiert nicht. Zurück zur Startseite von Hans Amonn AG." />
+        <meta name="robots" content="noindex" />
       </Helmet>
       <motion.div
         initial={{ opacity: 0, y: 24 }}

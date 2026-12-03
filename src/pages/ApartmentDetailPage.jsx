@@ -865,7 +865,7 @@ const ApartmentDetailPage = () => {
         <meta property="og:type" content="website" />
         <meta property="og:title" content={`${apt.title} – Hans Amonn AG`} />
         <meta property="og:description" content={apt.description?.slice(0, 160)} />
-        <meta property="og:image" content={apt.images?.[0]?.url || apt.titleImage || ''} />
+        <meta property="og:image" content={new URL(apt.images?.[0]?.url || apt.titleImage || '/images/kerzers/titel.jpg', 'https://www.hansamonn.ch').href} />
         <meta property="og:url" content={pageUrl} />
         <meta property="og:site_name" content="Hans Amonn AG" />
         <meta name="twitter:card" content="summary_large_image" />

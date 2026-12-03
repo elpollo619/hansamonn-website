@@ -215,8 +215,11 @@ if (window.navigation && window.self !== window.top) {
 }
 `;
 
+// Error reporting for the Hostinger Horizons editor (it sends messages to the editor frame):
+// only in the dev server, not in the public website
 const addTransformIndexHtml = {
 	name: 'add-transform-index-html',
+	apply: 'serve',
 	transformIndexHtml(html) {
 		const tags = [
 			{

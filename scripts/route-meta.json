@@ -1,0 +1,250 @@
+{
+  "/": {
+    "title": "Hans Amonn AG – Architektur und Wohnraum in Muri bei Bern",
+    "description": "Seit 1968 in Muri bei Bern: Architektur für Neubau und Umbau, möblierte Zimmer ab einem Monat, das N's Hotel in Kerzers und die Casa Reto im Tessin.",
+    "ogTitle": "Hans Amonn AG – Architektur und Wohnraum aus einer Hand",
+    "ogDescription": "Wir planen Gebäude und bieten möblierte Zimmer, ein Hotel und ein Ferienhaus im Tessin an. Seit 1968 in Muri bei Bern.",
+    "image": "/images/ns-hotel/aussen.jpg"
+  },
+  "/agb": {
+    "title": "AGB | Hans Amonn AG",
+    "description": "Allgemeine Geschäftsbedingungen der Hans Amonn AG für die Website, Anfragen, Vermietung und Buchungen."
+  },
+  "/architektur": {
+    "title": "Architektur – Hans Amonn AG",
+    "description": "AMONN ARCHITEKTUR: Planung, Neubauten, Sanierungen und Projektbegleitung in der Region Bern. Seit über 55 Jahren.",
+    "image": "/images/ns-hotel/drohne-1.jpg"
+  },
+  "/cookies": {
+    "title": "Cookie-Richtlinie | Hans Amonn AG",
+    "description": "Welche Cookies und lokalen Speicherungen hansamonn.ch verwendet, wofür und wie lange, und wie Sie Ihre Einwilligung ändern."
+  },
+  "/datenschutz": {
+    "title": "Datenschutzerklärung | Hans Amonn AG",
+    "description": "Datenschutzerklärung der Hans Amonn AG nach Schweizer DSG: welche Daten wir bearbeiten, wofür, bei welchen Dienstleistern und welche Rechte Sie haben."
+  },
+  "/faq": {
+    "title": "FAQ – Hans Amonn AG",
+    "description": "Häufig gestellte Fragen rund um Vermietung und Immobilien bei Hans Amonn AG."
+  },
+  "/hyporechner": {
+    "title": "Hypothekenrechner | Hans Amonn AG",
+    "description": "Berechnen Sie Ihre Hypothek, Monatsrate und Tragbarkeit nach Schweizer Standard. Unverbindlicher Hypothekenrechner von Hans Amonn AG."
+  },
+  "/immobilien": {
+    "title": "Immobilien – Vermietung & Verkauf | Hans Amonn AG",
+    "description": "Entdecken Sie das Immobilienangebot der Hans Amonn AG: Vermietung von Long Stay, Short Stay und Apartments sowie Kaufobjekte in der Region.",
+    "ogDescription": "Long Stay, Short Stay, Apartments und Kaufobjekte in der Region Bern – Hans Amonn AG.",
+    "image": "/images/kerzers/titel.jpg"
+  },
+  "/immobilien/anfrage": {
+    "title": "Mietanfrage – Hans Amonn AG",
+    "description": "Senden Sie uns Ihre Mietanfrage. Wir melden uns innerhalb von 24 Stunden mit einer Antwort."
+  },
+  "/immobilien/apartments": {
+    "title": "Mietwohnungen – Hans Amonn AG",
+    "description": "Moderne Mietwohnungen in Kerzers und Umgebung. Kontaktieren Sie uns für aktuelle Verfügbarkeit.",
+    "image": "/images/kerzers/04.jpg"
+  },
+  "/immobilien/casa-reto": {
+    "title": "Casa Reto | Ferienhaus mit Seeblick im Tessin | Hans Amonn AG",
+    "description": "Ferienhaus in Gordemo oberhalb von Tenero für bis zu 8 Gäste: 4 Schlafzimmer, Garten mit Pergola, Blick auf den Lago Maggiore. Freie Daten prüfen und anfragen.",
+    "ogTitle": "Casa Reto, Ferienhaus mit Seeblick im Tessin",
+    "ogDescription": "4 Schlafzimmer, Garten mit Pergola, Holzofen und Blick auf den Lago Maggiore. Für bis zu 8 Gäste.",
+    "image": "/images/casa-reto/titel.jpg"
+  },
+  "/immobilien/kerzers-ls": {
+    "title": "Kerzers · Long Stay – Kerzers, 3210 | Hans Amonn AG",
+    "description": "Möblierte Einzel- und Doppelzimmer im Herzen des Seelandes. Die Unterkunft in Kerzers eignet sich ideal für Mitarbeitende, Projektteams und alle, die…",
+    "ogTitle": "Kerzers · Long Stay – Hans Amonn AG",
+    "ogDescription": "Möblierte Einzel- und Doppelzimmer im Herzen des Seelandes. Die Unterkunft in Kerzers eignet sich ideal für Mitarbeitende, Projektteams und alle, die eine flexi",
+    "image": "/images/kerzers/titel.jpg"
+  },
+  "/immobilien/long-stay": {
+    "title": "Long Stay – Möblierte Zimmer | Hans Amonn AG",
+    "description": "Möblierte Langzeitaufenthalte in Kerzers, Münchenbuchsee und Muri. Ab 1 Monat, Nebenkosten inklusive.",
+    "image": "/images/kerzers/titel.jpg"
+  },
+  "/immobilien/munchenbuchsee-ls": {
+    "title": "Münchenbuchsee · Long Stay – Münchenbuchsee, 3053 | Hans Amonn AG",
+    "description": "Vollmöblierte Zimmer in ruhiger Lage mit ausgezeichneter Anbindung an Bern. Münchenbuchsee liegt direkt an der Bahnlinie Bern–Solothurn und ist ideal für…",
+    "ogTitle": "Münchenbuchsee · Long Stay – Hans Amonn AG",
+    "ogDescription": "Vollmöblierte Zimmer in ruhiger Lage mit ausgezeichneter Anbindung an Bern. Münchenbuchsee liegt direkt an der Bahnlinie Bern–Solothurn und ist ideal für Pendle",
+    "image": "/images/muenchenbuchsee/titel.jpg"
+  },
+  "/immobilien/muri-ls": {
+    "title": "Muri bei Bern · Long Stay | Hans Amonn AG",
+    "description": "Komfortables Wohnen in der Agglomeration Bern. Unsere Unterkunft in Muri bei Bern eignet sich ideal für längere Aufenthalte, Mitarbeitende, Projektteams…",
+    "ogTitle": "Muri bei Bern · Long Stay – Hans Amonn AG",
+    "ogDescription": "Komfortables Wohnen in der Agglomeration Bern. Unsere Unterkunft in Muri bei Bern eignet sich ideal für längere Aufenthalte, Mitarbeitende, Projektteams und all",
+    "image": "/images/muri/titel.jpg"
+  },
+  "/immobilien/short-stay": {
+    "title": "Short Stay & Ferienhaus | Hans Amonn AG",
+    "description": "N's Hotel Kerzers und Casa Reto am Lago Maggiore. Kurzaufenthalte und Ferienhaus-Vermietung.",
+    "image": "/images/ns-hotel/lounge.jpg"
+  },
+  "/immobilien/verkauf": {
+    "title": "Immobilien zum Verkauf | Hans Amonn AG",
+    "description": "Kaufen Sie Immobilien von der Hans Amonn AG – Eigentumswohnungen und Renditeobjekte in der Region."
+  },
+  "/immobilien/vermietung": {
+    "title": "Mieten und übernachten – Hans Amonn AG",
+    "description": "Möblierte Zimmer ab einem Monat, das N's Hotel in Kerzers, Mietwohnungen und die Casa Reto im Tessin: alle Angebote der Hans Amonn AG im Überblick.",
+    "image": "/images/muri/titel.jpg"
+  },
+  "/impressum": {
+    "title": "Impressum | Hans Amonn AG",
+    "description": "Impressum der Hans Amonn AG, Muri bei Bern: Kontakt, Handelsregister, UID und MWST-Nummer."
+  },
+  "/karte": {
+    "title": "Karte – Alle Immobilien | Hans Amonn AG",
+    "description": "Alle Immobilien von Hans Amonn AG auf einer Karte: Long Stay in Kerzers, Münchenbuchsee und Muri bei Bern, N's Hotel und Casa Reto am Lago Maggiore."
+  },
+  "/kontakt": {
+    "title": "Kontakt – Hans Amonn AG",
+    "description": "Kontaktieren Sie Hans Amonn AG in Muri bei Bern. Telefon, E-Mail und Kontaktformular für Immobilien, Mietanfragen und Beratung.",
+    "ogDescription": "Kontaktieren Sie Hans Amonn AG in Muri bei Bern. Wir freuen uns auf Ihre Anfrage."
+  },
+  "/leistungen": {
+    "title": "Leistungen - Hans Amonn AG | Architektur & Immobilien",
+    "description": "Architektur und Immobilien aus einer Hand: Planung, Neubau, Umbau und Bauleitung, dazu Vermietung, Verkauf und Projektentwicklung in der Region Bern."
+  },
+  "/leistungen/immobilienbewirtschaftung": {
+    "title": "Immobilienbewirtschaftung - Hans Amonn AG",
+    "description": "Wir übernehmen die Verwaltung Ihrer Liegenschaften und sorgen für einen reibungslosen Ablauf, von der Mieterbetreuung bis zur Instandhaltung.",
+    "image": "/images/kerzers/titel.jpg"
+  },
+  "/leistungen/kauf-verkauf": {
+    "title": "Kauf und Verkauf - Hans Amonn AG",
+    "description": "Profitieren Sie von unserer Expertise und unserem breiten Netzwerk, um Ihre Traumimmobilie zu finden oder Ihre Immobilie erfolgreich zu verkaufen.",
+    "image": "/images/ns-hotel/drohne-2.jpg"
+  },
+  "/leistungen/neubauten": {
+    "title": "Neubauten - Hans Amonn AG",
+    "description": "Ob Wohnhäuser, Gewerbeimmobilien oder öffentliche Bauten: Wir planen und realisieren Projekte mit hohem gestalterischem und baulichem Anspruch.",
+    "image": "/images/ns-hotel/aussen.jpg"
+  },
+  "/leistungen/planung-entwurf": {
+    "title": "Planung und Entwurf - Hans Amonn AG",
+    "description": "Jede erfolgreiche Baugeschichte beginnt mit einer klaren Vision. Gemeinsam entwickeln wir kreative und massgeschneiderte Konzepte, die genau auf Ihre…",
+    "image": "/images/projekte/a4-explosion.jpg"
+  },
+  "/leistungen/projektbegleitung": {
+    "title": "Projektbegleitung & Bauleitung - Hans Amonn AG",
+    "description": "Von der ersten Idee bis zur Fertigstellung: Wir stehen Ihnen in jeder Phase Ihres Bauvorhabens zur Seite und sorgen für eine termingerechte…",
+    "image": "/images/projekte/bremgarten/kran.jpg"
+  },
+  "/leistungen/projektentwicklung": {
+    "title": "Projektentwicklung - Hans Amonn AG",
+    "description": "Sie haben eine Vision? Wir entwickeln massgeschneiderte Immobilienprojekte, die sowohl funktional als auch nachhaltig überzeugen.",
+    "image": "/images/projekte/baeren-3d.jpg"
+  },
+  "/leistungen/sanierungen-umbauten": {
+    "title": "Sanierungen und Umbauten - Hans Amonn AG",
+    "description": "Bestehende Gebäude erhalten durch uns eine neue Perspektive. Wir schaffen moderne Lösungen, die den Charakter des Bestands bewahren und gleichzeitig…",
+    "image": "/images/muenchenbuchsee/titel.jpg"
+  },
+  "/leistungen/vermietung": {
+    "title": "Vermietung - Hans Amonn AG",
+    "description": "Ob Wohn- oder Gewerbeimmobilien: Wir finden den passenden Mieter für Ihre Liegenschaft und kümmern uns um alle Details, von der Inseration bis zur…",
+    "image": "/images/ns-hotel/doppelzimmer.jpg"
+  },
+  "/neuigkeiten": {
+    "title": "Neuigkeiten – Hans Amonn AG",
+    "description": "Aktuelle Neuigkeiten, Projekte und Einblicke von Hans Amonn AG – Immobilien und Architektur in Bern."
+  },
+  "/ns-hotel": {
+    "title": "N's Hotel Kerzers – Boutique Hotel | Hans Amonn AG",
+    "description": "Modernes Boutique-Hotel in Kerzers mit Self Check-in. Ideal für Geschäftsreisen und Kurzaufenthalte.",
+    "image": "/images/ns-hotel/aussen.jpg"
+  },
+  "/preisrechner": {
+    "title": "Preisrechner | Hans Amonn AG",
+    "description": "Berechnen Sie unverbindlich Ihren geschätzten Mietpreis für Long Stay, Short Stay oder Wohnungen in Muri bei Bern, Kerzers und Münchenbuchsee."
+  },
+  "/projekte": {
+    "title": "Projekte - Hans Amonn AG",
+    "description": "Entdecken Sie unsere realisierten und geplanten Architekturprojekte in Bern und Umgebung. Von Wohnbau bis Hotel - innovative Lösungen für jeden Bedarf.",
+    "image": "/images/projekte/ns-hotel-3d.jpg"
+  },
+  "/projekte/1": {
+    "title": "N's Hotel · Self-Check-in - Hans Amonn AG",
+    "description": "Hotel mit Self Check-in an der Allmendstrasse 14 in Kerzers, geplant von AMONN ARCHITEKTUR: 36 Zimmer auf vier Geschossen, Parkplätze beim Haus, rund 22…",
+    "image": "/images/ns-hotel/drohne-1.jpg"
+  },
+  "/projekte/2": {
+    "title": "Renovierung Höheweg 8 - Hans Amonn AG",
+    "description": "Komplette Sanierung und Modernisierung eines historischen Fachwerkhauses in Muri bei Bern. Das Projekt umfasste die Erneuerung der Fassade, den…",
+    "image": "/images/projekte/hoeheweg-3d.jpg"
+  },
+  "/projekte/3": {
+    "title": "Wohnkomplex Allmendstrasse 4–4A - Hans Amonn AG",
+    "description": "Moderner Wohnkomplex mit hochwertigen Mietwohnungen in Kerzers. Das Projekt bietet grosszügige Grundrisse, moderne Ausstattung und eine hervorragende…",
+    "image": "/images/projekte/a4-gesamt.jpg"
+  },
+  "/projekte/4": {
+    "title": "Bären Kerzers · Hotel & Restaurant - Hans Amonn AG",
+    "description": "Umfassende Neugestaltung und Sanierung des historischen Hotel-Restaurants Bären in Kerzers. Ein Projekt, das Tradition ehrt und moderne Gastfreundschaft…",
+    "image": "/images/projekte/baeren-3d.jpg"
+  },
+  "/projekte/5": {
+    "title": "Neubau Wohnhaus am Hang - Hans Amonn AG",
+    "description": "Neubau eines Wohnhauses in steiler Hanglage: Eingang über einen Liftturm direkt von der Strasse, Wohnen unter dem Satteldach mit Lukarnen und Balkon…",
+    "image": "/images/projekte/bremgarten-3d.jpg"
+  },
+  "/stornierung": {
+    "title": "Stornierung und Rückerstattung | Hans Amonn AG",
+    "description": "Stornierungs- und Rückerstattungsbedingungen der Hans Amonn AG für Buchungen über Plattformen, Direktbuchungen und Long Stay."
+  },
+  "/team": {
+    "title": "Unser Team - Hans Amonn AG | Bau & Immobilien",
+    "description": "Lernen Sie das erfahrene Team der Hans Amonn AG kennen. Von Reto Amonn als CEO bis zu unseren Architekten und Zeichnern - Expertise seit 1968 in Muri bei Bern."
+  },
+  "/team/beatriz-soares-araujo": {
+    "title": "Beatriz Soares Araujo – Architektin BA FH | Hans Amonn AG",
+    "description": "Beatriz Soares Araujo, Architektin BA FH bei der Hans Amonn AG in Muri bei Bern. Beatriz Soares Araujo bringt als frischgebackene Architektin (Abschluss…"
+  },
+  "/team/cristian-amaya-orrego": {
+    "title": "Cristian Amaya Orrego – Polybauer EFZ / Zeichner EFZ | Hans Amonn AG",
+    "description": "Cristian Amaya Orrego, Polybauer EFZ / Zeichner EFZ bei der Hans Amonn AG in Muri bei Bern. Cristian Amaya Orrego kombiniert praktische Bauerfahrung als…"
+  },
+  "/team/daniel-it-support": {
+    "title": "Daniel – IT Support | Hans Amonn AG",
+    "description": "Daniel, IT Support bei der Hans Amonn AG in Muri bei Bern. Daniel ist unser zuverlässiger IT-Experte, der für die technische Infrastruktur und den…"
+  },
+  "/team/jasmina-jungi": {
+    "title": "Jasmina Jungi – Kaufmännische Administration | Hans Amonn AG",
+    "description": "Jasmina Jungi, Kaufmännische Administration bei der Hans Amonn AG in Muri bei Bern. Jasmina Jungi tritt als Mitarbeiterin der kaufmännischen…"
+  },
+  "/team/martin-brand": {
+    "title": "Martin Brand – Architekt | Hans Amonn AG",
+    "description": "Martin Brand, Architekt bei der Hans Amonn AG in Muri bei Bern. Martin Brand ist seit fast den Anfängen ein treuer Begleiter von Reto Amonn. Mit seiner…"
+  },
+  "/team/rayna-mridha": {
+    "title": "Rayna Mridha – Zeichnerin EFZ in Ausbildung | Hans Amonn AG",
+    "description": "Rayna Mridha, Zeichnerin EFZ in Ausbildung bei der Hans Amonn AG in Muri bei Bern. Rayna Mridha absolviert bei uns ihre Ausbildung zur Zeichnerin EFZ…"
+  },
+  "/team/reto-amonn": {
+    "title": "Reto Amonn – Geschäftsführer / CEO | Hans Amonn AG",
+    "description": "Reto Amonn, Geschäftsführer / CEO bei der Hans Amonn AG in Muri bei Bern. Reto Amonn übernahm 1983 die Verantwortung für das Familienunternehmen und…"
+  },
+  "/team/roberta-amonn": {
+    "title": "Roberta Amonn – Administration & Organisation | Hans Amonn AG",
+    "description": "Roberta Amonn, Administration & Organisation bei der Hans Amonn AG in Muri bei Bern. Roberta Amonn ist die Ehefrau von Reto und eine wichtige Stütze des…"
+  },
+  "/team/sirin-boutouil": {
+    "title": "Sirin Boutouil – Kauffrau EFZ in Ausbildung | Hans Amonn AG",
+    "description": "Sirin Boutouil, Kauffrau EFZ in Ausbildung bei der Hans Amonn AG in Muri bei Bern. Sirin Boutouil hat im August 2026 ihre Ausbildung zur Kauffrau EFZ bei…"
+  },
+  "/termin": {
+    "title": "Termin vereinbaren – Hans Amonn AG",
+    "description": "Vereinbaren Sie eine Besichtigung oder ein Beratungsgespräch mit Hans Amonn AG."
+  },
+  "/uber-uns": {
+    "title": "Über uns – Hans Amonn AG",
+    "description": "Lernen Sie die Hans Amonn AG kennen – Ihr Partner für Immobilien und Architektur in der Region Bern seit über 55 Jahren.",
+    "ogDescription": "Immobilien und Architektur in der Region Bern seit über 55 Jahren.",
+    "image": "/images/ns-hotel/drohne-2.jpg"
+  }
+}

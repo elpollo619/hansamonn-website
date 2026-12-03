@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite --host :: --port 3000",
     "dev:clean": "vite --host 127.0.0.1 --port 5199 --strictPort",
-    "build": "node tools/generate-llms.js || true && node scripts/generate-sitemap.js && vite build",
+    "build": "node tools/generate-llms.js || true && node scripts/generate-sitemap.js && vite build && node scripts/prerender-head.js",
+    "meta:capture": "node scripts/capture-meta.cjs",
     "preview": "vite preview --host :: --port 3000",
     "lint": "eslint . --quiet",
     "sitemap": "node scripts/generate-sitemap.js",
