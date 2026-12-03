@@ -6,13 +6,14 @@ import { MapPin, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { rentalData } from '@/data/rentalData';
 import PageHero from '@/components/PageHero';
+import { useTranslation, msg } from '@/i18n';
 
 // ── Type labels & colours ─────────────────────────────────────────────────────
 const TYPE_CFG = {
   'long-stay': { label: 'Long Stay',       hex: '#1F497D', bg: 'bg-gray-100',   text: 'text-gray-600'  },
   hotel:       { label: 'Short Stay',      hex: '#1F497D', bg: 'bg-gray-100',  text: 'text-gray-600' },
-  project:     { label: 'Ferienhaus',      hex: '#1F497D', bg: 'bg-gray-100',    text: 'text-gray-600'   },
-  apartment:   { label: 'Wohnung',         hex: '#1F497D', bg: 'bg-gray-100',    text: 'text-gray-600'   },
+  project:     { label: msg('Ferienhaus'),      hex: '#1F497D', bg: 'bg-gray-100',    text: 'text-gray-600'   },
+  apartment:   { label: msg('Wohnung'),         hex: '#1F497D', bg: 'bg-gray-100',    text: 'text-gray-600'   },
 };
 function cfg(type) { return TYPE_CFG[type] || TYPE_CFG['long-stay']; }
 
@@ -38,6 +39,7 @@ const LISTINGS = rentalData.filter(
 
 // ── Leaflet map (plain, no react-leaflet) ────────────────────────────────────
 function LeafletMap({ listings, activeId, onMarkerClick }) {
+  const { tr } = useTranslation();
   const mapDivRef      = useRef(null);
   const mapInstanceRef = useRef(null);
   const markersRef     = useRef({});
@@ -80,7 +82,7 @@ function LeafletMap({ listings, activeId, onMarkerClick }) {
           iconAnchor: [17, 17],
         });
 
-        const marker = L.marker([item.lat, item.lng], { icon, title: item.name || item.title, alt: item.name || item.title })
+        const marker = L.marker([item.lat, item.lng], { icon, title: tr(item.name || item.title), alt: tr(item.name || item.title) })
           .addTo(map)
           .on('click', () => onMarkerClick(item.id));
 
@@ -131,6 +133,7 @@ function LeafletMap({ listings, activeId, onMarkerClick }) {
 
 // ── Page ──────────────────────────────────────────────────────────────────────
 export default function KartePage() {
+  const { tr } = useTranslation();
   const [cssLoaded, setCssLoaded]  = useState(false);
   const [activeId, setActiveId]    = useState(null);
 
@@ -144,20 +147,19 @@ export default function KartePage() {
   return (
     <>
       <Helmet>
-        <title>Karte – Alle Immobilien | Hans Amonn AG</title>
+        <title>{`${tr('Karte – Alle Immobilien')} | Hans Amonn AG`}</title>
         <meta
           name="description"
-          content="Alle Immobilien von Hans Amonn AG auf einer Karte: Long Stay in Kerzers, Münchenbuchsee und Muri bei Bern, N's Hotel und Casa Reto am Lago Maggiore."
+          content={tr("Alle Immobilien von Hans Amonn AG auf einer Karte: Long Stay in Kerzers, Münchenbuchsee und Muri bei Bern, N's Hotel und Casa Reto am Lago Maggiore.")}
         />
       </Helmet>
 
       {/* Hero */}
       <PageHero
-        title="Alle Immobilien auf der Karte"
+        title={tr('Alle Immobilien auf der Karte')}
         subtitle={
           <>
-            Von Long Stay in der Region Bern bis zum Ferienhaus am Lago Maggiore, alle
-            Objekte von Hans Amonn AG auf einen Blick.
+            {tr('Von Long Stay in der Region Bern bis zum Ferienhaus am Lago Maggiore, alle Objekte von Hans Amonn AG auf einen Blick.')}
           </>
         }
         size="sm"
@@ -167,7 +169,7 @@ export default function KartePage() {
       <section className="container mx-auto px-4 sm:px-6 py-16 md:py-20">
         {LISTINGS.length === 0 ? (
           <div className="text-center py-24 text-gray-400 text-sm">
-            Koordinaten werden in Kürze hinzugefügt.
+            {tr('Koordinaten werden in Kürze hinzugefügt.')}
           </div>
         ) : (
           <motion.div
@@ -190,7 +192,7 @@ export default function KartePage() {
                   />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center text-gray-300 text-sm">
-                    Karte wird geladen…
+                    {tr('Karte wird geladen…')}
                   </div>
                 )}
               </div>
@@ -212,16 +214,16 @@ export default function KartePage() {
                         <span
                           className={`inline-block text-xs font-semibold uppercase tracking-wider mb-2 ${cfg(activeListing.type).text}`}
                         >
-                          {cfg(activeListing.type).label}
+                          {tr(cfg(activeListing.type).label)}
                         </span>
                         <h3 className="font-display text-2xl font-semibold text-[#121D2B] leading-tight">
-                          {activeListing.title}
+                          {tr(activeListing.title)}
                         </h3>
                       </div>
                       <button
                         onClick={() => setActiveId(null)}
                         className="p-1.5 hover:bg-gray-100 transition-colors text-gray-400 hover:text-gray-600 text-xs"
-                        aria-label="Schliessen"
+                        aria-label={tr('Schliessen')}
                       >
                         ✕
                       </button>
@@ -231,13 +233,13 @@ export default function KartePage() {
 
                     {activeListing.price && (
                       <p className="text-sm font-semibold text-gray-700 mb-3">
-                        ab CHF {activeListing.price.toLocaleString('de-CH')}
-                        <span className="font-normal text-gray-400 ml-1">{activeListing.priceLabel}</span>
+                        {tr('ab CHF {price}', { price: activeListing.price.toLocaleString('de-CH') })}
+                        <span className="font-normal text-gray-400 ml-1">{tr(activeListing.priceLabel)}</span>
                       </p>
                     )}
 
                     <p className="text-sm text-gray-600 leading-relaxed mb-5 line-clamp-3">
-                      {activeListing.description}
+                      {tr(activeListing.description)}
                     </p>
 
                     <Link
@@ -247,7 +249,7 @@ export default function KartePage() {
                       onMouseOver={e => e.currentTarget.style.setProperty('background-color', 'var(--brand-color-dark, #173963)')}
                       onMouseOut={e => e.currentTarget.style.setProperty('background-color', 'var(--brand-color, #1F497D)')}
                     >
-                      Details ansehen <ArrowRight size={13} />
+                      {tr('Details ansehen')} <ArrowRight size={13} />
                     </Link>
                   </div>
                 </div>
@@ -255,7 +257,7 @@ export default function KartePage() {
                 /* Property list */
                 <div>
                   <p className="text-sm font-semibold text-gray-700 mb-4">
-                    Pin auf der Karte anklicken
+                    {tr('Pin auf der Karte anklicken')}
                   </p>
                   {LISTINGS.map((item) => {
                     const c = cfg(item.type);
@@ -271,7 +273,7 @@ export default function KartePage() {
                           <MapPin size={14} style={{ color: 'var(--brand-color, #1F497D)' }} />
                         </div>
                         <div className="min-w-0">
-                          <p className="font-display text-lg font-semibold text-[#121D2B] leading-tight truncate">{item.title}</p>
+                          <p className="font-display text-lg font-semibold text-[#121D2B] leading-tight truncate">{tr(item.title)}</p>
                           <p className="text-xs text-gray-500 truncate mt-0.5">{item.location}</p>
                         </div>
                         <ArrowRight size={14} className="text-gray-300 group-hover:text-gray-600 transition-colors ml-auto flex-shrink-0" />
