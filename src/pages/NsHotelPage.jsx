@@ -27,6 +27,21 @@ const FACTS = [
   { Icon: Train,    label: 'Bern',          sub: '22 km entfernt' },
 ];
 
+// What search engines read about the hotel: only facts shown on this page
+const HOTEL_JSON_LD = {
+  '@context': 'https://schema.org',
+  '@type': 'Hotel',
+  name: "N's Hotel",
+  description: 'Modernes Boutique-Hotel in Kerzers mit Self Check-in. Ideal für Geschäftsreisen und Kurzaufenthalte.',
+  url: 'https://www.hansamonn.ch/ns-hotel',
+  image: ['aussen', 'doppelzimmer', 'lounge'].map((n) => `https://www.hansamonn.ch${IMG}/${n}.jpg`),
+  telephone: '+41 31 951 85 54',
+  email: 'info@ns-hotel.ch',
+  address: { '@type': 'PostalAddress', streetAddress: 'Allmendstrasse 14', postalCode: '3210', addressLocality: 'Kerzers', addressRegion: 'FR', addressCountry: 'CH' },
+  amenityFeature: ['Self Check-in', 'Kostenloser Parkplatz', 'WLAN', 'Lounge'].map((name) => ({ '@type': 'LocationFeatureSpecification', name, value: true })),
+  parentOrganization: { '@type': 'Organization', name: 'Hans Amonn AG', url: 'https://www.hansamonn.ch' },
+};
+
 const ROOMS = [
   {
     key: 'doppel',
@@ -111,6 +126,7 @@ export default function NsHotelPage() {
         <meta property="og:url" content="https://www.hansamonn.ch/ns-hotel" />
         <meta property="og:site_name" content="Hans Amonn AG" />
         <meta name="twitter:card" content="summary_large_image" />
+        <script type="application/ld+json">{JSON.stringify(HOTEL_JSON_LD)}</script>
       </Helmet>
 
       {/* ── Hero ─────────────────────────────────────────────────────────── */}

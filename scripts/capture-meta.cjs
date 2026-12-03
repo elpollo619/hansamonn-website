@@ -3,7 +3,8 @@
  * Records the title, description and preview image that every public page sets for itself,
  * so the build can put them into that page's HTML (scripts/prerender-head.js). WhatsApp,
  * LinkedIn, Facebook and most search engines read only that HTML, not what the page sets
- * after it has loaded.
+ * after it has loaded. It also notes the page's code module, which the HTML then asks for
+ * right away (faster first view).
  *
  * Run it after changing a page title, a description, a project, a service or a team member:
  *   npm run build && npm run meta:capture && npm run build
@@ -33,7 +34,7 @@ function serve() {
     let file = path.join(DIST, clean);
     if (!file.startsWith(DIST)) { res.writeHead(403).end(); return; }
     if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
-    if (!fs.existsSync(file)) file = path.join(DIST, 'index.html');
+    if (!fs.existsSync(file)) file = path.join(DIST, fs.existsSync(path.join(DIST, 'app.html')) ? 'app.html' : 'index.html');
     res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' });
     fs.createReadStream(file).pipe(res);
   });
@@ -59,6 +60,10 @@ async function main() {
     try {
       await page.goto(base + route, { waitUntil: 'networkidle', timeout: 30_000 });
       await page.waitForTimeout(400);
+      // Page modules (src/pages/<Name>.jsx become assets/<Name>-<hash>.js)
+      const pages = await page.evaluate(() => [...new Set(performance.getEntriesByType('resource')
+        .map((e) => new URL(e.name).pathname.match(/^\/assets\/([A-Za-z]+Page)-[\w-]+\.js$/)?.[1])
+        .filter(Boolean))]);
       const found = await page.evaluate(() => {
         const attr = (sel, a = 'content') => document.head.querySelector(sel)?.getAttribute(a) || '';
         // The first large picture at the top of the page: a photo or a background image
@@ -92,6 +97,7 @@ async function main() {
         ...(found.ogTitle && found.ogTitle !== found.title ? { ogTitle: found.ogTitle } : {}),
         ...(found.ogDescription && found.ogDescription !== found.description ? { ogDescription: found.ogDescription } : {}),
         ...(image ? { image: image.replace(SITE, '') } : {}),
+        ...(pages.length ? { pages } : {}),
       };
       // Listings linked from the overview pages (e.g. a single apartment)
       for (const link of found.links) {

@@ -312,6 +312,8 @@ export default defineConfig({
 		},
 	},
 	build: {
+		// read by scripts/prerender-head.js (preloads each page's code), then deleted
+		manifest: true,
 		rollupOptions: {
 			external: [
 				'@babel/parser',

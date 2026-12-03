@@ -6,10 +6,15 @@
  * search engines that do not run JavaScript read only this; in the browser the page sets the
  * same tags again (react-helmet replaces the ones marked data-react-helmet).
  *
- * dist/index.html, which Vercel also sends for every other address, gets the home page's
- * text without a canonical address. Refresh route-meta.json with `npm run meta:capture`.
+ * dist/app.html is the page Vercel sends for every other address (vercel.json): the home
+ * page's texts without a canonical address. Refresh route-meta.json with `npm run meta:capture`.
+ *
+ * Each page's HTML also asks right away for the page's own code (modulepreload, from Vite's
+ * manifest, which is deleted afterwards), which the browser would otherwise find only after
+ * the main script has run: the content shows about 0.1 to 0.6 s sooner on a slow phone.
+ * Preloading the top picture or the font as well made pages slower in the same test.
  */
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'fs';
 import { dirname, join, resolve } from 'path';
 import { fileURLToPath } from 'url';
 
@@ -32,10 +37,34 @@ function previewImage(image) {
   return existsSync(join(DIST, small)) ? small : DEFAULT_IMAGE;
 }
 
+// Vite's manifest: source file -> built file and the chunks it imports
+const MANIFEST = join(DIST, '.vite/manifest.json');
+const manifest = existsSync(MANIFEST) ? JSON.parse(readFileSync(MANIFEST, 'utf8')) : {};
+const entry = Object.values(manifest).find((c) => c.isEntry);
+const inEntry = new Set();
+(function walk(keys) { for (const k of keys || []) if (!inEntry.has(k)) { inEntry.add(k); walk(manifest[k]?.imports); } })(entry?.imports);
+
+/** The built files of a page module and the chunks it needs that the main script does not load */
+function pageFiles(name) {
+  const files = [];
+  const seen = new Set();
+  (function walk(key) {
+    const chunk = manifest[key];
+    if (!chunk || seen.has(key) || inEntry.has(key) || chunk.isEntry) return;
+    seen.add(key);
+    files.push(`/${chunk.file}`);
+    (chunk.imports || []).forEach(walk);
+  })(`src/pages/${name}.jsx`);
+  return files;
+}
+
+const preloads = (m) => (m.pages || []).flatMap(pageFiles).map((href) => `<link rel="modulepreload" crossorigin href="${esc(href)}">`);
+
 function head(route, m, { canonical }) {
   const url = `${SITE}${route}`;
   const image = previewImage(m.image);
   return [
+    ...preloads(m),
     m.description && tag('meta', { name: 'description', content: m.description }),
     tag('meta', { property: 'og:type', content: 'website' }),
     tag('meta', { property: 'og:site_name', content: 'Hans Amonn AG' }),
@@ -54,26 +83,30 @@ function render(template, route, m, opts) {
     .replace('</head>', `\t${head(route, m, opts)}\n\t</head>`);
 }
 
+const APP = join(DIST, 'app.html');
+const template = readFileSync(join(DIST, 'index.html'), 'utf8');
 try {
   const metaFile = resolve(__dirname, 'route-meta.json');
   if (!existsSync(metaFile)) throw new Error('scripts/route-meta.json is missing');
   const meta = JSON.parse(readFileSync(metaFile, 'utf8'));
-  const template = readFileSync(join(DIST, 'index.html'), 'utf8');
   if (template.includes('data-react-helmet')) throw new Error('dist/index.html already has page tags: run vite build first');
 
   let count = 0;
   for (const [route, m] of Object.entries(meta)) {
-    if (route === '/') continue;
     const dir = join(DIST, route);
     if (!dir.startsWith(DIST)) continue;
     mkdirSync(dir, { recursive: true });
     writeFileSync(join(dir, 'index.html'), render(template, route, m, { canonical: true }));
     count++;
   }
-  // Home page and the fallback for every other address: home texts, no canonical address
-  if (meta['/']) writeFileSync(join(DIST, 'index.html'), render(template, '/', meta['/'], { canonical: false }));
-  console.log(`prerender-head: ${count + (meta['/'] ? 1 : 0)} pages with their own title, description and preview image`);
+  // Every other address (a listing, a news post, an old link): home texts, no canonical
+  // address and no preload of the home page's code
+  if (meta['/']) writeFileSync(APP, render(template, '/', { ...meta['/'], pages: [] }, { canonical: false }));
+  console.log(`prerender-head: ${count} pages with their own title, description, preview image and preloads`);
 } catch (err) {
   // A missing preview must never stop a deployment
   console.warn(`prerender-head skipped: ${err.message}`);
+} finally {
+  if (!existsSync(APP)) writeFileSync(APP, template);
+  rmSync(join(DIST, '.vite'), { recursive: true, force: true });
 }
