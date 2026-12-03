@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { getConsent, setConsent, onOpenCookieSettings } from '@/lib/consent';
+import { useTranslation } from '@/i18n';
 
 const BRAND = 'var(--brand-color, #1F497D)';
 
@@ -28,6 +29,7 @@ function Toggle({ checked, onChange, disabled, label }) {
  * Only strictly necessary storage runs without consent.
  */
 export default function CookieBanner() {
+  const { tr } = useTranslation();
   const [visible, setVisible] = useState(false);
   const [details, setDetails] = useState(false);
   const [statistics, setStatistics] = useState(false);
@@ -59,35 +61,33 @@ export default function CookieBanner() {
           exit={{ y: 100, opacity: 0 }}
           transition={{ type: 'spring', stiffness: 260, damping: 28 }}
           role="dialog"
-          aria-label="Cookie-Einstellungen"
+          aria-label={tr('Cookie-Einstellungen')}
           className="fixed bottom-0 left-0 right-0 z-[60] bg-white border-t border-gray-200 shadow-2xl"
         >
           <div className="container mx-auto px-4 sm:px-6 py-5">
             <div className="flex flex-col lg:flex-row lg:items-start gap-5">
               <div className="flex-1 text-sm text-gray-600 leading-relaxed">
-                <p className="font-semibold text-gray-900 mb-1">Wir respektieren Ihre Privatsphäre</p>
+                <p className="font-semibold text-gray-900 mb-1">{tr('Wir respektieren Ihre Privatsphäre')}</p>
                 <p>
-                  Notwendig sind nur Ihre Sprach- und Cookie-Auswahl. Mit Ihrer Einwilligung nutzen wir Google
-                  Analytics für anonyme Statistiken und laden externe Inhalte wie Google Maps; dabei können Daten
-                  an Google (auch in die USA) übermittelt werden. Sie können Ihre Wahl jederzeit unter
-                  «Cookie-Einstellungen» im Seitenfuss ändern. Mehr in der{' '}
-                  <Link to="/cookies" className="underline text-gray-800 hover:text-black">Cookie-Richtlinie</Link> und der{' '}
-                  <Link to="/datenschutz" className="underline text-gray-800 hover:text-black">Datenschutzerklärung</Link>.
+                  {tr('Notwendig sind nur Ihre Sprach- und Cookie-Auswahl. Mit Ihrer Einwilligung nutzen wir Google Analytics für anonyme Statistiken und laden externe Inhalte wie Google Maps; dabei können Daten an Google (auch in die USA) übermittelt werden. Sie können Ihre Wahl jederzeit unter «Cookie-Einstellungen» im Seitenfuss ändern.')}{' '}
+                  {tr('Mehr in der')}{' '}
+                  <Link to="/cookies" className="underline text-gray-800 hover:text-black">{tr('Cookie-Richtlinie')}</Link> {tr('und der')}{' '}
+                  <Link to="/datenschutz" className="underline text-gray-800 hover:text-black">{tr('Datenschutzerklärung')}</Link>.
                 </p>
 
                 {details && (
                   <ul className="mt-4 divide-y divide-gray-100 border-y border-gray-100">
                     <li className="flex items-center justify-between gap-4 py-3">
-                      <span><strong className="text-gray-900">Notwendig</strong><br />Sprache, Merkliste und Cookie-Auswahl auf Ihrem Gerät.</span>
-                      <Toggle checked disabled label="Notwendig" />
+                      <span><strong className="text-gray-900">{tr('Notwendig')}</strong><br />{tr('Sprache, Merkliste und Cookie-Auswahl auf Ihrem Gerät.')}</span>
+                      <Toggle checked disabled label={tr('Notwendig')} />
                     </li>
                     <li className="flex items-center justify-between gap-4 py-3">
-                      <span><strong className="text-gray-900">Statistik</strong><br />Google Analytics (Google Ireland Ltd. / Google LLC, USA), Cookies bis 2 Jahre.</span>
-                      <Toggle checked={statistics} onChange={setStatistics} label="Statistik" />
+                      <span><strong className="text-gray-900">{tr('Statistik')}</strong><br />{tr('Google Analytics (Google Ireland Ltd. / Google LLC, USA), Cookies bis 2 Jahre.')}</span>
+                      <Toggle checked={statistics} onChange={setStatistics} label={tr('Statistik')} />
                     </li>
                     <li className="flex items-center justify-between gap-4 py-3">
-                      <span><strong className="text-gray-900">Externe Inhalte</strong><br />Google Maps und Videos. Ihre IP-Adresse wird an diese Anbieter übermittelt.</span>
-                      <Toggle checked={external} onChange={setExternal} label="Externe Inhalte" />
+                      <span><strong className="text-gray-900">{tr('Externe Inhalte')}</strong><br />{tr('Google Maps und Videos. Ihre IP-Adresse wird an diese Anbieter übermittelt.')}</span>
+                      <Toggle checked={external} onChange={setExternal} label={tr('Externe Inhalte')} />
                     </li>
                   </ul>
                 )}
@@ -100,27 +100,27 @@ export default function CookieBanner() {
                     className="px-4 py-2.5 text-sm font-semibold text-white transition-colors"
                     style={{ backgroundColor: BRAND }}
                   >
-                    Auswahl speichern
+                    {tr('Auswahl speichern')}
                   </button>
                 ) : (
                   <button
                     onClick={() => setDetails(true)}
                     className="px-4 py-2.5 text-sm font-semibold text-gray-700 border border-gray-200 hover:border-gray-400 transition-colors"
                   >
-                    Einstellungen
+                    {tr('Einstellungen')}
                   </button>
                 )}
                 <button
                   onClick={() => save({ statistics: false, external: false })}
                   className="px-4 py-2.5 text-sm font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 transition-colors"
                 >
-                  Nur notwendige
+                  {tr('Nur notwendige')}
                 </button>
                 <button
                   onClick={() => save({ statistics: true, external: true })}
                   className="px-4 py-2.5 text-sm font-semibold text-white bg-[#121D2B] hover:bg-black transition-colors"
                 >
-                  Alle akzeptieren
+                  {tr('Alle akzeptieren')}
                 </button>
               </div>
             </div>

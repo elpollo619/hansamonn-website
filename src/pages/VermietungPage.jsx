@@ -7,7 +7,7 @@ import {
   CheckCircle2, ExternalLink, Coffee, Building2, Sun,
   Bell, Search, X, SlidersHorizontal, CalendarCheck,
 } from 'lucide-react';
-import { useTranslation } from '@/i18n';
+import { useTranslation, msg } from '@/i18n';
 import { getNormalizedVisibleProperties } from '@/data/propertiesStore';
 import InteractiveMapSection from '@/components/InteractiveMapSection';
 import CompareButton from '@/components/CompareButton';
@@ -113,11 +113,12 @@ const NavyCTA = ({ to, label }) => (
 
 const LongStayCTA = ({ item, t }) => <NavyCTA to={getDetailUrl(item)} label={t('vermietung.card.viewProject')} />;
 const ProjectCTA  = ({ item, t }) => <NavyCTA to={getDetailUrl(item)} label={t('vermietung.card.viewProject')} />;
-const ApartmentCTA = ({ item })    => <NavyCTA to={item.link || `/immobilien/${item.id || item.slug}`} label="Mehr erfahren" />;
+const ApartmentCTA = ({ item, tr }) => <NavyCTA to={item.link || `/immobilien/${item.id || item.slug}`} label={tr('Mehr erfahren')} />;
 
 // ─── Listing Card ─────────────────────────────────────────────────────────────
 
 const ListingCard = ({ item, index, t }) => {
+  const { tr } = useTranslation();
   const image      = (item.images && item.images[0]) || { url: '', alt: item.title };
   const isHotel    = item.type === 'hotel';
   const isProject  = item.type === 'project';
@@ -138,7 +139,7 @@ const ListingCard = ({ item, index, t }) => {
       <Link to={getDetailUrl(item)} className={`relative overflow-hidden block bg-gray-100 ${isProject ? 'h-60' : 'h-56'}`}>
         <RentalImage
           src={image.url}
-          alt={image.alt}
+          alt={tr(image.alt)}
           className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[#0D1B2B]/40 via-transparent to-transparent" />
@@ -175,11 +176,11 @@ const ListingCard = ({ item, index, t }) => {
       <div className="p-6 flex flex-col flex-1">
         <div className="flex items-start justify-between gap-3 mb-2">
           <Link to={getDetailUrl(item)} className="min-w-0 hover:text-[#1F497D] transition-colors">
-            <h3 className="font-display text-xl font-semibold leading-tight">{item.title}</h3>
+            <h3 className="font-display text-xl font-semibold leading-tight">{tr(item.title)}</h3>
           </Link>
           <div className="flex-shrink-0"><OccupancyBadge status={item.occupancy || 'frei'} /></div>
         </div>
-        <p className="text-sm text-gray-600 mb-3 leading-relaxed line-clamp-3">{item.subtitle}</p>
+        <p className="text-sm text-gray-600 mb-3 leading-relaxed line-clamp-3">{tr(item.subtitle)}</p>
 
         <div className="flex items-center gap-1.5 text-xs text-gray-500 mb-5">
           <MapPin size={12} className="flex-shrink-0" />
@@ -191,7 +192,7 @@ const ListingCard = ({ item, index, t }) => {
           <div className="flex flex-wrap gap-1.5 mb-4">
             {item.longStayRooms.filter(r => !r.isAddon).slice(0, 2).map((room, i) => (
               <span key={i} className="bg-gray-50 text-gray-500 text-xs px-2.5 py-1 border border-gray-100">
-                {room.label}{room.size ? ` ${room.size}m²` : ''} · CHF {room.price}
+                {tr(room.label)}{room.size ? ` ${room.size}m²` : ''} · CHF {room.price}
               </span>
             ))}
           </div>
@@ -201,7 +202,7 @@ const ListingCard = ({ item, index, t }) => {
         {isHotel && item.features?.length > 0 && (
           <div className="flex flex-wrap gap-1.5 mb-4">
             {item.features.slice(0, 3).map((f) => (
-              <span key={f} className="bg-gray-50 text-gray-500 text-xs px-2 py-0.5">{f}</span>
+              <span key={f} className="bg-gray-50 text-gray-500 text-xs px-2 py-0.5">{tr(f)}</span>
             ))}
           </div>
         )}
@@ -210,7 +211,7 @@ const ListingCard = ({ item, index, t }) => {
         {isProject && item.features?.length > 0 && (
           <div className="flex flex-wrap gap-1.5 mb-4">
             {item.features.slice(0, 3).map((f) => (
-              <span key={f} className="bg-gray-50 text-gray-500 text-xs px-2 py-0.5">{f}</span>
+              <span key={f} className="bg-gray-50 text-gray-500 text-xs px-2 py-0.5">{tr(f)}</span>
             ))}
           </div>
         )}
@@ -219,7 +220,7 @@ const ListingCard = ({ item, index, t }) => {
         {isLongStay && !item.longStayRooms && item.features?.length > 0 && (
           <div className="flex flex-wrap gap-1.5 mb-4">
             {item.features.slice(0, 3).map((f) => (
-              <span key={f} className="bg-gray-50 text-gray-500 text-xs px-2.5 py-1 border border-gray-100">{f}</span>
+              <span key={f} className="bg-gray-50 text-gray-500 text-xs px-2.5 py-1 border border-gray-100">{tr(f)}</span>
             ))}
           </div>
         )}
@@ -229,7 +230,7 @@ const ListingCard = ({ item, index, t }) => {
           <div className="flex items-center gap-2 text-xs bg-green-50 border border-green-100 px-3 py-2 mb-2">
             <CalendarCheck size={12} className="text-green-600 flex-shrink-0" />
             <span className="text-green-700 font-medium">
-              Frei ab {new Date(nextFree).toLocaleDateString('de-CH', { day: '2-digit', month: 'short' })}
+              {tr('Frei ab {date}', { date: new Date(nextFree).toLocaleDateString('de-CH', { day: '2-digit', month: 'short' }) })}
             </span>
           </div>
         )}
@@ -239,7 +240,7 @@ const ListingCard = ({ item, index, t }) => {
           {isHotel     && <HotelCTA item={item} t={t} />}
           {isProject   && <ProjectCTA item={item} t={t} />}
           {isLongStay  && <LongStayCTA item={item} t={t} />}
-          {isApartment && <ApartmentCTA item={item} />}
+          {isApartment && <ApartmentCTA item={item} tr={tr} />}
 
           {/* Compare button */}
           <div className="pt-1">
@@ -253,7 +254,9 @@ const ListingCard = ({ item, index, t }) => {
 
 // ─── Apartments empty state ───────────────────────────────────────────────────
 
-const ApartmentsEmptyState = () => (
+const ApartmentsEmptyState = () => {
+  const { tr } = useTranslation();
+  return (
   <motion.div
     initial={{ opacity: 0, y: 16 }}
     animate={{ opacity: 1, y: 0 }}
@@ -262,10 +265,10 @@ const ApartmentsEmptyState = () => (
     <div className="bg-white border border-gray-100 p-10 md:p-14 text-center max-w-xl mx-auto">
       <Home size={30} className="mx-auto mb-5" style={{ color: BRAND }} />
       <h3 className="font-display text-2xl font-semibold text-[#121D2B] mb-3">
-        Aktuell keine Wohnungen verfügbar
+        {tr('Aktuell keine Wohnungen verfügbar')}
       </h3>
       <p className="text-gray-600 text-sm leading-relaxed mb-6 max-w-sm mx-auto">
-        Wir haben derzeit keine freien Mietwohnungen. Möchten Sie informiert werden, sobald eine Wohnung verfügbar wird?
+        {tr('Wir haben derzeit keine freien Mietwohnungen. Möchten Sie informiert werden, sobald eine Wohnung verfügbar wird?')}
       </p>
       <a
         href="mailto:office@reto-amonn.ch?subject=Warteliste%20Wohnung&body=Ich%20m%C3%B6chte%20auf%20die%20Warteliste%20f%C3%BCr%20eine%20Mietwohnung%20gesetzt%20werden."
@@ -275,24 +278,25 @@ const ApartmentsEmptyState = () => (
         onMouseOut={e => e.currentTarget.style.setProperty('background-color', 'var(--brand-color, #1F497D)')}
       >
         <Bell size={15} />
-        Auf Warteliste setzen
+        {tr('Auf Warteliste setzen')}
       </a>
       <p className="text-xs text-gray-400 mt-3">
-        Wir melden uns sobald etwas frei wird.
+        {tr('Wir melden uns sobald etwas frei wird.')}
       </p>
     </div>
   </motion.div>
-);
+  );
+};
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 // ─── Price range helper ───────────────────────────────────────────────────────
 
 const PRICE_RANGES = [
-  { key: 'all',    label: 'Alle Preise' },
-  { key: 'under1000', label: 'Bis CHF 1000' },
+  { key: 'all',    label: msg('Alle Preise') },
+  { key: 'under1000', label: msg('Bis CHF 1000') },
   { key: '1000-2000', label: 'CHF 1000–2000' },
-  { key: 'over2000',  label: 'Über CHF 2000' },
+  { key: 'over2000',  label: msg('Über CHF 2000') },
 ];
 
 const priceInRange = (price, rangeKey) => {
@@ -307,17 +311,17 @@ const priceInRange = (price, rangeKey) => {
 // ─── Type label map for filter dropdown ──────────────────────────────────────
 
 const TYPE_LABELS = {
-  'all':        'Alle Typen',
-  'long-stay':  'Langzeitmiete',
-  'hotel':      'Hotel',
-  'project':    'Ferienhaus',
-  'apartment':  'Ferienwohnung',
+  'all':        msg('Alle Typen'),
+  'long-stay':  msg('Langzeitmiete'),
+  'hotel':      msg('Hotel'),
+  'project':    msg('Ferienhaus'),
+  'apartment':  msg('Ferienwohnung'),
 };
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 const VermietungPage = () => {
-  const { t } = useTranslation();
+  const { t, tr } = useTranslation();
   const [filter, setFilter] = useState('all');
 
   // Search & filter state
@@ -385,11 +389,11 @@ const VermietungPage = () => {
   };
 
   const tabs = [
-    { key: 'all',       label: 'Alle Angebote',  count: allItems.length },
+    { key: 'all',       label: tr('Alle Angebote'),  count: allItems.length },
     { key: 'long-stay', label: 'Long Stay',       count: counts['long-stay'] },
-    { key: 'hotel',     label: 'Hotel',           count: counts.hotel },
+    { key: 'hotel',     label: tr('Hotel'),           count: counts.hotel },
     { key: 'project',   label: 'Casa Reto',       count: counts.project },
-    { key: 'apartment', label: 'Wohnungen',       count: counts.apartment, disabled: counts.apartment === 0 },
+    { key: 'apartment', label: tr('Wohnungen'),       count: counts.apartment, disabled: counts.apartment === 0 },
   ];
 
   // Service cards for hero
@@ -399,7 +403,7 @@ const VermietungPage = () => {
       icon: Coffee,
       label: 'Long Stay',
       tagline: t('vermietung.hero.serviceLongStay'),
-      price: 'ab CHF 750 / Monat',
+      price: tr('ab CHF 750 / Monat'),
       active: true,
     },
     {
@@ -407,7 +411,7 @@ const VermietungPage = () => {
       icon: Building2,
       label: "N's Hotel",
       tagline: t('vermietung.hero.serviceHotel'),
-      price: 'ab CHF 89 / Zimmer und Nacht',
+      price: tr('ab CHF 89 / Zimmer und Nacht'),
       active: true,
     },
     {
@@ -421,9 +425,13 @@ const VermietungPage = () => {
     {
       key: 'apartment',
       icon: Home,
-      label: 'Wohnungen',
-      tagline: counts.apartment > 0 ? `${counts.apartment} Objekt${counts.apartment > 1 ? 'e' : ''} verfügbar` : 'Aktuell nicht verfügbar',
-      price: counts.apartment > 0 ? 'Jetzt anfragen' : 'Warteliste offen',
+      label: tr('Wohnungen'),
+      tagline: counts.apartment > 0
+        ? (counts.apartment > 1
+          ? tr('{count} Objekte verfügbar', { count: counts.apartment })
+          : tr('{count} Objekt verfügbar', { count: counts.apartment }))
+        : tr('Aktuell nicht verfügbar'),
+      price: tr(counts.apartment > 0 ? 'Jetzt anfragen' : 'Warteliste offen'),
       active: counts.apartment > 0,
     },
   ];
@@ -437,8 +445,8 @@ const VermietungPage = () => {
 
       {/* ── Hero ── */}
       <PageHero
-        eyebrow="Vermietung"
-        title={<span className="block">Wohnen auf Zeit <br className="hidden sm:block" />und auf Dauer</span>}
+        eyebrow={tr('Vermietung')}
+        title={<span className="block">{tr('Wohnen auf Zeit')} <br className="hidden sm:block" />{tr('und auf Dauer')}</span>}
         subtitle={t('vermietung.hero.subtitle')}
         image="/images/muri/titel.jpg"
       >
@@ -446,7 +454,7 @@ const VermietungPage = () => {
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-white/70">
           <span className="flex items-center gap-2">
             <CheckCircle2 size={14} className="text-white/70" />
-            <span><strong className="text-white">{allItems.length}</strong> aktive Angebote</span>
+            <span><strong className="text-white">{allItems.length}</strong> {tr('aktive Angebote')}</span>
           </span>
           <span className="flex items-center gap-2">
             <MapPin size={13} />
@@ -544,14 +552,14 @@ const VermietungPage = () => {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Suchen nach Titel, Ort, Beschreibung …"
+                  placeholder={tr('Suchen nach Titel, Ort, Beschreibung …')}
                   className="w-full pl-9 pr-8 py-3 text-sm bg-white border border-gray-200 text-gray-800 placeholder-gray-400 focus:outline-none focus:border-[#1F497D] transition-colors"
                 />
                 {searchQuery && (
                   <button
                     onClick={() => setSearchQuery('')}
                     className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
-                    aria-label="Suche löschen"
+                    aria-label={tr('Suche löschen')}
                   >
                     <X size={14} />
                   </button>
@@ -562,13 +570,13 @@ const VermietungPage = () => {
               <div className="relative sm:w-44">
                 <SlidersHorizontal size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
                 <select
-                  aria-label="Nach Wohnform filtern"
+                  aria-label={tr('Nach Wohnform filtern')}
                   value={typeFilter}
                   onChange={(e) => setTypeFilter(e.target.value)}
                   className="w-full appearance-none pl-8 pr-8 py-3 text-sm bg-white border border-gray-200 text-gray-700 focus:outline-none focus:border-[#1F497D] transition-colors cursor-pointer"
                 >
                   {Object.entries(TYPE_LABELS).map(([val, label]) => (
-                    <option key={val} value={val}>{label}</option>
+                    <option key={val} value={val}>{tr(label)}</option>
                   ))}
                 </select>
                 <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">
@@ -582,14 +590,14 @@ const VermietungPage = () => {
               <div className="relative sm:w-52">
                 <MapPin size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
                 <select
-                  aria-label="Nach Standort filtern"
+                  aria-label={tr('Nach Standort filtern')}
                   value={locationFilter}
                   onChange={(e) => setLocationFilter(e.target.value)}
                   className="w-full appearance-none pl-8 pr-8 py-3 text-sm bg-white border border-gray-200 text-gray-700 focus:outline-none focus:border-[#1F497D] transition-colors cursor-pointer"
                 >
                   {uniqueLocations.map((loc) => (
                     <option key={loc} value={loc}>
-                      {loc === 'all' ? 'Alle Standorte' : loc}
+                      {loc === 'all' ? tr('Alle Standorte') : loc}
                     </option>
                   ))}
                 </select>
@@ -603,13 +611,13 @@ const VermietungPage = () => {
               {/* Preis dropdown */}
               <div className="relative sm:w-44">
                 <select
-                  aria-label="Nach Preis filtern"
+                  aria-label={tr('Nach Preis filtern')}
                   value={priceFilter}
                   onChange={(e) => setPriceFilter(e.target.value)}
                   className="w-full appearance-none pl-4 pr-8 py-3 text-sm bg-white border border-gray-200 text-gray-700 focus:outline-none focus:border-[#1F497D] transition-colors cursor-pointer"
                 >
                   {PRICE_RANGES.map((r) => (
-                    <option key={r.key} value={r.key}>{r.label}</option>
+                    <option key={r.key} value={r.key}>{tr(r.label)}</option>
                   ))}
                 </select>
                 <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">
@@ -624,7 +632,7 @@ const VermietungPage = () => {
             <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-100">
               <p className="text-xs text-gray-500">
                 <span className="font-semibold text-gray-700">{filtered.length}</span>{' '}
-                {filtered.length === 1 ? 'Ergebnis' : 'Ergebnisse'}
+                {tr(filtered.length === 1 ? 'Ergebnis' : 'Ergebnisse')}
               </p>
               {hasActiveFilters && (
                 <button
@@ -632,7 +640,7 @@ const VermietungPage = () => {
                   className="flex items-center gap-1.5 text-xs font-medium transition-colors" style={{ color: 'var(--brand-color, #1F497D)' }}
                 >
                   <X size={12} />
-                  Filter zurücksetzen
+                  {tr('Filter zurücksetzen')}
                 </button>
               )}
             </div>
@@ -663,10 +671,10 @@ const VermietungPage = () => {
                   <div className="bg-white border border-gray-100 p-10 md:p-14 text-center max-w-lg mx-auto">
                     <Search size={26} className="mx-auto mb-5" style={{ color: BRAND }} />
                     <h3 className="font-display text-2xl font-semibold text-[#121D2B] mb-3">
-                      Keine Ergebnisse gefunden
+                      {tr('Keine Ergebnisse gefunden')}
                     </h3>
                     <p className="text-gray-600 text-sm leading-relaxed mb-6 max-w-xs mx-auto">
-                      Für Ihre aktuellen Filter wurden keine Angebote gefunden. Passen Sie die Suchkriterien an.
+                      {tr('Für Ihre aktuellen Filter wurden keine Angebote gefunden. Passen Sie die Suchkriterien an.')}
                     </p>
                     <button
                       onClick={resetFilters}
@@ -676,7 +684,7 @@ const VermietungPage = () => {
                       onMouseOut={e => e.currentTarget.style.setProperty('background-color', 'var(--brand-color, #1F497D)')}
                     >
                       <X size={14} />
-                      Filter zurücksetzen
+                      {tr('Filter zurücksetzen')}
                     </button>
                   </div>
                 </motion.div>

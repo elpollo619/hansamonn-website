@@ -4,7 +4,7 @@ import { motion, AnimatePresence, useScroll, useSpring } from 'framer-motion';
 import { Menu, X, ChevronDown, Heart, Search, ArrowRight, ArrowUpRight, Phone, Mail } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
-import { useTranslation } from '@/i18n';
+import { useTranslation, msg } from '@/i18n';
 import { useFavorites } from '@/context/FavoritesContext';
 import GlobalSearch from '@/components/GlobalSearch';
 import AmonnLogo from '@/components/AmonnLogo';
@@ -23,43 +23,43 @@ const useMenus = (t) => [
     active: ['/immobilien', '/long-stay', '/ns-hotel', '/casa-reto', '/karte', '/hyporechner'],
     groups: [
       {
-        title: 'Wohnen & Übernachten',
+        title: msg('Wohnen & Übernachten'),
         links: [
-          { to: '/immobilien/long-stay', label: 'Long Stay', sub: 'Möbliert wohnen ab einem Monat' },
+          { to: '/immobilien/long-stay', label: 'Long Stay', sub: msg('Möbliert wohnen ab einem Monat') },
           { to: '/immobilien/short-stay', label: 'Short Stay', sub: "N's Hotel & Casa Reto" },
-          { to: '/immobilien/apartments', label: 'Apartments', sub: 'Mietwohnungen' },
+          { to: '/immobilien/apartments', label: msg('Apartments'), sub: msg('Mietwohnungen') },
         ],
       },
       {
-        title: 'Kaufen & Mehr',
+        title: msg('Kaufen & Mehr'),
         links: [
-          { to: '/immobilien/verkauf', label: 'Verkauf', sub: 'Objekte zum Kauf' },
-          { to: '/karte', label: 'Karte', sub: 'Alle Objekte auf einen Blick' },
-          { to: '/hyporechner', label: 'Hypothekenrechner', sub: 'Tragbarkeit berechnen' },
+          { to: '/immobilien/verkauf', label: msg('Verkauf'), sub: msg('Objekte zum Kauf') },
+          { to: '/karte', label: msg('Karte'), sub: msg('Alle Objekte auf einen Blick') },
+          { to: '/hyporechner', label: msg('Hypothekenrechner'), sub: msg('Tragbarkeit berechnen') },
         ],
       },
     ],
     feature: {
       to: '/immobilien/anfrage',
       image: '/images/kerzers/01.jpg',
-      eyebrow: 'Mietanfrage',
-      title: 'Mietanfrage stellen',
-      sub: 'Zimmer oder Wohnung anfragen',
+      eyebrow: msg('Mietanfrage'),
+      title: msg('Mietanfrage stellen'),
+      sub: msg('Zimmer oder Wohnung anfragen'),
     },
   },
   {
     key: 'architektur',
-    label: 'Architektur',
+    label: msg('Architektur'),
     to: '/architektur',
     active: ['/architektur', '/projekte', '/leistungen', '/neuigkeiten'],
     groups: [
       {
-        title: 'Architektur',
+        title: msg('Architektur'),
         links: [
-          { to: '/architektur', label: 'Übersicht', sub: 'Vom Plan zum Gebäude' },
-          { to: '/projekte', label: 'Projekte', sub: 'Realisierte Bauten' },
-          { to: '/leistungen', label: 'Leistungen', sub: 'Planung bis Bauleitung' },
-          { to: '/neuigkeiten', label: 'Neuigkeiten', sub: 'Aktuelles aus dem Büro' },
+          { to: '/architektur', label: msg('Übersicht'), sub: msg('Vom Plan zum Gebäude') },
+          { to: '/projekte', label: msg('Projekte'), sub: msg('Realisierte Bauten') },
+          { to: '/leistungen', label: msg('Leistungen'), sub: msg('Planung bis Bauleitung') },
+          { to: '/neuigkeiten', label: msg('Neuigkeiten'), sub: msg('Aktuelles aus dem Büro') },
         ],
       },
     ],
@@ -67,22 +67,22 @@ const useMenus = (t) => [
       to: '/architektur',
       image: '/images/ns-hotel/drohne-2.jpg',
       eyebrow: 'Amonn Architektur',
-      title: 'Architektur entdecken',
-      sub: 'Planung, Neubauten und Sanierungen',
+      title: msg('Architektur entdecken'),
+      sub: msg('Planung, Neubauten und Sanierungen'),
     },
   },
   {
     key: 'uberUns',
-    label: 'Über uns',
+    label: msg('Über uns'),
     to: '/uber-uns',
     active: ['/uber-uns', '/team', '/kontakt'],
     groups: [
       {
         title: 'Hans Amonn AG',
         links: [
-          { to: '/uber-uns', label: 'Über uns', sub: 'Familienunternehmen seit 1968' },
-          { to: '/team', label: 'Team', sub: 'Die Menschen hinter den Projekten' },
-          { to: '/kontakt', label: 'Kontakt', sub: 'Wir freuen uns auf Ihre Anfrage' },
+          { to: '/uber-uns', label: msg('Über uns'), sub: msg('Familienunternehmen seit 1968') },
+          { to: '/team', label: msg('Team'), sub: msg('Die Menschen hinter den Projekten') },
+          { to: '/kontakt', label: msg('Kontakt'), sub: msg('Wir freuen uns auf Ihre Anfrage') },
         ],
       },
     ],
@@ -107,11 +107,11 @@ function useSectionVariant(pathname) {
 }
 
 /* ─── Favorites link (shared desktop/mobile) ──────────────────────────── */
-const FavoritesLink = ({ count, className = '' }) => (
+const FavoritesLink = ({ count, className = '', tr }) => (
   <Link
     to="/favoriten"
     className={`relative p-2 text-gray-500 hover:text-[#121D2B] transition-colors ${className}`}
-    aria-label="Meine Favoriten"
+    aria-label={tr('Meine Favoriten')}
   >
     <Heart size={18} className={count > 0 ? 'fill-red-500 text-red-500' : ''} />
     {count > 0 && (
@@ -123,7 +123,7 @@ const FavoritesLink = ({ count, className = '' }) => (
 );
 
 /* ─── Desktop mega panel ──────────────────────────────────────────────── */
-const MegaPanel = ({ menu, onClose }) => (
+const MegaPanel = ({ menu, onClose, tr }) => (
   <motion.div
     initial={{ opacity: 0, y: -10 }}
     animate={{ opacity: 1, y: 0 }}
@@ -135,7 +135,7 @@ const MegaPanel = ({ menu, onClose }) => (
       <div className={`col-span-8 grid gap-10 ${menu.groups.length > 1 ? 'grid-cols-2' : 'grid-cols-1'}`}>
         {menu.groups.map((g) => (
           <div key={g.title}>
-            <p className="eyebrow mb-4">{g.title}</p>
+            <p className="eyebrow mb-4">{tr(g.title)}</p>
             <ul className={menu.groups.length > 1 ? 'space-y-1' : 'grid grid-cols-2 gap-x-10 gap-y-1'}>
               {g.links.map((l, i) => (
                 <motion.li
@@ -151,9 +151,9 @@ const MegaPanel = ({ menu, onClose }) => (
                   >
                     <span>
                       <span className="block font-display text-xl font-semibold text-[#121D2B] leading-tight">
-                        {l.label}
+                        {tr(l.label)}
                       </span>
-                      <span className="block text-sm text-gray-500 mt-0.5">{l.sub}</span>
+                      <span className="block text-sm text-gray-500 mt-0.5">{tr(l.sub)}</span>
                     </span>
                     <ArrowUpRight
                       size={18}
@@ -177,32 +177,32 @@ const MegaPanel = ({ menu, onClose }) => (
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#0D1B2B] via-[#0D1B2B]/30 to-transparent" />
             <div className="absolute inset-x-0 bottom-0 p-6 text-white">
-              <p className="text-[11px] font-semibold tracking-hairline uppercase text-white/70 mb-2">{menu.feature.eyebrow}</p>
+              <p className="text-[11px] font-semibold tracking-hairline uppercase text-white/70 mb-2">{tr(menu.feature.eyebrow)}</p>
               <p className="font-display text-2xl font-semibold leading-tight flex items-center gap-2">
-                {menu.feature.title}
+                {tr(menu.feature.title)}
                 <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
               </p>
-              <p className="text-sm text-white/70 mt-2">{menu.feature.sub}</p>
+              <p className="text-sm text-white/70 mt-2">{tr(menu.feature.sub)}</p>
             </div>
           </Link>
         )}
         {menu.contact && (
           <div className="h-full bg-[#0D1B2B] text-white p-7 flex flex-col">
-            <p className="text-[11px] font-semibold tracking-hairline uppercase text-white/60 mb-4">Direkt erreichbar</p>
+            <p className="text-[11px] font-semibold tracking-hairline uppercase text-white/60 mb-4">{tr('Direkt erreichbar')}</p>
             <a href={PHONE.href} className="flex items-center gap-3 py-3 border-b border-white/10 hover:text-white/80">
               <Phone size={16} /> <span className="font-semibold">{PHONE.label}</span>
             </a>
             <a href={EMAIL.href} className="flex items-center gap-3 py-3 border-b border-white/10 hover:text-white/80">
               <Mail size={16} /> <span className="font-semibold">{EMAIL.label}</span>
             </a>
-            <p className="text-sm text-white/70 mt-4 leading-relaxed">{PHONE_HOURS_SHORT}<br />{OFFICE_HOURS_SHORT}</p>
+            <p className="text-sm text-white/70 mt-4 leading-relaxed">{tr(PHONE_HOURS_SHORT)}<br />{tr(OFFICE_HOURS_SHORT)}</p>
             <p className="text-sm text-white/60 mt-3 leading-relaxed">Blümlisalpstrasse 4<br />3074 Muri bei Bern</p>
             <Link
               to="/termin"
               onClick={onClose}
               className="mt-auto inline-flex items-center justify-center gap-2 bg-white text-gray-900 px-5 py-3 text-sm font-semibold hover:bg-gray-100 transition-colors"
             >
-              Termin buchen <ArrowRight size={15} />
+              {tr('Termin buchen')} <ArrowRight size={15} />
             </Link>
           </div>
         )}
@@ -213,6 +213,7 @@ const MegaPanel = ({ menu, onClose }) => (
 
 /* ─── Mobile fullscreen menu ──────────────────────────────────────────── */
 const MobileMenu = ({ menus, isActive, onClose, top }) => {
+  const { tr } = useTranslation();
   const [open, setOpen] = useState(null);
   return (
     <motion.div
@@ -241,7 +242,7 @@ const MobileMenu = ({ menus, isActive, onClose, top }) => {
                   aria-expanded={expanded}
                 >
                   <span className={`font-display text-[28px] font-semibold leading-tight ${isActive(m.active) ? 'text-white' : 'text-white/80'}`}>
-                    {m.label}
+                    {tr(m.label)}
                   </span>
                   <ChevronDown size={22} className={`text-white/60 transition-transform duration-300 ${expanded ? 'rotate-180' : ''}`} />
                 </button>
@@ -262,13 +263,13 @@ const MobileMenu = ({ menus, isActive, onClose, top }) => {
                             onClick={onClose}
                             className="flex items-center justify-between py-2.5 text-white/75 hover:text-white"
                           >
-                            <span className="text-base font-medium">{l.label}</span>
+                            <span className="text-base font-medium">{tr(l.label)}</span>
                             <ArrowUpRight size={16} className="text-white/40" />
                           </Link>
                         ))}
                         {m.feature && (
                           <Link to={m.feature.to} onClick={onClose} className="flex items-center gap-2 pt-2 text-sm font-semibold text-white">
-                            {m.feature.title} <ArrowRight size={14} />
+                            {tr(m.feature.title)} <ArrowRight size={14} />
                           </Link>
                         )}
                       </div>
@@ -287,14 +288,14 @@ const MobileMenu = ({ menus, isActive, onClose, top }) => {
           className="pt-10 space-y-3"
         >
           <a href={PHONE.href} className="flex items-center gap-3 text-white/80"><Phone size={16} /> {PHONE.label}</a>
-          <p className="pl-7 -mt-1 text-sm text-white/60">{PHONE_HOURS_SHORT}</p>
+          <p className="pl-7 -mt-1 text-sm text-white/60">{tr(PHONE_HOURS_SHORT)}</p>
           <a href={EMAIL.href} className="flex items-center gap-3 text-white/80"><Mail size={16} /> {EMAIL.label}</a>
           <Link
             to="/kontakt"
             onClick={onClose}
             className="mt-4 flex items-center justify-center gap-2 bg-white text-gray-900 px-6 py-4 text-sm font-semibold"
           >
-            Kontakt aufnehmen <ArrowRight size={15} />
+            {tr('Kontakt aufnehmen')} <ArrowRight size={15} />
           </Link>
         </motion.div>
       </div>
@@ -310,7 +311,7 @@ const Header = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const location = useLocation();
-  const { t } = useTranslation();
+  const { t, tr } = useTranslation();
   const sectionVariant = useSectionVariant(location.pathname);
   const { favorites } = useFavorites();
   const menus = useMenus(t);
@@ -382,7 +383,7 @@ const Header = () => {
                 <AmonnLogo variant={sectionVariant} size="sm" />
               </motion.div>
             </AnimatePresence>
-            <span className="sr-only"> – Startseite</span>
+            <span className="sr-only"> – {tr('Startseite')}</span>
           </Link>
 
           {/* Desktop nav */}
@@ -400,7 +401,7 @@ const Header = () => {
                     }`}
                     aria-expanded={open}
                   >
-                    {m.label}
+                    {tr(m.label)}
                     <ChevronDown size={13} className={`transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
                   </Link>
                   {active && (
@@ -420,32 +421,32 @@ const Header = () => {
             <button
               onClick={() => setSearchOpen(true)}
               className="p-2 text-gray-500 hover:text-[#121D2B] transition-colors"
-              aria-label="Suche öffnen"
+              aria-label={tr('Suche öffnen')}
             >
               <Search size={18} />
             </button>
-            <FavoritesLink count={favorites.length} />
+            <FavoritesLink count={favorites.length} tr={tr} />
             <LanguageSwitcher variant="light" />
             <Link
               to="/kontakt"
               className="ml-2 inline-flex items-center gap-2 px-5 py-2.5 text-[15px] font-semibold text-white transition-colors hover:brightness-110"
               style={{ backgroundColor: BRAND }}
             >
-              Kontakt <ArrowRight size={14} />
+              {tr('Kontakt')} <ArrowRight size={14} />
             </Link>
           </div>
 
           {/* Mobile controls */}
           <div className="lg:hidden flex items-center">
-            <button onClick={() => setSearchOpen(true)} className="p-2 text-gray-500" aria-label="Suche">
+            <button onClick={() => setSearchOpen(true)} className="p-2 text-gray-500" aria-label={tr('Suche')}>
               <Search size={18} />
             </button>
-            <FavoritesLink count={favorites.length} />
+            <FavoritesLink count={favorites.length} tr={tr} />
             <LanguageSwitcher variant="light" />
             <button
               onClick={() => setIsMobileMenuOpen((v) => !v)}
               className="p-2 -mr-2 text-[#121D2B]"
-              aria-label={isMobileMenuOpen ? 'Menü schliessen' : 'Menü öffnen'}
+              aria-label={tr(isMobileMenuOpen ? 'Menü schliessen' : 'Menü öffnen')}
               aria-expanded={isMobileMenuOpen}
             >
               {isMobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
@@ -457,7 +458,7 @@ const Header = () => {
       {/* Desktop mega panel */}
       <div className="hidden lg:block" onMouseEnter={() => openMenu && openNow(openMenu)}>
         <AnimatePresence>
-          {activeMenu && <MegaPanel key={activeMenu.key} menu={activeMenu} onClose={() => setOpenMenu(null)} />}
+          {activeMenu && <MegaPanel key={activeMenu.key} menu={activeMenu} onClose={() => setOpenMenu(null)} tr={tr} />}
         </AnimatePresence>
       </div>
 

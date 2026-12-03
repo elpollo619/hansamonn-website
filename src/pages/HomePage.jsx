@@ -10,6 +10,7 @@ import TestimonialsSection from '@/components/TestimonialsSection';
 import StructuredData from '@/components/StructuredData';
 import { OPENING_HOURS_SCHEMA } from '@/data/officeHours';
 import RecentlyViewedSection from '@/components/RecentlyViewedSection';
+import { useTranslation } from '@/i18n';
 
 const organizationSchema = {
   '@context': 'https://schema.org',
@@ -33,14 +34,15 @@ const organizationSchema = {
 };
 
 const HomePage = () => {
+  const { tr } = useTranslation();
   return (
     <>
       <Helmet>
-        <title>Hans Amonn AG – Architektur und Wohnraum in Muri bei Bern</title>
-        <meta name="description" content="Seit 1968 in Muri bei Bern: Architektur für Neubau und Umbau, möblierte Zimmer ab einem Monat, das N's Hotel in Kerzers und die Casa Reto im Tessin." />
+        <title>{tr('Hans Amonn AG – Architektur und Wohnraum in Muri bei Bern')}</title>
+        <meta name="description" content={tr("Seit 1968 in Muri bei Bern: Architektur für Neubau und Umbau, möblierte Zimmer ab einem Monat, das N's Hotel in Kerzers und die Casa Reto im Tessin.")} />
         <meta property="og:type" content="website" />
-        <meta property="og:title" content="Hans Amonn AG – Architektur und Wohnraum aus einer Hand" />
-        <meta property="og:description" content="Wir planen Gebäude und bieten möblierte Zimmer, ein Hotel und ein Ferienhaus im Tessin an. Seit 1968 in Muri bei Bern." />
+        <meta property="og:title" content={tr('Hans Amonn AG – Architektur und Wohnraum aus einer Hand')} />
+        <meta property="og:description" content={tr('Wir planen Gebäude und bieten möblierte Zimmer, ein Hotel und ein Ferienhaus im Tessin an. Seit 1968 in Muri bei Bern.')} />
         <meta property="og:image" content="https://www.hansamonn.ch/images/ns-hotel/aussen.jpg" />
         <meta property="og:url" content="https://www.hansamonn.ch" />
         <meta property="og:site_name" content="Hans Amonn AG" />

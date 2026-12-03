@@ -9,14 +9,14 @@ import PageHero from '@/components/PageHero';
 const BRAND = 'var(--brand-color, #1F497D)';
 
 const ImmobilienOverviewPage = () => {
-  const { t } = useTranslation();
+  const { t, tr } = useTranslation();
 
   const CARDS = [
     {
       to: '/immobilien/vermietung',
       icon: BedDouble,
       image: '/images/ns-hotel/doppelzimmer.jpg',
-      alt: "Doppelzimmer im N's Hotel Kerzers",
+      alt: tr("Doppelzimmer im N's Hotel Kerzers"),
       tag: t('immobilien.vermietung.tag'),
       title: t('immobilien.vermietung.title'),
       subtitle: t('immobilien.vermietung.subtitle'),
@@ -31,7 +31,7 @@ const ImmobilienOverviewPage = () => {
       to: '/immobilien/verkauf',
       icon: Building2,
       image: '/images/ns-hotel/drohne-2.jpg',
-      alt: 'Luftbild der Liegenschaften an der Allmendstrasse in Kerzers',
+      alt: tr('Luftbild der Liegenschaften an der Allmendstrasse in Kerzers'),
       tag: t('immobilien.verkauf.tag'),
       title: t('immobilien.verkauf.title'),
       subtitle: t('immobilien.verkauf.subtitle'),
@@ -47,11 +47,11 @@ const ImmobilienOverviewPage = () => {
   return (
   <>
     <Helmet>
-      <title>Immobilien – Vermietung & Verkauf | Hans Amonn AG</title>
-      <meta name="description" content="Entdecken Sie das Immobilienangebot der Hans Amonn AG: Vermietung von Long Stay, Short Stay und Apartments sowie Kaufobjekte in der Region." />
+      <title>{`${tr('Immobilien – Vermietung & Verkauf')} | Hans Amonn AG`}</title>
+      <meta name="description" content={tr('Entdecken Sie das Immobilienangebot der Hans Amonn AG: Vermietung von Long Stay, Short Stay und Apartments sowie Kaufobjekte in der Region.')} />
       <meta property="og:type" content="website" />
-      <meta property="og:title" content="Immobilien – Vermietung & Verkauf | Hans Amonn AG" />
-      <meta property="og:description" content="Long Stay, Short Stay, Apartments und Kaufobjekte in der Region Bern – Hans Amonn AG." />
+      <meta property="og:title" content={`${tr('Immobilien – Vermietung & Verkauf')} | Hans Amonn AG`} />
+      <meta property="og:description" content={tr('Long Stay, Short Stay, Apartments und Kaufobjekte in der Region Bern – Hans Amonn AG.')} />
       <meta property="og:image" content="https://www.hansamonn.ch/images/kerzers/titel.jpg" />
       <meta property="og:url" content="https://www.hansamonn.ch/immobilien" />
       <meta property="og:site_name" content="Hans Amonn AG" />

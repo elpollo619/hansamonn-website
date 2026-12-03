@@ -2,7 +2,7 @@ import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { MapPin, Phone, Mail, Facebook, Instagram, Linkedin, ArrowRight, CalendarDays, Clock, Send } from 'lucide-react';
-import { useTranslation } from '@/i18n';
+import { useTranslation, msg } from '@/i18n';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import { openCookieSettings } from '@/lib/consent';
 import AmonnLogo from '@/components/AmonnLogo';
@@ -16,12 +16,12 @@ const NO_CTA = ['/', '/kontakt', '/termin', '/immobilien', '/immobilien/vermietu
 const PROPERTY_PATHS = ['/immobilien', '/long-stay', '/ns-hotel', '/casa-reto', '/karte', '/vergleich', '/favoriten', '/hyporechner', '/preisrechner'];
 const CTA = {
   project: {
-    title: 'Haben Sie ein Projekt?', sub: 'Sprechen wir darüber.',
-    secondary: { to: '/termin', label: 'Termin buchen', icon: CalendarDays },
+    title: msg('Haben Sie ein Projekt?'), sub: msg('Sprechen wir darüber.'),
+    secondary: { to: '/termin', label: msg('Termin buchen'), icon: CalendarDays },
   },
   property: {
-    title: 'Fragen zu unseren Angeboten?', sub: 'Wir beraten Sie gern.',
-    secondary: { to: '/immobilien/anfrage', label: 'Mietanfrage stellen', icon: Send },
+    title: msg('Fragen zu unseren Angeboten?'), sub: msg('Wir beraten Sie gern.'),
+    secondary: { to: '/immobilien/anfrage', label: msg('Mietanfrage stellen'), icon: Send },
   },
 };
 
@@ -30,7 +30,7 @@ const Footer = () => {
   const showCta = !NO_CTA.includes(pathname);
   const cta = PROPERTY_PATHS.some((p) => pathname === p || pathname.startsWith(p + '/')) ? CTA.property : CTA.project;
   const SecondaryIcon = cta.secondary.icon;
-  const { t } = useTranslation();
+  const { t, tr } = useTranslation();
   const year    = new Date().getFullYear();
   const phone   = getSetting('phone');
   const email   = getSetting('email');
@@ -38,34 +38,34 @@ const Footer = () => {
 
   const cols = [
     {
-      heading: 'Immobilien',
+      heading: msg('Immobilien'),
       links: [
-        { to: '/immobilien/vermietung', label: 'Vermietung' },
+        { to: '/immobilien/vermietung', label: msg('Vermietung') },
         { to: '/immobilien/long-stay',  label: 'Long Stay' },
         { to: '/immobilien/short-stay', label: 'Short Stay' },
-        { to: '/immobilien/apartments', label: 'Apartments' },
-        { to: '/immobilien/verkauf',    label: 'Verkauf' },
-        { to: '/immobilien/anfrage',    label: 'Mietanfrage' },
+        { to: '/immobilien/apartments', label: msg('Apartments') },
+        { to: '/immobilien/verkauf',    label: msg('Verkauf') },
+        { to: '/immobilien/anfrage',    label: msg('Mietanfrage') },
       ],
     },
     {
-      heading: 'Architektur',
+      heading: msg('Architektur'),
       links: [
-        { to: '/architektur',                   label: 'Übersicht' },
-        { to: '/leistungen/planung-entwurf',    label: 'Planung & Entwurf' },
-        { to: '/leistungen/neubauten',          label: 'Neubauten' },
-        { to: '/leistungen/sanierungen-umbauten', label: 'Sanierungen' },
-        { to: '/leistungen/projektbegleitung',  label: 'Projektbegleitung' },
-        { to: '/projekte',                      label: 'Projekte' },
+        { to: '/architektur',                   label: msg('Übersicht') },
+        { to: '/leistungen/planung-entwurf',    label: msg('Planung & Entwurf') },
+        { to: '/leistungen/neubauten',          label: msg('Neubauten') },
+        { to: '/leistungen/sanierungen-umbauten', label: msg('Sanierungen') },
+        { to: '/leistungen/projektbegleitung',  label: msg('Projektbegleitung') },
+        { to: '/projekte',                      label: msg('Projekte') },
       ],
     },
     {
-      heading: 'Über uns',
+      heading: msg('Über uns'),
       links: [
-        { to: '/uber-uns',   label: 'Über uns' },
-        { to: '/team',       label: 'Team' },
-        { to: '/kontakt',    label: 'Kontakt' },
-        { to: '/neuigkeiten', label: 'Neuigkeiten' },
+        { to: '/uber-uns',   label: msg('Über uns') },
+        { to: '/team',       label: msg('Team') },
+        { to: '/kontakt',    label: msg('Kontakt') },
+        { to: '/neuigkeiten', label: msg('Neuigkeiten') },
         { to: '/faq',        label: 'FAQ' },
       ],
     },
@@ -84,8 +84,8 @@ const Footer = () => {
             transition={{ duration: 0.6 }}
           >
             <h2 className="font-display font-semibold leading-tight tracking-tight text-2xl md:text-3xl">
-              {cta.title}<br />
-              <span className="text-white/60">{cta.sub}</span>
+              {tr(cta.title)}<br />
+              <span className="text-white/60">{tr(cta.sub)}</span>
             </h2>
           </motion.div>
           <div className="flex flex-wrap gap-3">
@@ -93,13 +93,13 @@ const Footer = () => {
               to="/kontakt"
               className="inline-flex items-center gap-2 bg-white text-gray-900 px-6 py-3.5 text-sm font-semibold hover:bg-gray-100 transition-colors"
             >
-              Kontakt aufnehmen <ArrowRight size={16} />
+              {tr('Kontakt aufnehmen')} <ArrowRight size={16} />
             </Link>
             <Link
               to={cta.secondary.to}
               className="inline-flex items-center gap-2 border border-white/30 px-6 py-3.5 text-sm font-semibold text-white hover:bg-white/10 transition-colors"
             >
-              <SecondaryIcon size={16} /> {cta.secondary.label}
+              <SecondaryIcon size={16} /> {tr(cta.secondary.label)}
             </Link>
           </div>
         </div>
@@ -116,7 +116,7 @@ const Footer = () => {
               <AmonnLogo variant="main" size="md" color="#fff" lightColor="rgba(255,255,255,0.8)" />
             </Link>
             <p className="text-white/55 text-sm leading-relaxed mb-6 max-w-xs">
-              {t('footer.tagline') || 'Ihr Partner für Architektur und Immobilien in der Region Bern, seit über 55 Jahren.'}
+              {t('footer.tagline') || tr('Ihr Partner für Architektur und Immobilien in der Region Bern, seit über 55 Jahren.')}
             </p>
             <div className="space-y-2.5 mb-6">
               <div className="flex items-start gap-2.5">
@@ -131,7 +131,7 @@ const Footer = () => {
               </div>
               <div className="flex items-start gap-2.5">
                 <Clock size={14} className="text-white/40 mt-0.5 flex-shrink-0" />
-                <p className="text-white/55 text-sm leading-relaxed">{PHONE_HOURS_SHORT}<br />{OFFICE_HOURS_SHORT}</p>
+                <p className="text-white/55 text-sm leading-relaxed">{tr(PHONE_HOURS_SHORT)}<br />{tr(OFFICE_HOURS_SHORT)}</p>
               </div>
               <div className="flex items-center gap-2.5">
                 <Mail size={14} className="text-white/40 flex-shrink-0" />
@@ -161,13 +161,13 @@ const Footer = () => {
           {cols.map((col) => (
             <div key={col.heading}>
               <p className="text-[11px] font-semibold tracking-hairline text-white/60 uppercase mb-4">
-                {col.heading}
+                {tr(col.heading)}
               </p>
               <ul className="space-y-2.5">
                 {col.links.map((l) => (
                   <li key={l.to}>
                     <Link to={l.to} className="text-white/60 hover:text-white text-sm transition-colors">
-                      {l.label}
+                      {tr(l.label)}
                     </Link>
                   </li>
                 ))}
@@ -184,12 +184,12 @@ const Footer = () => {
             © {year} Hans Amonn AG · Blümlisalpstrasse 4, 3074 Muri bei Bern · UID CHE-106.957.227
           </p>
           <div className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs">
-            <Link to="/impressum" className="text-white/60 hover:text-white/70 transition-colors">Impressum</Link>
-            <Link to="/datenschutz" className="text-white/60 hover:text-white/70 transition-colors">Datenschutz</Link>
-            <Link to="/agb" className="text-white/60 hover:text-white/70 transition-colors">AGB</Link>
-            <Link to="/stornierung" className="text-white/60 hover:text-white/70 transition-colors">Stornierung</Link>
-            <Link to="/cookies" className="text-white/60 hover:text-white/70 transition-colors">Cookies</Link>
-            <button type="button" onClick={openCookieSettings} className="text-white/60 hover:text-white/70 transition-colors">Cookie-Einstellungen</button>
+            <Link to="/impressum" className="text-white/60 hover:text-white/70 transition-colors">{tr('Impressum')}</Link>
+            <Link to="/datenschutz" className="text-white/60 hover:text-white/70 transition-colors">{tr('Datenschutz')}</Link>
+            <Link to="/agb" className="text-white/60 hover:text-white/70 transition-colors">{tr('AGB')}</Link>
+            <Link to="/stornierung" className="text-white/60 hover:text-white/70 transition-colors">{tr('Stornierung')}</Link>
+            <Link to="/cookies" className="text-white/60 hover:text-white/70 transition-colors">{tr('Cookies')}</Link>
+            <button type="button" onClick={openCookieSettings} className="text-white/60 hover:text-white/70 transition-colors">{tr('Cookie-Einstellungen')}</button>
           </div>
         </div>
       </div>

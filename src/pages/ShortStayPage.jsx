@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { Hotel, ArrowRight, ExternalLink, MapPin, Mail, Sun } from 'lucide-react';
 import { Helmet } from 'react-helmet';
 import PageHero from '@/components/PageHero';
+import { useTranslation, msg } from '@/i18n';
 
 const BRAND = 'var(--brand-color, #1F497D)';
 
@@ -26,18 +27,19 @@ const RentalImage = ({ src, alt, className }) => {
 };
 
 export default function ShortStayPage() {
+  const { tr } = useTranslation();
   return (
     <div className="bg-white">
       <Helmet>
-        <title>Short Stay & Ferienhaus | Hans Amonn AG</title>
-        <meta name="description" content="N's Hotel Kerzers und Casa Reto am Lago Maggiore. Kurzaufenthalte und Ferienhaus-Vermietung." />
+        <title>{`${tr('Short Stay & Ferienhaus')} | Hans Amonn AG`}</title>
+        <meta name="description" content={tr("N's Hotel Kerzers und Casa Reto am Lago Maggiore. Kurzaufenthalte und Ferienhaus-Vermietung.")} />
       </Helmet>
       {/* Hero */}
       <PageHero
-        back={{ to: '/immobilien', label: 'Immobilien' }}
-        eyebrow="Vermietung"
+        back={{ to: '/immobilien', label: tr('Immobilien') }}
+        eyebrow={tr('Vermietung')}
         title="Short Stay"
-        subtitle="Kurzaufenthalte, Business Trips und Ferienunterkünfte. Direkt buchbar oder über Booking.com und Airbnb."
+        subtitle={tr('Kurzaufenthalte, Business Trips und Ferienunterkünfte. Direkt buchbar oder über Booking.com und Airbnb.')}
         image="/images/ns-hotel/lounge.jpg"
       />
 
@@ -52,7 +54,7 @@ export default function ShortStayPage() {
               <RentalImage src="/images/ns-hotel/aussen.jpg" alt="N's Hotel Kerzers" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
               <div className="absolute top-4 left-4">
                 <span className="inline-flex items-center gap-1.5 bg-white/90 text-gray-800 text-xs font-semibold px-3 py-1.5">
-                  <Hotel size={13} /> Hotel
+                  <Hotel size={13} /> {tr('Hotel')}
                 </span>
               </div>
             </div>
@@ -62,10 +64,10 @@ export default function ShortStayPage() {
               </div>
               <h2 className="display-heading text-3xl md:text-4xl mb-6">N's Hotel</h2>
               <p className="text-gray-600 leading-relaxed mb-4">
-                Ein modernes Boutique-Hotel im Herzen von Kerzers, mit Self Check-in, durchdachtem Design und allem, was Sie für einen entspannten oder produktiven Aufenthalt brauchen.
+                {tr('Ein modernes Boutique-Hotel im Herzen von Kerzers, mit Self Check-in, durchdachtem Design und allem, was Sie für einen entspannten oder produktiven Aufenthalt brauchen.')}
               </p>
               <p className="text-gray-600 leading-relaxed mb-8">
-                Ideal für Geschäftsreisen, Zwischenstopps und Kurzbesuche in der Region Bern-Seeland. Einfach buchen, unkompliziert einchecken.
+                {tr('Ideal für Geschäftsreisen, Zwischenstopps und Kurzbesuche in der Region Bern-Seeland. Einfach buchen, unkompliziert einchecken.')}
               </p>
               <div className="space-y-3">
                 <a
@@ -77,7 +79,7 @@ export default function ShortStayPage() {
                     onMouseOver={e => e.currentTarget.style.setProperty('background-color', 'var(--brand-color-dark, #173963)')}
                     onMouseOut={e => e.currentTarget.style.setProperty('background-color', 'var(--brand-color, #1F497D)')}
                 >
-                  <ExternalLink size={15} /> Direkt buchen
+                  <ExternalLink size={15} /> {tr('Direkt buchen')}
                 </a>
                 <div className="grid grid-cols-2 gap-3">
                   <a
@@ -101,7 +103,7 @@ export default function ShortStayPage() {
                   href="mailto:office@reto-amonn.ch?subject=Anfrage%20N%27s%20Hotel"
                   className="w-full flex items-center justify-center gap-2 py-3 px-6 border border-gray-200 text-gray-700 hover:bg-gray-50 transition-colors text-sm font-semibold"
                 >
-                  <Mail size={14} /> Direkt anfragen
+                  <Mail size={14} /> {tr('Direkt anfragen')}
                 </a>
               </div>
             </div>
@@ -121,16 +123,15 @@ export default function ShortStayPage() {
                 <MapPin size={13} /> Gordemo / Lago Maggiore, Tessin
               </div>
               <div className="inline-flex items-center gap-2 bg-white border border-gray-200 text-gray-700 text-xs font-semibold px-3 py-1.5 mb-5 w-fit">
-                <Sun size={13} /> Ferienhaus
+                <Sun size={13} /> {tr('Ferienhaus')}
               </div>
               <h2 className="display-heading text-3xl md:text-4xl mb-6">Casa Reto</h2>
               <p className="text-gray-600 leading-relaxed mb-6">
-                Unser Ferienhaus in Gordemo oberhalb von Tenero, am Eingang zum Verzascatal: vier Schlafzimmer für bis
-                zu acht Gäste, Wohnzimmer mit Holzofen, Garten mit Pergola und ein weiter Blick über den Lago Maggiore.
+                {tr('Unser Ferienhaus in Gordemo oberhalb von Tenero, am Eingang zum Verzascatal: vier Schlafzimmer für bis zu acht Gäste, Wohnzimmer mit Holzofen, Garten mit Pergola und ein weiter Blick über den Lago Maggiore.')}
               </p>
               <div className="flex flex-wrap gap-2 mb-8">
-                {['Seeblick', 'Garten mit Pergola', 'Bis 8 Gäste', '4 Schlafzimmer', 'Tessin'].map(tag => (
-                  <span key={tag} className="text-xs bg-white text-gray-600 px-3 py-1.5 border border-gray-200">{tag}</span>
+                {[msg('Seeblick'), msg('Garten mit Pergola'), msg('Bis 8 Gäste'), msg('4 Schlafzimmer'), 'Tessin'].map(tag => (
+                  <span key={tag} className="text-xs bg-white text-gray-600 px-3 py-1.5 border border-gray-200">{tr(tag)}</span>
                 ))}
               </div>
               <div className="space-y-3">
@@ -141,7 +142,7 @@ export default function ShortStayPage() {
                   onMouseOver={e => e.currentTarget.style.setProperty('background-color', 'var(--brand-color-dark, #173963)')}
                   onMouseOut={e => e.currentTarget.style.setProperty('background-color', 'var(--brand-color, #1F497D)')}
                 >
-                  Alle Details ansehen <ArrowRight size={15} />
+                  {tr('Alle Details ansehen')} <ArrowRight size={15} />
                 </Link>
                 <div className="grid grid-cols-3 gap-3">
                   <a
@@ -173,7 +174,7 @@ export default function ShortStayPage() {
                   href="mailto:office@reto-amonn.ch?subject=Anfrage%20Casa%20Reto"
                   className="w-full flex items-center justify-center gap-2 bg-white py-3 px-6 border border-gray-200 text-gray-700 hover:bg-gray-50 transition-colors text-sm font-semibold"
                 >
-                  <Mail size={14} /> Direkt anfragen
+                  <Mail size={14} /> {tr('Direkt anfragen')}
                 </a>
               </div>
             </div>
@@ -191,14 +192,14 @@ export default function ShortStayPage() {
             {...fadeUp}
             className="max-w-2xl mx-auto text-center"
           >
-            <h2 className="display-heading text-3xl md:text-4xl mb-5">Allgemeine Anfrage für Short Stay</h2>
-            <p className="text-gray-600 leading-relaxed mb-8">Nicht sicher, was Sie brauchen? Wir helfen Ihnen gerne dabei, die richtige Option zu finden.</p>
+            <h2 className="display-heading text-3xl md:text-4xl mb-5">{tr('Allgemeine Anfrage für Short Stay')}</h2>
+            <p className="text-gray-600 leading-relaxed mb-8">{tr('Nicht sicher, was Sie brauchen? Wir helfen Ihnen gerne dabei, die richtige Option zu finden.')}</p>
             <Link
               to="/immobilien/anfrage"
               className="inline-flex items-center gap-2 text-white font-semibold text-sm px-6 py-3 transition-colors"
               style={{ backgroundColor: BRAND }}
             >
-              Zur Anfrage <ArrowRight size={15} />
+              {tr('Zur Anfrage')} <ArrowRight size={15} />
             </Link>
           </motion.div>
         </div>

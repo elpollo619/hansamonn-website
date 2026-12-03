@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import LazyMount from '@/components/LazyMount';
+import { useTranslation, msg } from '@/i18n';
 
 const ModelViewer3D = lazy(() => import('@/components/ModelViewer3D'));
 
@@ -28,14 +29,14 @@ function SheetCard({ src, alt, label, note, plan = false, className = '' }) {
 const ROUTES = [
   {
     to: '/immobilien',
-    title: 'Unterkunft finden',
-    sub: 'Long Stay · Hotel · Ferienhaus',
+    title: msg('Unterkunft finden'),
+    sub: msg('Long Stay · Hotel · Ferienhaus'),
     primary: true,
   },
   {
     to: '/architektur',
-    title: 'Bauprojekt planen',
-    sub: 'Neubau · Umbau · Bauleitung',
+    title: msg('Bauprojekt planen'),
+    sub: msg('Neubau · Umbau · Bauleitung'),
   },
 ];
 
@@ -44,6 +45,7 @@ const ROUTES = [
  * Hans Amonn AG can show: a building it planned (N's Hotel) next to its own floor plan.
  */
 export default function HomeHero() {
+  const { tr } = useTranslation();
   return (
     <section className="bg-white">
       <div className="container mx-auto px-6 pt-10 pb-14 md:pt-16 md:pb-20">
@@ -55,15 +57,17 @@ export default function HomeHero() {
             transition={{ duration: 0.5 }}
             className="lg:col-span-6 min-w-0"
           >
-            <p className="font-mono text-xs text-gray-600">Muri bei Bern · seit 1968</p>
+            <p className="font-mono text-xs text-gray-600">{tr('Muri bei Bern · seit 1968')}</p>
             <h1 className="mt-4 font-display text-[2.3rem] leading-[1.08] md:text-5xl lg:text-[2.5rem] xl:text-[3.1rem] font-semibold tracking-tight text-[#121D2B]">
-              Architektur und Wohnraum <br className="hidden xl:block" />aus einer Hand.
+              {tr('Architektur und Wohnraum \naus einer Hand.').split('\n').map((line, i) => (
+                <React.Fragment key={line}>{i > 0 && <br className="hidden xl:block" />}{line}</React.Fragment>
+              ))}
             </h1>
             <p className="mt-5 text-lg text-gray-600 leading-relaxed max-w-md">
-              Als Familienunternehmen planen wir Gebäude und bieten möblierte Zimmer, ein Hotel und ein Ferienhaus im Tessin an.
+              {tr('Als Familienunternehmen planen wir Gebäude und bieten möblierte Zimmer, ein Hotel und ein Ferienhaus im Tessin an.')}
             </p>
 
-            <nav aria-label="Einstieg" className="mt-8 grid gap-3 max-w-md">
+            <nav aria-label={tr('Einstieg')} className="mt-8 grid gap-3 max-w-md">
               {ROUTES.map((r) => (
                 <Link
                   key={r.to}
@@ -75,8 +79,8 @@ export default function HomeHero() {
                   }`}
                 >
                   <span>
-                    <span className="block text-lg font-semibold leading-tight">{r.title}</span>
-                    <span className={`block mt-0.5 text-sm ${r.primary ? 'text-white/80' : 'text-gray-600'}`}>{r.sub}</span>
+                    <span className="block text-lg font-semibold leading-tight">{tr(r.title)}</span>
+                    <span className={`block mt-0.5 text-sm ${r.primary ? 'text-white/80' : 'text-gray-600'}`}>{tr(r.sub)}</span>
                   </span>
                   <ArrowRight size={20} className="shrink-0 transition-transform group-hover:translate-x-1" aria-hidden="true" />
                 </Link>
@@ -104,23 +108,23 @@ export default function HomeHero() {
                 <SheetCard
                   className="lg:absolute lg:-left-8 lg:-bottom-24 lg:w-[34%]"
                   src="/images/home/ns-hotel-1og-plan.webp"
-                  alt="Grundriss 1. Obergeschoss des N's Hotel mit den Zimmern 101 bis 109"
-                  label="Plan"
-                  note="1. OG · 2022"
+                  alt={tr("Grundriss 1. Obergeschoss des N's Hotel mit den Zimmern 101 bis 109")}
+                  label={tr('Plan')}
+                  note={tr('1. OG · 2022')}
                   plan
                 />
                 <SheetCard
                   className="lg:absolute lg:-right-4 lg:-bottom-20 lg:w-[30%]"
                   src="/images/ns-hotel/aussen.jpg"
-                  alt="Das fertige N's Hotel an der Allmendstrasse 14 in Kerzers"
-                  label="Gebäude"
+                  alt={tr("Das fertige N's Hotel an der Allmendstrasse 14 in Kerzers")}
+                  label={tr('Gebäude')}
                   note="Kerzers · 2024"
                 />
               </div>
             </div>
             <figcaption className="mt-4 text-sm text-gray-600 lg:text-right">
-              N's Hotel in Kerzers: Grundriss, 3D-Modell aus dem Ausführungsplan 1:50 (2022) und das fertige Gebäude.
-              <span className="block font-mono text-[11px] mt-1">Umgebung: Amtliche Vermessung · © swisstopo</span>
+              {tr("N's Hotel in Kerzers: Grundriss, 3D-Modell aus dem Ausführungsplan 1:50 (2022) und das fertige Gebäude.")}
+              <span className="block font-mono text-[11px] mt-1">{tr('Umgebung: Amtliche Vermessung · © swisstopo')}</span>
             </figcaption>
           </motion.figure>
         </div>
