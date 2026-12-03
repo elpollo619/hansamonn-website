@@ -2,6 +2,7 @@ import React from 'react';
 import { Helmet } from 'react-helmet';
 import { Link } from 'react-router-dom';
 import LegalPage from '@/components/LegalPage';
+import { useTranslation } from '@/i18n';
 
 const SECTIONS = [
   {
@@ -71,14 +72,17 @@ const SECTIONS = [
   },
 ];
 
-const ImpressumPage = () => (
+const ImpressumPage = () => {
+  const { tr } = useTranslation();
+  return (
   <>
     <Helmet>
-      <title>Impressum | Hans Amonn AG</title>
-      <meta name="description" content="Impressum der Hans Amonn AG, Muri bei Bern: Kontakt, Handelsregister, UID und MWST-Nummer." />
+      <title>{`${tr('Impressum')} | Hans Amonn AG`}</title>
+      <meta name="description" content={tr('Impressum der Hans Amonn AG, Muri bei Bern: Kontakt, Handelsregister, UID und MWST-Nummer.')} />
     </Helmet>
     <LegalPage title="Impressum" sections={SECTIONS} />
   </>
-);
+  );
+};
 
 export default ImpressumPage;

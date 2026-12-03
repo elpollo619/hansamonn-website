@@ -2,6 +2,7 @@ import React from 'react';
 import { Helmet } from 'react-helmet';
 import { Link } from 'react-router-dom';
 import LegalPage from '@/components/LegalPage';
+import { useTranslation } from '@/i18n';
 
 const MAIL = <a href="mailto:office@reto-amonn.ch">office@reto-amonn.ch</a>;
 
@@ -80,14 +81,17 @@ const SECTIONS = [
   },
 ];
 
-const StornoPage = () => (
+const StornoPage = () => {
+  const { tr } = useTranslation();
+  return (
   <>
     <Helmet>
-      <title>Stornierung und Rückerstattung | Hans Amonn AG</title>
-      <meta name="description" content="Stornierungs- und Rückerstattungsbedingungen der Hans Amonn AG für Buchungen über Plattformen, Direktbuchungen und Long Stay." />
+      <title>{`${tr('Stornierung und Rückerstattung')} | Hans Amonn AG`}</title>
+      <meta name="description" content={tr('Stornierungs- und Rückerstattungsbedingungen der Hans Amonn AG für Buchungen über Plattformen, Direktbuchungen und Long Stay.')} />
     </Helmet>
     <LegalPage title="Stornierung & Rückerstattung" asOf="26. September 2026" sections={SECTIONS} />
   </>
-);
+  );
+};
 
 export default StornoPage;

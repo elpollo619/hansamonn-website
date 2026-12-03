@@ -2,6 +2,7 @@ import React from 'react';
 import { Helmet } from 'react-helmet';
 import { Link } from 'react-router-dom';
 import LegalPage from '@/components/LegalPage';
+import { useTranslation } from '@/i18n';
 import { openCookieSettings } from '@/lib/consent';
 
 const ROWS = [
@@ -98,14 +99,17 @@ const SECTIONS = [
   },
 ];
 
-const CookiePolicyPage = () => (
+const CookiePolicyPage = () => {
+  const { tr } = useTranslation();
+  return (
   <>
     <Helmet>
-      <title>Cookie-Richtlinie | Hans Amonn AG</title>
-      <meta name="description" content="Welche Cookies und lokalen Speicherungen hansamonn.ch verwendet, wofür und wie lange, und wie Sie Ihre Einwilligung ändern." />
+      <title>{`${tr('Cookie-Richtlinie')} | Hans Amonn AG`}</title>
+      <meta name="description" content={tr('Welche Cookies und lokalen Speicherungen hansamonn.ch verwendet, wofür und wie lange, und wie Sie Ihre Einwilligung ändern.')} />
     </Helmet>
     <LegalPage title="Cookie-Richtlinie" asOf="22. Oktober 2026" sections={SECTIONS} />
   </>
-);
+  );
+};
 
 export default CookiePolicyPage;

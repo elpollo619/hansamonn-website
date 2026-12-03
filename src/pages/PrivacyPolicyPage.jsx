@@ -2,6 +2,7 @@ import React from 'react';
 import { Helmet } from 'react-helmet';
 import { Link } from 'react-router-dom';
 import LegalPage from '@/components/LegalPage';
+import { useTranslation } from '@/i18n';
 import { openCookieSettings } from '@/lib/consent';
 
 const MAIL = <a href="mailto:office@reto-amonn.ch">office@reto-amonn.ch</a>;
@@ -252,14 +253,17 @@ const SECTIONS = [
   },
 ];
 
-const PrivacyPolicyPage = () => (
+const PrivacyPolicyPage = () => {
+  const { tr } = useTranslation();
+  return (
   <>
     <Helmet>
-      <title>Datenschutzerklärung | Hans Amonn AG</title>
-      <meta name="description" content="Datenschutzerklärung der Hans Amonn AG nach Schweizer DSG: welche Daten wir bearbeiten, wofür, bei welchen Dienstleistern und welche Rechte Sie haben." />
+      <title>{`${tr('Datenschutzerklärung')} | Hans Amonn AG`}</title>
+      <meta name="description" content={tr('Datenschutzerklärung der Hans Amonn AG nach Schweizer DSG: welche Daten wir bearbeiten, wofür, bei welchen Dienstleistern und welche Rechte Sie haben.')} />
     </Helmet>
     <LegalPage title="Datenschutzerklärung" asOf="22. Oktober 2026" sections={SECTIONS} />
   </>
-);
+  );
+};
 
 export default PrivacyPolicyPage;

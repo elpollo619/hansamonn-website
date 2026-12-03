@@ -2,6 +2,7 @@ import React from 'react';
 import { Helmet } from 'react-helmet';
 import { Link } from 'react-router-dom';
 import LegalPage from '@/components/LegalPage';
+import { useTranslation } from '@/i18n';
 
 const SECTIONS = [
   {
@@ -125,14 +126,17 @@ const SECTIONS = [
   },
 ];
 
-const AgbPage = () => (
+const AgbPage = () => {
+  const { tr } = useTranslation();
+  return (
   <>
     <Helmet>
-      <title>AGB | Hans Amonn AG</title>
-      <meta name="description" content="Allgemeine Geschäftsbedingungen der Hans Amonn AG für die Website, Anfragen, Vermietung und Buchungen." />
+      <title>{`${tr('AGB')} | Hans Amonn AG`}</title>
+      <meta name="description" content={tr('Allgemeine Geschäftsbedingungen der Hans Amonn AG für die Website, Anfragen, Vermietung und Buchungen.')} />
     </Helmet>
     <LegalPage title="Allgemeine Geschäftsbedingungen" asOf="26. September 2026" sections={SECTIONS} />
   </>
-);
+  );
+};
 
 export default AgbPage;
