@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { Calculator, TrendingUp, Info } from 'lucide-react';
+import { useTranslation } from '@/i18n';
 
 /** Format number as Swiss-style CHF string: CHF 1'234'567 */
 function chf(value) {
@@ -25,6 +26,7 @@ function annuity(principal, annualRate, years) {
 const LAUFZEIT_OPTIONS = [10, 15, 20, 25];
 
 const MortgageCalculator = () => {
+  const { tr } = useTranslation();
   const [kaufpreis, setKaufpreis] = useState(600000);
   const [ekPct, setEkPct] = useState(20);
   const [zinssatz, setZinssatz] = useState(2.5);
@@ -53,8 +55,8 @@ const MortgageCalculator = () => {
           <Calculator size={18} className="text-white" />
         </div>
         <div>
-          <h2 className="font-display text-white text-xl font-semibold leading-tight">Hypothekenrechner</h2>
-          <p className="text-gray-300 text-xs mt-0.5">Annuitätenmodell · Schweizer Standard</p>
+          <h2 className="font-display text-white text-xl font-semibold leading-tight">{tr('Hypothekenrechner')}</h2>
+          <p className="text-gray-300 text-xs mt-0.5">{tr('Annuitätenmodell · Schweizer Standard')}</p>
         </div>
       </div>
 
@@ -65,10 +67,10 @@ const MortgageCalculator = () => {
           {/* Kaufpreis */}
           <div>
             <div className="flex justify-between items-baseline mb-2">
-              <label className="text-sm font-semibold text-gray-700">Kaufpreis</label>
+              <label className="text-sm font-semibold text-gray-700">{tr('Kaufpreis')}</label>
               <span className="text-sm font-bold text-gray-900">{chf(kaufpreis)}</span>
             </div>
-            <input aria-label="Kaufpreis"
+            <input aria-label={tr('Kaufpreis')}
               type="range"
               min={100000}
               max={2000000}
@@ -86,13 +88,13 @@ const MortgageCalculator = () => {
           {/* Eigenkapital */}
           <div>
             <div className="flex justify-between items-baseline mb-2">
-              <label className="text-sm font-semibold text-gray-700">Eigenkapital</label>
+              <label className="text-sm font-semibold text-gray-700">{tr('Eigenkapital')}</label>
               <span className="text-sm font-bold text-gray-900">
                 {ekPct}% &nbsp;
                 <span className="text-gray-500 font-normal">({chf(eigenkapital)})</span>
               </span>
             </div>
-            <input aria-label="Eigenkapital"
+            <input aria-label={tr('Eigenkapital')}
               type="range"
               min={10}
               max={50}
@@ -110,10 +112,10 @@ const MortgageCalculator = () => {
           {/* Zinssatz */}
           <div>
             <div className="flex justify-between items-baseline mb-2">
-              <label className="text-sm font-semibold text-gray-700">Zinssatz (p.a.)</label>
+              <label className="text-sm font-semibold text-gray-700">{tr('Zinssatz (p.a.)')}</label>
               <span className="text-sm font-bold text-gray-900">{zinssatz.toFixed(1)}%</span>
             </div>
-            <input aria-label="Zinssatz (p.a.)"
+            <input aria-label={tr('Zinssatz (p.a.)')}
               type="number"
               min={0.1}
               max={10}
@@ -126,7 +128,7 @@ const MortgageCalculator = () => {
 
           {/* Laufzeit */}
           <div>
-            <label className="text-sm font-semibold text-gray-700 block mb-2">Laufzeit</label>
+            <label className="text-sm font-semibold text-gray-700 block mb-2">{tr('Laufzeit')}</label>
             <div className="grid grid-cols-4 gap-2">
               {LAUFZEIT_OPTIONS.map(y => (
                 <button
@@ -138,7 +140,7 @@ const MortgageCalculator = () => {
                       : 'bg-white text-gray-700 border-gray-200 hover:border-gray-400'
                   }`}
                 >
-                  {y}J
+                  {tr('{years}J', { years: y })}
                 </button>
               ))}
             </div>
@@ -147,10 +149,10 @@ const MortgageCalculator = () => {
           {/* Monatliches Haushaltseinkommen */}
           <div>
             <div className="flex justify-between items-baseline mb-2">
-              <label className="text-sm font-semibold text-gray-700">Brutto-Monatseinkommen</label>
+              <label className="text-sm font-semibold text-gray-700">{tr('Brutto-Monatseinkommen')}</label>
               <span className="text-sm font-bold text-gray-900">{chf(monatseinkommen)}</span>
             </div>
-            <input aria-label="Brutto-Monatseinkommen"
+            <input aria-label={tr('Brutto-Monatseinkommen')}
               type="number"
               min={1000}
               max={100000}
@@ -164,24 +166,24 @@ const MortgageCalculator = () => {
 
         {/* ── RIGHT: Results ───────────────────────────────────────── */}
         <div className="space-y-4">
-          <h3 className="text-sm font-semibold text-gray-700">Ergebnis</h3>
+          <h3 className="text-sm font-semibold text-gray-700">{tr('Ergebnis')}</h3>
 
           {/* Hypothek */}
           <div className="surface-warm p-4">
-            <p className="text-xs text-gray-500 mb-0.5">Hypothek (Finanzierungsbedarf)</p>
+            <p className="text-xs text-gray-500 mb-0.5">{tr('Hypothek (Finanzierungsbedarf)')}</p>
             <p className="font-display text-3xl font-semibold text-[#121D2B] leading-none mt-1">{chf(hypothek)}</p>
           </div>
 
           {/* Monatsrate */}
           <div className="bg-[#0D1B2B] p-4 text-white">
-            <p className="text-xs text-white/70 mb-0.5">Monatliche Rate</p>
+            <p className="text-xs text-white/70 mb-0.5">{tr('Monatliche Rate')}</p>
             <p className="font-display text-4xl font-semibold leading-none mt-1">{chf(monatsrate)}</p>
-            <p className="text-xs text-white/70 mt-1">Annuität · {laufzeit} Jahre · {zinssatz.toFixed(1)}% p.a.</p>
+            <p className="text-xs text-white/70 mt-1">{tr('Annuität · {years} Jahre · {rate}% p.a.', { years: laufzeit, rate: zinssatz.toFixed(1) })}</p>
           </div>
 
           {/* Jährliche Zinsen Jahr 1 */}
           <div className="surface-warm p-4">
-            <p className="text-xs text-gray-500 mb-0.5">Jährliche Zinsen (1. Jahr)</p>
+            <p className="text-xs text-gray-500 mb-0.5">{tr('Jährliche Zinsen (1. Jahr)')}</p>
             <p className="text-xl font-bold text-gray-900">{chf(jahresZinsen)}</p>
           </div>
 
@@ -195,7 +197,7 @@ const MortgageCalculator = () => {
           }`}>
             <div className="flex items-start justify-between gap-2">
               <div>
-                <p className="text-xs text-gray-500 mb-0.5">Tragbarkeit (Rate / Einkommen)</p>
+                <p className="text-xs text-gray-500 mb-0.5">{tr('Tragbarkeit (Rate / Einkommen)')}</p>
                 <p className={`text-xl font-bold ${
                   tragbarkeitOk === null ? 'text-gray-900' : tragbarkeitOk ? 'text-gray-900' : 'text-red-700'
                 }`}>
@@ -206,11 +208,11 @@ const MortgageCalculator = () => {
                 <span className={`text-xs font-semibold px-2.5 py-1 mt-1 ${
                   tragbarkeitOk ? 'bg-gray-200 text-gray-700' : 'bg-red-100 text-red-700'
                 }`}>
-                  {tragbarkeitOk ? 'Erfüllt' : 'Nicht erfüllt'}
+                  {tr(tragbarkeitOk ? 'Erfüllt' : 'Nicht erfüllt')}
                 </span>
               )}
             </div>
-            <p className="text-xs text-gray-400 mt-1">Schweizer Richtwert: max. 33% des Einkommens</p>
+            <p className="text-xs text-gray-400 mt-1">{tr('Schweizer Richtwert: max. 33% des Einkommens')}</p>
           </div>
 
           {/* LTV indicator */}
@@ -219,8 +221,8 @@ const MortgageCalculator = () => {
           }`}>
             <TrendingUp size={15} className="flex-shrink-0" />
             <span>
-              Belehnungsgrad: <strong>{ltvPct.toFixed(0)}%</strong>
-              {ltvOk ? ', innerhalb der 80%-Grenze' : ', über der 80%-Grenze'}
+              {tr('Belehnungsgrad:')} <strong>{ltvPct.toFixed(0)}%</strong>
+              {tr(ltvOk ? ', innerhalb der 80%-Grenze' : ', über der 80%-Grenze')}
             </span>
           </div>
         </div>
@@ -231,8 +233,7 @@ const MortgageCalculator = () => {
         <div className="flex items-start gap-2 flex-1 min-w-0">
           <Info size={14} className="text-gray-400 mt-0.5 flex-shrink-0" />
           <p className="text-xs text-gray-500 leading-relaxed">
-            Diese Berechnung ist unverbindlich und dient nur zur Orientierung.
-            Kontaktieren Sie uns für eine persönliche Beratung.
+            {tr('Diese Berechnung ist unverbindlich und dient nur zur Orientierung. Kontaktieren Sie uns für eine persönliche Beratung.')}
           </p>
         </div>
         <Link
@@ -242,7 +243,7 @@ const MortgageCalculator = () => {
           onMouseOver={e => e.currentTarget.style.setProperty('background-color', 'var(--brand-color-dark, #173963)')}
           onMouseOut={e => e.currentTarget.style.setProperty('background-color', 'var(--brand-color, #1F497D)')}
         >
-          Beratung anfragen
+          {tr('Beratung anfragen')}
         </Link>
       </div>
     </div>

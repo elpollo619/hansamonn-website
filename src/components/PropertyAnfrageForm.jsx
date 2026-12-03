@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import FormPrivacyNote from '@/components/FormPrivacyNote';
 import { User, Mail, Phone, MessageSquare, Check, Loader2, AlertCircle, Calendar } from 'lucide-react';
 import { getSupabase } from '@/lib/db';
+import { useTranslation } from '@/i18n';
 
 const inp = 'w-full border border-gray-300 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-gray-400 focus:border-transparent transition';
 const lbl = 'block text-sm font-semibold text-gray-700 mb-1.5';
@@ -15,6 +16,7 @@ const INIT = { vorname: '', nachname: '', email: '', telefon: '', einzug: '', na
  * @prop {boolean} showDate     - show "Gewünschter Einzug" date field (long-stay)
  */
 export default function PropertyAnfrageForm({ propertyName = '', contactEmail = 'office@reto-amonn.ch', showDate = false }) {
+  const { tr } = useTranslation();
   const [form, setForm]     = useState(INIT);
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
@@ -24,9 +26,9 @@ export default function PropertyAnfrageForm({ propertyName = '', contactEmail = 
 
   function validate() {
     const e = {};
-    if (!form.vorname.trim())  e.vorname  = 'Vorname erforderlich';
-    if (!form.nachname.trim()) e.nachname = 'Nachname erforderlich';
-    if (!form.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) e.email = 'Gültige E-Mail erforderlich';
+    if (!form.vorname.trim())  e.vorname  = tr('Vorname erforderlich');
+    if (!form.nachname.trim()) e.nachname = tr('Nachname erforderlich');
+    if (!form.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) e.email = tr('Gültige E-Mail erforderlich');
     setErrors(e);
     return Object.keys(e).length === 0;
   }
@@ -106,7 +108,7 @@ ${form.nachricht ? `<tr><td style="padding:4px 12px 4px 0;color:#666;vertical-al
       setDone(true);
     } catch (err) {
       void err;
-      setErrors({ submit: 'Fehler beim Senden. Bitte versuchen Sie es erneut.' });
+      setErrors({ submit: tr('Fehler beim Senden. Bitte versuchen Sie es erneut.') });
     } finally {
       setLoading(false);
     }
@@ -117,8 +119,8 @@ ${form.nachricht ? `<tr><td style="padding:4px 12px 4px 0;color:#666;vertical-al
       <div className="w-16 h-16 bg-gray-100 flex items-center justify-center mb-4">
         <Check size={28} className="text-gray-600" />
       </div>
-      <h3 className="text-xl font-bold text-gray-900 mb-2">Anfrage gesendet!</h3>
-      <p className="text-gray-500 max-w-sm">Wir melden uns innerhalb von 24 Stunden. Eine Bestätigung wurde an {form.email} gesendet.</p>
+      <h3 className="text-xl font-bold text-gray-900 mb-2">{tr('Anfrage gesendet!')}</h3>
+      <p className="text-gray-500 max-w-sm">{tr('Wir melden uns innerhalb von 24 Stunden. Eine Bestätigung wurde an {email} gesendet.', { email: form.email })}</p>
     </div>
   );
 
@@ -126,40 +128,40 @@ ${form.nachricht ? `<tr><td style="padding:4px 12px 4px 0;color:#666;vertical-al
     <form onSubmit={handleSubmit} noValidate className="space-y-5">
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <label className={lbl} htmlFor="pa-vorname"><User size={11} className="inline mr-1" />Vorname *</label>
+          <label className={lbl} htmlFor="pa-vorname"><User size={11} className="inline mr-1" />{tr('Vorname *')}</label>
           <input id="pa-vorname" type="text" value={form.vorname} onChange={e => set('vorname', e.target.value)} placeholder="Max" className={inp} />
           {errors.vorname && <p className="text-xs text-red-500 mt-1">{errors.vorname}</p>}
         </div>
         <div>
-          <label className={lbl} htmlFor="pa-nachname">Nachname *</label>
+          <label className={lbl} htmlFor="pa-nachname">{tr('Nachname *')}</label>
           <input id="pa-nachname" type="text" value={form.nachname} onChange={e => set('nachname', e.target.value)} placeholder="Mustermann" className={inp} />
           {errors.nachname && <p className="text-xs text-red-500 mt-1">{errors.nachname}</p>}
         </div>
       </div>
 
       <div>
-        <label className={lbl} htmlFor="pa-email"><Mail size={11} className="inline mr-1" />E-Mail *</label>
+        <label className={lbl} htmlFor="pa-email"><Mail size={11} className="inline mr-1" />{tr('E-Mail *')}</label>
         <input id="pa-email" type="email" value={form.email} onChange={e => set('email', e.target.value)} placeholder="max@beispiel.ch" className={inp} />
         {errors.email && <p className="text-xs text-red-500 mt-1">{errors.email}</p>}
       </div>
 
       <div>
-        <label className={lbl} htmlFor="pa-telefon"><Phone size={11} className="inline mr-1" />Telefon</label>
+        <label className={lbl} htmlFor="pa-telefon"><Phone size={11} className="inline mr-1" />{tr('Telefon')}</label>
         <input id="pa-telefon" type="tel" value={form.telefon} onChange={e => set('telefon', e.target.value)} placeholder="+41 79 123 45 67" className={inp} />
       </div>
 
       {showDate && (
         <div>
-          <label className={lbl} htmlFor="pa-einzug"><Calendar size={11} className="inline mr-1" />Gewünschter Einzug</label>
+          <label className={lbl} htmlFor="pa-einzug"><Calendar size={11} className="inline mr-1" />{tr('Gewünschter Einzug')}</label>
           <input id="pa-einzug" type="date" value={form.einzug} onChange={e => set('einzug', e.target.value)}
             min={new Date().toISOString().split('T')[0]} className={inp} />
         </div>
       )}
 
       <div>
-        <label className={lbl} htmlFor="pa-nachricht"><MessageSquare size={11} className="inline mr-1" />Nachricht</label>
+        <label className={lbl} htmlFor="pa-nachricht"><MessageSquare size={11} className="inline mr-1" />{tr('Nachricht')}</label>
         <textarea id="pa-nachricht" rows={3} value={form.nachricht} onChange={e => set('nachricht', e.target.value)}
-          placeholder="Ihre Fragen oder besonderen Wünsche…" className={inp + ' resize-none'} />
+          placeholder={tr('Ihre Fragen oder besonderen Wünsche…')} className={inp + ' resize-none'} />
       </div>
 
       {errors.submit && (
@@ -177,9 +179,9 @@ ${form.nachricht ? `<tr><td style="padding:4px 12px 4px 0;color:#666;vertical-al
         onMouseOver={e => { if (!e.currentTarget.disabled) e.currentTarget.style.setProperty('background-color', 'var(--brand-color-dark, #173963)'); }}
         onMouseOut={e => e.currentTarget.style.setProperty('background-color', 'var(--brand-color, #1F497D)')}
       >
-        {loading ? <><Loader2 size={16} className="animate-spin" /> Senden…</> : <><Check size={16} /> Anfrage senden</>}
+        {loading ? <><Loader2 size={16} className="animate-spin" /> {tr('Senden…')}</> : <><Check size={16} /> {tr('Anfrage senden')}</>}
       </button>
-      <p className="text-xs text-gray-400 text-center">Sie erhalten automatisch eine Bestätigung per E-Mail.</p>
+      <p className="text-xs text-gray-400 text-center">{tr('Sie erhalten automatisch eine Bestätigung per E-Mail.')}</p>
     </form>
   );
 }

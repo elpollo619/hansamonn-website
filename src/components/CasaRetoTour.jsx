@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Expand, Pause, Play } from 'lucide-react';
 import Lightbox from '@/components/Lightbox';
 import { CR_PLANS, CR_TOUR } from '@/data/casaReto';
+import { useTranslation } from '@/i18n';
 
 const BRAND = 'var(--brand-color, #1F497D)';
 const AUTOPLAY_MS = 6000;
@@ -13,6 +14,7 @@ const AUTOPLAY_MS = 6000;
  * itself as a slideshow.
  */
 export default function CasaRetoTour() {
+  const { tr } = useTranslation();
   const [stop, setStop] = useState(0);
   const [photo, setPhoto] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -73,7 +75,7 @@ export default function CasaRetoTour() {
             <motion.img
               key={image.url}
               src={image.url}
-              alt={image.alt}
+              alt={tr(image.alt)}
               initial={{ opacity: 0, scale: 1.02 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0 }}
@@ -87,7 +89,7 @@ export default function CasaRetoTour() {
                 type="button"
                 onClick={() => { setPlaying(false); setPhoto((photo - 1 + current.images.length) % current.images.length); }}
                 className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center bg-white/90 hover:bg-white text-gray-900"
-                aria-label="Vorheriges Foto"
+                aria-label={tr('Vorheriges Foto')}
               >
                 <ChevronLeft size={20} />
               </button>
@@ -95,7 +97,7 @@ export default function CasaRetoTour() {
                 type="button"
                 onClick={() => { setPlaying(false); setPhoto((photo + 1) % current.images.length); }}
                 className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center bg-white/90 hover:bg-white text-gray-900"
-                aria-label="Nächstes Foto"
+                aria-label={tr('Nächstes Foto')}
               >
                 <ChevronRight size={20} />
               </button>
@@ -106,7 +108,7 @@ export default function CasaRetoTour() {
             onClick={() => { setPlaying(false); setLightbox(photo); }}
             className="absolute top-3 right-3 inline-flex items-center gap-1.5 bg-black/55 hover:bg-black/70 text-white text-xs font-semibold px-3 py-2"
           >
-            <Expand size={14} /> Vollbild
+            <Expand size={14} /> {tr('Vollbild')}
           </button>
           <span className="absolute bottom-3 left-3 bg-black/55 text-white text-xs font-semibold px-2.5 py-1.5">
             {photo + 1} / {current.images.length}
@@ -132,7 +134,7 @@ export default function CasaRetoTour() {
                 type="button"
                 onClick={() => { setPlaying(false); setPhoto(i); }}
                 className={`shrink-0 w-20 h-14 overflow-hidden border-2 transition-colors ${i === photo ? 'border-[#1F497D]' : 'border-transparent opacity-70 hover:opacity-100'}`}
-                aria-label={`Foto ${i + 1}: ${im.alt}`}
+                aria-label={tr('Foto {n}: {alt}', { n: i + 1, alt: tr(im.alt) })}
               >
                 <img src={im.url} alt="" loading="lazy" className="w-full h-full object-cover" />
               </button>
@@ -143,19 +145,19 @@ export default function CasaRetoTour() {
         <div className="mt-6 flex items-start justify-between gap-6">
           <div className="min-w-0">
             <p className="text-sm text-gray-500 mb-1">
-              Station {stop + 1} von {CR_TOUR.length} · {CR_PLANS[current.level].label}
+              {tr('Station {n} von {total}', { n: stop + 1, total: CR_TOUR.length })} · {tr(CR_PLANS[current.level].label)}
             </p>
             <h3 className="font-display text-2xl md:text-3xl font-semibold text-[#121D2B] leading-tight">
-              {current.title}
+              {tr(current.title)}
             </h3>
-            <p className="text-sm font-semibold mt-1" style={{ color: BRAND }}>{current.meta}</p>
+            <p className="text-sm font-semibold mt-1" style={{ color: BRAND }}>{tr(current.meta)}</p>
           </div>
           <div className="flex shrink-0 gap-2">
             <button
               type="button"
               onClick={() => pick(stop - 1)}
               className="w-11 h-11 flex items-center justify-center border border-gray-200 hover:border-gray-400 text-gray-700"
-              aria-label="Vorheriger Raum"
+              aria-label={tr('Vorheriger Raum')}
             >
               <ArrowLeft size={18} />
             </button>
@@ -165,13 +167,13 @@ export default function CasaRetoTour() {
               className="h-11 px-4 inline-flex items-center gap-2 text-white text-sm font-semibold"
               style={{ backgroundColor: BRAND }}
             >
-              <span className="sr-only sm:hidden">Nächster Raum</span>
-              <span className="hidden sm:inline"><span className="sr-only">Weiter zu </span>{CR_TOUR[(stop + 1) % CR_TOUR.length].title}</span>
+              <span className="sr-only sm:hidden">{tr('Nächster Raum')}</span>
+              <span className="hidden sm:inline"><span className="sr-only">{tr('Weiter zu')} </span>{tr(CR_TOUR[(stop + 1) % CR_TOUR.length].title)}</span>
               <ArrowRight size={18} />
             </button>
           </div>
         </div>
-        <p className="mt-4 text-gray-600 leading-relaxed max-w-2xl">{current.text}</p>
+        <p className="mt-4 text-gray-600 leading-relaxed max-w-2xl">{tr(current.text)}</p>
       </div>
 
       {/* Floor plan + stops */}
@@ -187,7 +189,7 @@ export default function CasaRetoTour() {
                 style={level === key ? { backgroundColor: BRAND } : undefined}
                 aria-pressed={level === key}
               >
-                {p.label}
+                {tr(p.label)}
               </button>
             ))}
           </div>
@@ -197,12 +199,12 @@ export default function CasaRetoTour() {
             className="inline-flex items-center gap-2 text-sm font-semibold text-gray-700 hover:text-gray-900"
           >
             {playing ? <Pause size={16} /> : <Play size={16} />}
-            {playing ? 'Pause' : 'Rundgang abspielen'}
+            {tr(playing ? 'Pause' : 'Rundgang abspielen')}
           </button>
         </div>
 
         <div className="relative border border-gray-200 bg-[#F6F8FA]" style={{ aspectRatio: `${plan.w} / ${plan.h}` }}>
-          <img src={plan.src} alt={`Grundriss ${plan.label}`} className="absolute inset-0 w-full h-full object-contain" />
+          <img src={plan.src} alt={tr('Grundriss {level}', { level: tr(plan.label) })} className="absolute inset-0 w-full h-full object-contain" />
           {spots.map((s) => {
             const on = s.index === stop;
             const [x0, y0, x1, y1] = s.area;
@@ -213,21 +215,21 @@ export default function CasaRetoTour() {
                 onClick={() => pick(s.index)}
                 className={`absolute flex items-center justify-center border-2 transition-colors ${on ? 'border-[#1F497D] bg-[#1F497D]/15' : 'border-transparent hover:border-[#1F497D]/50 hover:bg-[#1F497D]/10'}`}
                 style={{ left: `${x0}%`, top: `${y0}%`, width: `${x1 - x0}%`, height: `${y1 - y0}%` }}
-                aria-label={s.title}
+                aria-label={tr(s.title)}
                 aria-current={on ? 'step' : undefined}
               >
                 <span
                   className={`pointer-events-none whitespace-nowrap px-2 py-1 text-[11px] sm:text-xs font-semibold shadow-sm ${on ? 'text-white' : 'bg-white/95 text-[#121D2B]'}`}
                   style={on ? { backgroundColor: BRAND } : undefined}
                 >
-                  {s.short || s.title}
+                  {tr(s.short || s.title)}
                 </span>
               </button>
             );
           })}
         </div>
         <p className="mt-2 text-xs text-gray-500">
-          Grundriss aus den Bauplänen, beschriftet auf Italienisch (Camera = Zimmer, Doccia = Dusche, Cucina = Küche).
+          {tr('Grundriss aus den Bauplänen, beschriftet auf Italienisch (Camera = Zimmer, Doccia = Dusche, Cucina = Küche).')}
         </p>
       </div>
 
@@ -245,14 +247,14 @@ export default function CasaRetoTour() {
               >
                 {i + 1}
               </span>
-              {s.title}
+              {tr(s.title)}
             </button>
           </li>
         ))}
       </ol>
 
       {lightbox !== null && (
-        <Lightbox images={current.images} initialIndex={lightbox} onClose={() => setLightbox(null)} />
+        <Lightbox images={current.images.map((im) => ({ ...im, alt: tr(im.alt) }))} initialIndex={lightbox} onClose={() => setLightbox(null)} />
       )}
     </div>
   );
