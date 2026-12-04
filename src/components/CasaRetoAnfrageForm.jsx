@@ -5,6 +5,7 @@ import { Calendar, Users, User, Mail, Phone, MessageSquare, Check, Loader2, Aler
 import { getSupabase } from '@/lib/db';
 import { useTranslation, msg } from '@/i18n';
 import { escapeHtml as esc } from '@/lib/escapeHtml';
+import { useSpamGuard } from '@/lib/spamGuard';
 
 const inp = 'w-full border border-gray-300 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-gray-400 focus:border-transparent transition';
 const lbl = 'block text-sm font-semibold text-gray-700 mb-1.5';
@@ -32,6 +33,8 @@ export default function CasaRetoAnfrageForm() {
     setForm((f) => ({ ...f, ankunft: anreise, abreise, ...(gaeste >= 1 && gaeste <= 8 ? { gaeste } : {}) }));
   }, [searchParams]);
 
+  const spam = useSpamGuard();
+
   function validate() {
     const e = {};
     if (!form.ankunft)  e.ankunft  = msg('Ankunftsdatum erforderlich');
@@ -47,6 +50,7 @@ export default function CasaRetoAnfrageForm() {
   async function handleSubmit(e) {
     e.preventDefault();
     if (!validate()) return;
+    if (spam.isSpam()) { setDone(true); return; }
     setLoading(true);
     try {
       // Save to mietanfragen (visible in admin dashboard)
@@ -215,6 +219,7 @@ ${form.nachricht ? `<tr><td style="padding:4px 12px 4px 0;color:#666;vertical-al
         {loading ? <><Loader2 size={16} className="animate-spin" /> {tr('Senden…')}</> : <><Check size={16} /> {tr('Anfrage senden')}</>}
       </button>
       <p className="text-xs text-gray-400 text-center">{tr('Wir antworten innerhalb von 24 Stunden.')}</p>
+      {spam.trap}
     </form>
   );
 }

@@ -3,6 +3,7 @@ import FormPrivacyNote from '@/components/FormPrivacyNote';
 import { Calendar, Clock, User, Mail, Phone, MessageSquare, CheckCircle2, Loader2 } from 'lucide-react';
 import { getSupabase } from '@/lib/db';
 import { useTranslation, msg } from '@/i18n';
+import { useSpamGuard } from '@/lib/spamGuard';
 
 const ART_OPTIONS = [msg('Besichtigung'), msg('Beratungsgespräch'), msg('Online-Meeting')];
 const UHRZEIT_OPTIONS = ['08:00–10:00', '10:00–12:00', '13:00–15:00', '15:00–17:00'];
@@ -28,8 +29,11 @@ export default function TerminbuchungForm({ propertyId = '', propertyName = '' }
 
   const set = (field, value) => setForm((f) => ({ ...f, [field]: value }));
 
+  const spam = useSpamGuard();
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (spam.isSpam()) { setSuccess(true); setForm({ ...EMPTY }); return; }
     setSubmitting(true);
     setError('');
 
@@ -226,6 +230,7 @@ export default function TerminbuchungForm({ propertyId = '', propertyName = '' }
       <p className="text-xs text-gray-400 text-center">
         {tr('Wir bestätigen Ihren Terminwunsch in der Regel innerhalb von 1 Werktag.')}
       </p>
+      {spam.trap}
     </form>
   );
 }

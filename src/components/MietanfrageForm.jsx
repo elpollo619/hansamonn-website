@@ -4,6 +4,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { getSupabase } from "../lib/db";
 import { useTranslation, msg } from "@/i18n";
 import { escapeHtml as esc } from '@/lib/escapeHtml';
+import { useSpamGuard } from '@/lib/spamGuard';
 import {
   User, Building2, Car, PhoneCall, FileText, CheckSquare,
   Upload, X, AlertCircle, CheckCircle2, Loader2, CalendarDays,
@@ -427,6 +428,8 @@ export default function MietanfrageForm() {
     });
   };
 
+  const spam = useSpamGuard();
+
   const validate = () => {
     const required = t('mietanfrage.errRequired') || tr('Pflichtfeld');
     const e = {};
@@ -454,6 +457,7 @@ export default function MietanfrageForm() {
       document.querySelector("[data-error]")?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
+    if (spam.isSpam()) { setDone(true); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
     setLoading(true);
     try {
       const supabase = await getSupabase();
@@ -843,6 +847,7 @@ export default function MietanfrageForm() {
             </>
           )}
         </button>
+        {spam.trap}
       </form>
     </div>
   );
