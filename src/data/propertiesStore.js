@@ -2,6 +2,8 @@
 // Firebase-ready architecture: replace localStorage.getItem/setItem calls
 // with Firestore reads/writes (getDoc, setDoc, collection) to migrate to Firebase.
 
+import { isAirbnbIcal } from '@/lib/ical';
+
 const STORAGE_KEY = 'ha_properties_v3';
 
 // Known coordinates for default properties (used for migration when lat/lng is missing)
@@ -170,7 +172,7 @@ const DEFAULT_PROPERTIES = [
     link: '/immobilien/casa-reto',
     bookingUrl: '',
     airbnbUrl: 'https://www.airbnb.ch/rooms/625660996936132774',
-    icalUrl: 'https://www.airbnb.ch/calendar/ical/625660996936132774.ics?t=82a02050ce864c73b599648976548358',
+    icalUrl: 'saved:casa-reto', // Airbnb and Booking.com, links saved in Supabase (src/lib/ical.js)
     contactEmail: 'office@reto-amonn.ch',
     visible: true,
     features: ['Seeblick', 'Garten mit Pergola', 'Bis 8 Gäste'],
@@ -205,8 +207,10 @@ function migrate(props) {
     const storedImages = Array.isArray(p.images) ? p.images : [];
     const defaultImages = def?.images ?? [];
     const images = storedImages.length < defaultImages.length ? defaultImages : storedImages;
-    // Restore icalUrls from defaults if missing
-    const icalUrl  = p.icalUrl  || def?.icalUrl  || '';
+    // Restore icalUrls from defaults if missing. A default with a saved calendar (Casa Reto) replaces
+    // the Airbnb link that older versions kept here: alone it misses the days booked on Booking.com.
+    const outdated = def?.icalUrl?.startsWith('saved:') && isAirbnbIcal(p.icalUrl);
+    const icalUrl  = (!outdated && p.icalUrl) || def?.icalUrl || '';
     const icalUrl2 = p.icalUrl2 || def?.icalUrl2 || '';
     const icalUrl3 = p.icalUrl3 || def?.icalUrl3 || '';
     return {

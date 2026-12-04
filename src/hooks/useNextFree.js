@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { getSupabase } from '@/lib/db';
+import { icalRequest } from '@/lib/ical';
 
 /**
  * Returns the next free period start date (YYYY-MM-DD) for a property
@@ -13,7 +14,7 @@ export function useNextFree(icalUrl) {
     let cancelled = false;
 
     getSupabase()
-      .then((supabase) => supabase.functions.invoke('ical-proxy', { body: { url: icalUrl } }))
+      .then((supabase) => supabase.functions.invoke('ical-proxy', { body: icalRequest(icalUrl) }))
       .then(({ data }) => {
         if (cancelled || !data?.events?.length) return;
 

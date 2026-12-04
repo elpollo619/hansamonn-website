@@ -24,9 +24,6 @@ export const DEFAULT_SETTINGS = {
   heroCtaLabel:    'Alle Angebote entdecken',
   heroCtaLink:     '/immobilien',
 
-  // ── iCal / Integrations ──────────────────────────────────────────────────────
-  casaRetoIcalUrl: 'https://www.airbnb.ch/calendar/ical/625660996936132774.ics?t=82a02050ce864c73b599648976548358',
-
   // ── E-Mail Benachrichtigungen ────────────────────────────────────────────────
   notifyMietanfragen: true,
   notifyKontakt:      true,

@@ -664,6 +664,11 @@ function PropertyForm({ property, onSave, onClose }) {
                 onChange={(e) => set('icalUrl', e.target.value)}
                 placeholder="https://www.airbnb.com/calendar/ical/XXXXXX.ics?t=..."
               />
+              {form.icalUrl?.startsWith('saved:') && (
+                <p className="text-xs text-gray-600 mt-1">
+                  Die Kalender-Links dieser Immobilie (Airbnb und Booking.com) sind in Supabase gespeichert. Hier nichts ändern.
+                </p>
+              )}
             </div>
             <div>
               <label className={labelCls}>Booking.com iCal-URL (.ics) <span className="text-gray-400 font-normal">(optional)</span></label>
@@ -709,7 +714,7 @@ function PropertyForm({ property, onSave, onClose }) {
                   </ol>
                 </div>
                 <p className="text-gray-600 bg-white rounded-lg p-2 border border-gray-200">
-                  💡 <strong>Tipp:</strong> Da Airbnb und Booking.com synchronisiert sind, genügt der Link von einer Plattform — beide Reservierungen werden angezeigt.
+                  ⚠️ <strong>Wichtig:</strong> Ist die Immobilie auf Airbnb und auf Booking.com, braucht es beide Links. Airbnb gibt die Tage, die es von Booking.com übernimmt, nicht weiter: mit nur einem Link erscheinen belegte Tage als frei.
                 </p>
               </div>
             </details>
