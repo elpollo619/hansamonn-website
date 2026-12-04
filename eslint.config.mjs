@@ -6,7 +6,7 @@ import globals from 'globals';
 export default [
 	{ ignores: ['node_modules/**', 'dist/**', 'build/**', 'vite.config.js'] },
 	{
-		files: ['**/*.js', '**/*.jsx'],
+		files: ['**/*.js', '**/*.jsx', '**/*.mjs'],
 		plugins: { react, 'react-hooks': reactHooks, import: importPlugin },
 		languageOptions: {
 			ecmaVersion: 'latest',
@@ -47,7 +47,16 @@ export default [
 
 			// Disable expensive rules for performance
 			'import/no-cycle': 'off', // AI rarely makes this error, and the rule is very slow to run
+
+			// 'virtual:' modules are made by a Vite plugin at build time (vite.config.js)
+			'import/no-unresolved': ['error', { ignore: ['^virtual:'] }],
+			// React 18 passes the lower-case attribute through; 'fetchPriority' needs React 19
+			'react/no-unknown-property': ['error', { ignore: ['fetchpriority'] }],
 		},
 	},
+	// The shadcn/ui component library: the unused components import packages that are not installed.
+	// Install the package when you start using one of them (the build fails otherwise).
+	{ files: ['src/components/ui/**'], rules: { 'import/no-unresolved': 'off' } },
+	{ files: ['api/**/*.js', 'scripts/**/*.{js,mjs,cjs}'], languageOptions: { globals: globals.node } },
 	{ files: ['tools/**/*.js', 'tailwind.config.js'], languageOptions: { globals: globals.node } },
 ];

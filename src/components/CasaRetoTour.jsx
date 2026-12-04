@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import Photo from '@/components/Photo';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Expand, Pause, Play } from 'lucide-react';
 import Lightbox from '@/components/Lightbox';
@@ -136,7 +137,7 @@ export default function CasaRetoTour() {
                 className={`shrink-0 w-20 h-14 overflow-hidden border-2 transition-colors ${i === photo ? 'border-[#1F497D]' : 'border-transparent opacity-70 hover:opacity-100'}`}
                 aria-label={tr('Foto {n}: {alt}', { n: i + 1, alt: tr(im.alt) })}
               >
-                <img src={im.url} alt="" loading="lazy" className="w-full h-full object-cover" />
+                <Photo small src={im.url} alt="" loading="lazy" className="w-full h-full object-cover" />
               </button>
             ))}
           </div>

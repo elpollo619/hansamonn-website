@@ -1,4 +1,5 @@
 import React from 'react';
+import Photo from '@/components/Photo';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet';
 import { motion } from 'framer-motion';
@@ -88,13 +89,20 @@ export default function CasaRetoPage() {
 
       {/* ── Hero ─────────────────────────────────────────────────────────── */}
       <section className="relative min-h-[88vh] flex items-end overflow-hidden bg-[#0D1B2B]">
-        <img
-          src="/images/casa-reto/titel.jpg"
-          alt={tr('Blick von der Casa Reto über den Lago Maggiore')}
-          className="absolute inset-0 w-full h-full object-cover kenburns"
-          loading="eager"
-          fetchpriority="high"
-        />
+        <picture style={{ display: 'contents' }}>
+          <source
+            type="image/webp"
+            sizes="100vw"
+            srcSet="/images/casa-reto/titel-800.webp 800w, /images/casa-reto/titel-1400.webp 1400w, /images/casa-reto/titel-2000.webp 2000w, /images/casa-reto/titel-2800.webp 2800w"
+          />
+          <img
+            src="/images/casa-reto/titel.jpg"
+            alt={tr('Blick von der Casa Reto über den Lago Maggiore')}
+            className="absolute inset-0 w-full h-full object-cover kenburns"
+            loading="eager"
+            fetchpriority="high"
+          />
+        </picture>
         <div className="absolute inset-0 bg-gradient-to-t from-[#0D1B2B]/90 via-[#0D1B2B]/35 to-[#0D1B2B]/10" />
 
         <div className="relative container mx-auto px-6 pb-14 pt-32">
@@ -165,7 +173,7 @@ export default function CasaRetoPage() {
             </p>
           </motion.div>
           <motion.div {...fadeUp} className="relative aspect-[4/3] overflow-hidden bg-gray-100">
-            <img
+            <Photo
               src="/images/casa-reto/wohnzimmer-ausblick.jpg"
               alt={tr('Blick vom Wohnzimmer durch die Terrassentür auf den Lago Maggiore')}
               className="w-full h-full object-cover"
@@ -194,7 +202,7 @@ export default function CasaRetoPage() {
           { src: '/images/casa-reto/aussicht-nacht.jpg', label: msg('Am Abend'), alt: msg('Lichter am Lago Maggiore am Abend') },
         ].map((v) => (
           <figure key={v.label} className="relative aspect-[4/3] md:aspect-auto md:h-[70vh] overflow-hidden bg-gray-900">
-            <img src={v.src} alt={tr(v.alt)} loading="lazy" className="absolute inset-0 w-full h-full object-cover" />
+            <Photo src={v.src} alt={tr(v.alt)} loading="lazy" className="absolute inset-0 w-full h-full object-cover" />
             <figcaption className="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-black/60 to-transparent">
               <span className="font-display text-white text-2xl md:text-3xl font-semibold">{tr(v.label)}</span>
             </figcaption>
