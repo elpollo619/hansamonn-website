@@ -121,7 +121,7 @@ export const PROPERTY_SERVICES = [
 export const PROJECTS = [
   { title: 'Höheweg 8, Muri bei Bern', kind: 'Umbau eines Bauernhauses zu Wohnungen', year: '2023', link: '/projekte/2' },
   { title: "N's Hotel, Allmendstrasse 14, Kerzers", kind: 'Hotel mit 36 Zimmern', year: '2024', link: '/projekte/1' },
-  { title: 'Allmendstrasse 4–4A, Kerzers', kind: 'Wohnbau', year: '2024', link: '/projekte/3' },
+  { title: 'Quadrifoglio, Allmendstrasse 4–4A, Kerzers', kind: 'Wohnbau', year: '2024', link: '/projekte/3' },
   { title: 'Bären Kerzers', kind: 'Umbau mit Hotel und Restaurant, in Planung', year: 'laufend', link: '/projekte/4' },
   { title: 'Wohnhaus am Hang, Bremgarten bei Bern', kind: 'Neubau', year: '2026', link: '/projekte/5' },
 ];

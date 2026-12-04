@@ -84,7 +84,7 @@ export const projectsData = [
   {
     id: 3,
     slug: 'wohnkomplex-allmendstrasse-kerzers',
-    title: "Wohnkomplex Allmendstrasse 4–4A",
+    title: "Quadrifoglio",
     category: 'wohnbau',
     location: 'Allmendstrasse 4-4A, Kerzers',
     year: '2024',

@@ -21,6 +21,7 @@ export function buildModel(THREE, mergeGeometries, data, { style = 'model', scal
   const blueprint = style === 'blueprint';
   const disposables = [];
   const keep = (x) => { disposables.push(x); return x; };
+  let disposed = false; // set when the viewer drops this model (late loads are then skipped)
 
   const mats = blueprint
     ? {
@@ -63,6 +64,8 @@ export function buildModel(THREE, mergeGeometries, data, { style = 'model', scal
         // dark oak of the half-timbering / verge boards, sandstone of quoins and plinth
         beam: keep(new THREE.MeshStandardMaterial({ color: 0x5e4533, roughness: 0.85, metalness: 0 })),
         stone: keep(new THREE.MeshStandardMaterial({ color: 0xd4cbb8, roughness: 0.95, metalness: 0 })),
+        // gilded figures (inn signs such as the Löwen lion)
+        gold: keep(new THREE.MeshStandardMaterial({ color: 0xc9a13b, roughness: 0.35, metalness: 0.7 })),
         // vine canopy (pergola) and translucent roof sheets (skylight strips in corrugated roofs)
         leaf: keep(new THREE.MeshStandardMaterial({ color: 0x7ea552, roughness: 1, metalness: 0, flatShading: true })),
         sheet: keep(new THREE.MeshStandardMaterial({ color: 0xeceae3, roughness: 0.4, metalness: 0, transparent: true, opacity: 0.92 })),
@@ -169,7 +172,7 @@ export function buildModel(THREE, mergeGeometries, data, { style = 'model', scal
     const under = pitched.thick ?? 0.3;
     obj.traverse((o) => {
       const pos = o.geometry?.attributes?.position;
-      if (!pos) return;
+      if (!pos || o.userData.keepHeight) return; // railings stay whole: they stand outside the roof
       for (let i = 0; i < pos.count; i++) {
         if (!underRoof(pos.getX(i), pos.getZ(i))) continue;
         const lim = roofTop(pos.getX(i), pos.getZ(i)) - under - base;
@@ -450,12 +453,14 @@ export function buildModel(THREE, mergeGeometries, data, { style = 'model', scal
         }
       });
       const pg = merged(clean(pane));
-      if (pg) content.add(new THREE.Mesh(pg, mats.glass));
+      if (pg) { const m = new THREE.Mesh(pg, mats.glass); m.userData.keepHeight = true; content.add(m); }
       const rg = merged(clean(rail));
-      const railMat = bal.style === 'panel' ? mats.cframe : bal.style === 'boards' || bal.style === 'balusters' ? mats.wood : mats.frame;
-      if (rg) content.add(new THREE.Mesh(rg, railMat));
+      let railMat = bal.style === 'panel' ? mats.cframe : bal.style === 'boards' || bal.style === 'balusters' ? mats.wood : mats.frame;
+      // railColor: own colour for the railing, e.g. dark metal that stands out against a white facade
+      if (!blueprint && bal.railColor != null) { railMat = keep(railMat.clone()); railMat.color.setHex(bal.railColor); }
+      if (rg) { const m = new THREE.Mesh(rg, railMat); m.userData.keepHeight = true; content.add(m); }
       const bg = merged(clean(board));
-      if (bg) { const m = new THREE.Mesh(bg, bal.style === 'panel' ? mats.cframe : mats.wood); m.castShadow = !blueprint; content.add(m); }
+      if (bg) { const m = new THREE.Mesh(bg, bal.style === 'panel' ? mats.cframe : mats.wood); m.castShadow = !blueprint; m.userData.keepHeight = true; content.add(m); }
     });
     // Louvred towers (Reduit) running through the levels
     (data.louvres || []).forEach((l) => {
@@ -738,6 +743,77 @@ export function buildModel(THREE, mergeGeometries, data, { style = 'model', scal
       [d.z0, d.z1].forEach((z) => addTo(d.mat || 'wood', beamGeo([d.x0, d.y0 + 0.1, z], [d.x1, d.y1 + 0.1, z], 0.28, 0.06, [0, 1]), d.y0 + 0.5, d.site));
       return;
     }
+    if (d.kind === 'lion') {
+      // inn sign: a gilded seated lion (a 3D scan, d.mesh) holding a black shield with the inn's name
+      // in gold. x, z = facade point behind the lion, y = what it sits on, dir = +1/-1 facing +z/-z,
+      // s = height of the lion in metres, text = lines on the shield
+      const s = d.s ?? 1, dir = d.dir ?? 1;
+      const P = (px, py, pz) => [d.x + px * s, d.y + py * s, d.z + dir * pz * s];
+      const at = (g, px, py, pz) => { const [X, Y, Z] = P(px, py, pz); g.translate(X, Y - roofY, Z); return g; };
+      const li = levelAt(d.y + 0.3 * s);
+      const holder = levels[li].content;
+      if (d.mesh && typeof fetch !== 'undefined') {
+        // mesh file: 'LION', vertex count, triangle count, float32 xyz (height 1, back at z = 0, facing +z), uint16 indices
+        fetch(d.mesh).then((r) => (r.ok ? r.arrayBuffer() : null)).then((buf) => {
+          if (!buf || disposed) return;
+          const head = new DataView(buf), nv = head.getUint32(4, true), nt = head.getUint32(8, true);
+          const g = new THREE.BufferGeometry();
+          g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(buf, 12, nv * 3), 3));
+          g.setIndex(new THREE.BufferAttribute(new Uint16Array(buf, 12 + nv * 12, nt * 3), 1));
+          g.scale(s, s, s * dir);
+          if (dir < 0) g.index.array.reverse();
+          g.computeVertexNormals();
+          g.translate(d.x, d.y - levels[li].base, d.z);
+          const m = new THREE.Mesh(keep(g), matOf(blueprint ? 'wall' : 'gold'));
+          m.castShadow = !blueprint;
+          holder.add(m);
+        }).catch(() => {});
+      }
+      // shield: flat top, sides curving to a point; black with a gold rim
+      const W = 0.27, top = 0.6, side = 0.38, H = 0.74, zs = d.shieldZ ?? 0.95;
+      const shieldShape = (k) => {
+        const sh = new THREE.Shape();
+        sh.moveTo(-W * k, 0);
+        sh.lineTo(W * k, 0);
+        sh.lineTo(W * k, -side * k);
+        sh.quadraticCurveTo(W * k, -H * k * 0.85, 0, -H * k);
+        sh.quadraticCurveTo(-W * k, -H * k * 0.85, -W * k, -side * k);
+        sh.closePath();
+        return sh;
+      };
+      const flat = (k, depth) => {
+        const g = new THREE.ExtrudeGeometry(shieldShape(k), { depth, bevelEnabled: false, curveSegments: 8 });
+        g.translate(0, (k - 1) * 0.35, 0);
+        g.scale(s, s, s * dir);
+        return at(g, 0, top, zs);
+      };
+      addTo('gold', flat(1.08, 0.03), d.y + 0.3);
+      addTo('cframe', flat(1, 0.05), d.y + 0.3);
+      if (!blueprint && typeof document !== 'undefined' && d.text) {
+        // the inn's name painted in gold on the shield (a canvas texture on its face)
+        const cv = document.createElement('canvas');
+        cv.width = 256; cv.height = 352;
+        const cx = cv.getContext('2d');
+        cx.fillStyle = '#1d2024'; cx.fillRect(0, 0, 256, 352);
+        cx.fillStyle = '#d9b24c'; cx.textAlign = 'center';
+        d.text.forEach((line, n) => {
+          cx.font = n === 0 ? 'bold 62px Georgia, serif' : 'italic bold 78px "Brush Script MT", "Segoe Script", Georgia, cursive';
+          cx.fillText(line, 128, 95 + n * 95);
+        });
+        const tex = keep(new THREE.CanvasTexture(cv));
+        tex.colorSpace = THREE.SRGBColorSpace;
+        const face = new THREE.ShapeGeometry(shieldShape(1), 8);
+        const uv = face.attributes.uv, pos = face.attributes.position;
+        for (let i = 0; i < pos.count; i++) uv.setXY(i, (pos.getX(i) + W) / (2 * W), (pos.getY(i) + H) / H);
+        if (dir < 0) face.rotateY(Math.PI);
+        face.scale(s, s, s);
+        const [X, Y, Z] = P(0, top, zs + 0.052);
+        face.translate(X, Y - levels[li].base, Z);
+        const m = new THREE.Mesh(keep(face), keep(new THREE.MeshStandardMaterial({ map: tex, roughness: 0.45, metalness: 0.2 })));
+        levels[li].content.add(m);
+      }
+      return;
+    }
     if (d.kind === 'prism') {
       // free (z, y) profile extruded along x from x0 to x1 (cheeks of a roof cut, glazing that follows the slope)
       const sh = new THREE.Shape(d.pts.map(([z, y]) => new THREE.Vector2(-z, y - roofY)));
@@ -946,6 +1022,6 @@ export function buildModel(THREE, mergeGeometries, data, { style = 'model', scal
     plan: { geo: planGeo, mat: planMat, count: segs.length / 3, label: planLevel.label },
     height: (top.base + top.height + 1.2) * scale,
     extent: data.extent * scale,
-    dispose: () => disposables.forEach((d) => d.dispose?.()),
+    dispose: () => { disposed = true; disposables.forEach((d) => d.dispose?.()); },
   };
 }

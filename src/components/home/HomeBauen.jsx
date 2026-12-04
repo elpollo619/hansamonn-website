@@ -8,7 +8,7 @@ import { useTranslation, msg } from '@/i18n';
 const PROJECTS = [
   { id: 2, title: 'Höheweg 8, Muri bei Bern', kind: msg('Umbau'), year: '2023' },
   { id: 1, title: "N's Hotel, Kerzers", kind: msg('Hotel'), year: '2024' },
-  { id: 3, title: 'Allmendstrasse 4–4A, Kerzers', kind: msg('Wohnbau'), year: '2024' },
+  { id: 3, title: 'Quadrifoglio, Kerzers', kind: msg('Wohnbau'), year: '2024' },
 ];
 
 /** Architecture: what we do, one real before/after, and recent projects. */
