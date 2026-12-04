@@ -127,12 +127,14 @@ export const BUILDING_MODELS = {
     address: 'Bernstrasse 22, 3053 Münchenbuchsee',
     kind: 'Umbau Gasthof',
     source: 'Umbauprojekt 758, Dossier Wohnen 1:100 · 2020',
+    siteNote: 'Umgebung: Amtliche Vermessung · GWR (BFS) · © swisstopo',
     facts: [
       { label: 'Länge', value: '15.66 m' },
       { label: 'First', value: '+13.65 m' },
       { label: 'Geschosse', value: 'UG + EG + 2 OG + DG' },
     ],
     load: () => import('./lw.json').then((m) => m.default),
+    site: () => import('./lw-site.json').then((m) => m.default),
   },
 };
 
