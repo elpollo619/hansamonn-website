@@ -743,46 +743,92 @@ export function buildModel(THREE, mergeGeometries, data, { style = 'model', scal
       return;
     }
     if (d.kind === 'lion') {
-      // inn sign: a rampant gilded lion on a stone console, an oval name plate in front of its feet.
-      // x, z = foot of the console on the facade, y = top of the console, dir = +1/-1 facing +z/-z, s = scale
-      const s = d.s ?? 1, dir = d.dir ?? 1, out = d.out ?? 0.55;
-      const at = (g, px, py, pz) => { g.translate(d.x + px * s, d.y + py * s - roofY, d.z + dir * pz * s); return g; };
+      // inn sign: a gilded lion sitting up, facing the street, with a curly mane, holding a black
+      // shield with the inn's name in gold. x, z = facade point it stands in front of, y = what it
+      // sits on, dir = +1/-1 facing +z/-z, s = scale, text = lines on the shield
+      const s = d.s ?? 1, dir = d.dir ?? 1;
+      const P = (px, py, pz) => [d.x + px * s, d.y + py * s, d.z + dir * pz * s];
+      const at = (g, px, py, pz) => { const [X, Y, Z] = P(px, py, pz); g.translate(X, Y - roofY, Z); return g; };
       const ell = (rx, ry, rz, px, py, pz, tilt = 0) => {
-        const g = new THREE.SphereGeometry(1, 14, 10);
+        const g = new THREE.SphereGeometry(1, 12, 9);
         g.scale(rx * s, ry * s, rz * s);
         if (tilt) g.rotateX(dir * tilt);
         return at(g, px, py, pz);
       };
-      const limb = (a, b, r) => beamGeo([d.x + a[0] * s, d.y + a[1] * s, d.z + dir * a[2] * s], [d.x + b[0] * s, d.y + b[1] * s, d.z + dir * b[2] * s], r * s, r * s, [0, 1]);
-      addTo('stone', at(new THREE.BoxGeometry(0.75 * s, 0.16 * s, out * s), 0, -0.08, out / 2), d.y - 0.1);
+      const limb = (a, b, r) => beamGeo(P(...a), P(...b), r * s, r * s, [0, 1]);
       const gold = [
-        ell(0.21, 0.3, 0.19, 0, 0.42, 0.28, -0.2),           // body, sitting up
-        ell(0.15, 0.12, 0.2, 0, 0.12, 0.36),                  // haunches
-        ell(0.28, 0.28, 0.2, 0, 0.8, 0.34),                   // mane
-        ell(0.14, 0.15, 0.15, 0, 0.82, 0.5),                  // head
-        ell(0.08, 0.065, 0.08, 0, 0.75, 0.63),                // muzzle
-        ell(0.045, 0.05, 0.03, 0.1, 0.97, 0.45),              // ears
-        ell(0.045, 0.05, 0.03, -0.1, 0.97, 0.45),
-        limb([0.13, 0.62, 0.38], [0.22, 0.6, 0.66], 0.07),    // fore legs holding the plate
-        limb([-0.13, 0.62, 0.38], [-0.22, 0.6, 0.66], 0.07),
-        limb([0.1, 0.12, 0.4], [0.12, 0.02, 0.56], 0.08),     // hind paws
-        limb([-0.1, 0.12, 0.4], [-0.12, 0.02, 0.56], 0.08),
-        limb([0, 0.08, 0.16], [0.22, 0.2, 0.08], 0.04),       // tail with tuft
-        limb([0.22, 0.2, 0.08], [0.28, 0.48, 0.1], 0.04),
-        ell(0.05, 0.07, 0.05, 0.28, 0.52, 0.1),
+        ell(0.25, 0.2, 0.22, 0, 0.18, 0.22),                  // haunches
+        ell(0.2, 0.3, 0.17, 0, 0.46, 0.26, -0.12),            // chest
+        ell(0.3, 0.33, 0.2, 0, 0.8, 0.2),                     // back of the mane
+        ell(0.15, 0.16, 0.13, 0, 0.84, 0.42),                 // face
+        ell(0.09, 0.075, 0.085, 0, 0.77, 0.54),               // muzzle
+        ell(0.04, 0.028, 0.035, 0, 0.81, 0.62),               // nose
+        ell(0.04, 0.045, 0.03, 0.12, 0.99, 0.34),             // ears
+        ell(0.04, 0.045, 0.03, -0.12, 0.99, 0.34),
+        limb([0.15, 0.62, 0.32], [0.22, 0.56, 0.5], 0.065),   // fore legs over the shield's top edge
+        limb([-0.15, 0.62, 0.32], [-0.22, 0.56, 0.5], 0.065),
+        ell(0.055, 0.045, 0.07, 0.22, 0.57, 0.53),            // paws
+        ell(0.055, 0.045, 0.07, -0.22, 0.57, 0.53),
+        ell(0.07, 0.05, 0.1, 0.2, 0.03, 0.42),                // hind paws
+        ell(0.07, 0.05, 0.1, -0.2, 0.03, 0.42),
+        limb([0.2, 0.1, 0.08], [0.33, 0.3, 0.12], 0.035),     // tail curling up at the side
+        limb([0.33, 0.3, 0.12], [0.3, 0.5, 0.16], 0.035),
+        ell(0.05, 0.07, 0.05, 0.3, 0.53, 0.16),
       ];
-      for (let k = 0; k < 11; k++) {                            // shaggy mane around the face
-        const t = -Math.PI * 0.9 + (k / 10) * Math.PI * 1.8;
-        gold.push(ell(0.09, 0.1, 0.09, 0.27 * Math.sin(t), 0.8 + 0.27 * Math.cos(t), 0.4));
-      }
+      // curly mane: rings of tufts around the face, falling to the shoulders
+      [[0.19, 0.33], [0.25, 0.27], [0.31, 0.21]].forEach(([r, z]) => {
+        const n = Math.round((2 * Math.PI * r) / 0.075);
+        for (let k = 0; k < n; k++) {
+          const t = (k / n) * 2 * Math.PI, py = 0.83 + r * Math.cos(t) * 1.08;
+          if (py < 0.5) continue;
+          gold.push(ell(0.065, 0.07, 0.065, r * Math.sin(t), py, z + 0.03 * Math.sin(k * 2.1)));
+        }
+      });
       gold.forEach((g) => addTo('gold', g, d.y + 0.3));
-      const plate = new THREE.CylinderGeometry(0.24, 0.24, 0.05, 28);
-      plate.rotateX(Math.PI / 2);
-      plate.scale(s, 1.3 * s, s);
-      addTo('cframe', at(plate, 0, 0.38, 0.7), d.y + 0.3);
-      const rim = new THREE.TorusGeometry(0.24, 0.025, 6, 28);
-      rim.scale(s, 1.3 * s, s);
-      addTo('gold', at(rim, 0, 0.38, 0.73), d.y + 0.3);
+      [0.06, -0.06].forEach((ex) => addTo('cframe', ell(0.028, 0.022, 0.02, ex, 0.9, 0.53), d.y + 0.3)); // eyes
+      // shield: flat top, sides curving to a point; black with a gold rim
+      const W = 0.3, top = 0.55, side = 0.42, H = 0.82, zs = 0.56;
+      const shieldShape = (k) => {
+        const sh = new THREE.Shape();
+        sh.moveTo(-W * k, 0);
+        sh.lineTo(W * k, 0);
+        sh.lineTo(W * k, -side * k);
+        sh.quadraticCurveTo(W * k, -H * k * 0.85, 0, -H * k);
+        sh.quadraticCurveTo(-W * k, -H * k * 0.85, -W * k, -side * k);
+        sh.closePath();
+        return sh;
+      };
+      const flat = (k, depth) => {
+        const g = new THREE.ExtrudeGeometry(shieldShape(k), { depth, bevelEnabled: false, curveSegments: 8 });
+        g.translate(0, (k - 1) * 0.35, 0);
+        g.scale(s, s, s * dir);
+        return at(g, 0, top, zs);
+      };
+      addTo('gold', flat(1.08, 0.03), d.y + 0.3);
+      addTo('cframe', flat(1, 0.05), d.y + 0.3);
+      if (!blueprint && typeof document !== 'undefined' && d.text) {
+        // the inn's name painted in gold on the shield (a canvas texture on its face)
+        const cv = document.createElement('canvas');
+        cv.width = 256; cv.height = 352;
+        const cx = cv.getContext('2d');
+        cx.fillStyle = '#1d2024'; cx.fillRect(0, 0, 256, 352);
+        cx.fillStyle = '#d9b24c'; cx.textAlign = 'center';
+        d.text.forEach((line, n) => {
+          cx.font = n === 0 ? 'bold 62px Georgia, serif' : 'italic bold 78px "Brush Script MT", "Segoe Script", Georgia, cursive';
+          cx.fillText(line, 128, 95 + n * 95);
+        });
+        const tex = keep(new THREE.CanvasTexture(cv));
+        tex.colorSpace = THREE.SRGBColorSpace;
+        const face = new THREE.ShapeGeometry(shieldShape(1), 8);
+        const uv = face.attributes.uv, pos = face.attributes.position;
+        for (let i = 0; i < pos.count; i++) uv.setXY(i, (pos.getX(i) + W) / (2 * W), (pos.getY(i) + H) / H);
+        if (dir < 0) face.rotateY(Math.PI);
+        face.scale(s, s, s);
+        const li = levelAt(d.y + 0.3), [X, Y, Z] = P(0, top, zs + 0.052);
+        face.translate(X, Y - levels[li].base, Z);
+        const m = new THREE.Mesh(keep(face), keep(new THREE.MeshStandardMaterial({ map: tex, roughness: 0.45, metalness: 0.2 })));
+        levels[li].content.add(m);
+      }
       return;
     }
     if (d.kind === 'prism') {
