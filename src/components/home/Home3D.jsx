@@ -8,7 +8,7 @@ import { useTranslation, msg } from '@/i18n';
 const ModelViewer3D = lazy(() => import('@/components/ModelViewer3D'));
 
 // Models already published on the project and property pages
-const IDS = ['a4', 'br', 'hw', 'bg', 'cr', 'a14'];
+const IDS = ['a4', 'br', 'lw', 'hw', 'bg', 'cr', 'a14'];
 
 const HOW = [
   { Icon: Rotate3d, title: msg('Drehen'), text: msg('Ziehen Sie mit der Maus oder dem Finger.') },
