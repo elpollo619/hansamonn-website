@@ -312,7 +312,7 @@ export const rentalData = [
       booking: 'https://www.booking.com/hotel/ch/casa-reto-das-ferienhaus-im-tessin.de.html',
       airbnb:  'https://www.airbnb.ch/rooms/625660996936132774',
     },
-    icalUrl: 'https://www.airbnb.ch/calendar/ical/625660996936132774.ics?t=82a02050ce864c73b599648976548358',
+    icalUrl: 'saved:casa-reto', // Airbnb and Booking.com, links saved in Supabase (src/lib/ical.js)
     description:
       'Ferienhaus im Dorfkern von Gordemo, oberhalb von Tenero am Eingang zum Verzascatal. Casa Reto bietet vier Schlafzimmer für bis zu acht Gäste (drei Doppelbetten, zwei Einzelbetten), zwei Duschbäder, Wohnzimmer mit Holzofen und eine Küche mit Essplatz für acht. Dazu ein eigener Garten mit Pergola, Granittisch, Grill und weitem Blick über den Lago Maggiore, zwei Parkplätze und eine Ladestation für Elektroautos.',
     images: [

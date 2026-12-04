@@ -54,7 +54,7 @@ function GuideBox({ children }) {
       >
         <span className="flex items-center gap-2">
           <Info size={14} style={{ color: 'var(--brand-color, #1F497D)' }} />
-          Anleitung: iCal-URL einrichten
+          Anleitung: Kalender-Links erneuern
         </span>
         {open ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
       </button>
@@ -243,34 +243,26 @@ export default function SettingsTab() {
       <section>
         <SectionHeader icon={Calendar} label="Kalender-Integration (iCal)" />
         <div className="space-y-4 bg-gray-50 p-4 border border-gray-100">
-          <SettingField
-            icon={LinkIcon}
-            label="Casa Reto — iCal-URL"
-            name="casaRetoIcalUrl"
-            value={form.casaRetoIcalUrl || ''}
-            onChange={set}
-            placeholder="https://www.airbnb.com/calendar/ical/XXXXXX.ics?t=..."
-            hint="Fügen Sie hier den iCal-Export-Link Ihrer Buchungsplattform ein (Airbnb, Booking.com, etc.)"
-          />
+          <p className="text-sm text-gray-700">
+            Der Verfügbarkeitskalender der Casa Reto liest die Kalender von Airbnb und von Booking.com.
+            Die beiden Export-Links sind in Supabase gespeichert, nicht auf dieser Seite.
+          </p>
 
           <GuideBox>
-            <p className="font-semibold text-gray-700 mb-1">Schritt-für-Schritt: iCal-URL von Airbnb einrichten</p>
+            <p className="font-semibold text-gray-700 mb-1">Wenn Airbnb oder Booking.com einen neuen Export-Link ausgibt</p>
             <ol className="list-decimal pl-4 space-y-1.5">
-              <li>Melden Sie sich bei <strong>airbnb.com</strong> an und öffnen Sie Ihr Inserat.</li>
-              <li>Gehen Sie zu <strong>Kalender → Verfügbarkeit</strong>.</li>
-              <li>Scrollen Sie zum Abschnitt <strong>„Kalender exportieren"</strong> oder <strong>„iCal-Link"</strong>.</li>
-              <li>Kopieren Sie die URL (endet auf <code className="bg-gray-200 px-1">.ics?t=...</code>).</li>
-              <li>Fügen Sie diese URL in das Feld oben ein und speichern Sie.</li>
-            </ol>
-            <p className="mt-2 font-semibold text-gray-700">Für Booking.com:</p>
-            <ol className="list-decimal pl-4 space-y-1.5">
-              <li>Gehen Sie zur <strong>Extranet-Seite</strong> Ihrer Unterkunft.</li>
-              <li>Klicken Sie auf <strong>Kalender → Synchronisierung</strong>.</li>
-              <li>Wählen Sie <strong>„Kalender exportieren (iCal)"</strong>.</li>
-              <li>Kopieren Sie die generierte URL und fügen Sie sie oben ein.</li>
+              <li>
+                In Supabase unter <strong>Edge Functions → Secrets</strong> den Link ersetzen:{' '}
+                <code className="bg-gray-200 px-1">CASA_RETO_ICAL_URL</code> (Airbnb) oder{' '}
+                <code className="bg-gray-200 px-1">CASA_RETO_BOOKING_ICAL_URL</code> (Booking.com).
+              </li>
+              <li>
+                Den neuen Link auch auf der anderen Plattform beim Kalender-Import eintragen. Sonst sieht sie
+                die Buchungen nicht mehr, und Doppelbuchungen werden möglich.
+              </li>
             </ol>
             <p className="mt-2 text-gray-500">
-              Die iCal-URL wird automatisch vom Verfügbarkeitskalender auf der Website gelesen, um belegte Daten auszublenden.
+              Es braucht beide Links: Airbnb gibt die Tage, die es von Booking.com übernimmt, nicht weiter.
             </p>
           </GuideBox>
         </div>

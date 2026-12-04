@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react';
 import { getSupabase } from '@/lib/db';
+import { icalRequest } from '@/lib/ical';
 
 /**
  * Fetches iCal blocked date ranges via the Supabase ical-proxy edge function.
- * Accepts a single URL string or an array of URLs — merges all into one event list.
+ * Accepts one calendar or an array of them (a link, or a saved name such as "saved:casa-reto",
+ * see src/lib/ical.js) and merges all into one event list.
  * @param {string|string[]|null} icalUrls
  */
 export function useAvailability(icalUrls) {
@@ -28,7 +30,7 @@ export function useAvailability(icalUrls) {
 
     getSupabase()
       .then((supabase) => Promise.all(
-        urls.map((url) => supabase.functions.invoke('ical-proxy', { body: { url } })),
+        urls.map((url) => supabase.functions.invoke('ical-proxy', { body: icalRequest(url) })),
       ))
       .then((results) => {
         if (cancelled) return;

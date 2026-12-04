@@ -4,6 +4,7 @@ import { ArrowRight, ExternalLink, Loader2, Mail, MessageCircle, Phone, RotateCc
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from '@/i18n';
 import { getSupabase } from '@/lib/db';
+import { icalRequest } from '@/lib/ical';
 import { getSetting } from '@/data/settingsStore';
 import { getFaqs } from '@/data/faqStore';
 import { ALLOWED_LINKS, CASA_RETO, COMPANY, FAQ_DEFAULTS, HOTEL } from '@/data/assistantKnowledge';
@@ -152,11 +153,11 @@ function trimHistory(history) {
   return h;
 }
 
-/** All booked periods of Casa Reto from the Airbnb calendar, or null when it can't be loaded. */
+/** All booked periods of Casa Reto from its calendars (Airbnb and Booking.com), or null when they can't be loaded. */
 async function bookedPeriods() {
   if (!CASA_RETO.icalUrl) return null;
   try {
-    const call = getSupabase().then((supabase) => supabase.functions.invoke('ical-proxy', { body: { url: CASA_RETO.icalUrl } }));
+    const call = getSupabase().then((supabase) => supabase.functions.invoke('ical-proxy', { body: icalRequest(CASA_RETO.icalUrl) }));
     const timeout = new Promise((resolve) => setTimeout(() => resolve({ error: 'timeout' }), 9000));
     const { data, error } = await Promise.race([call, timeout]);
     if (error || !data) return null;
