@@ -63,6 +63,8 @@ export function buildModel(THREE, mergeGeometries, data, { style = 'model', scal
         // dark oak of the half-timbering / verge boards, sandstone of quoins and plinth
         beam: keep(new THREE.MeshStandardMaterial({ color: 0x5e4533, roughness: 0.85, metalness: 0 })),
         stone: keep(new THREE.MeshStandardMaterial({ color: 0xd4cbb8, roughness: 0.95, metalness: 0 })),
+        // gilded figures (inn signs such as the Löwen lion)
+        gold: keep(new THREE.MeshStandardMaterial({ color: 0xc9a13b, roughness: 0.35, metalness: 0.7 })),
         // vine canopy (pergola) and translucent roof sheets (skylight strips in corrugated roofs)
         leaf: keep(new THREE.MeshStandardMaterial({ color: 0x7ea552, roughness: 1, metalness: 0, flatShading: true })),
         sheet: keep(new THREE.MeshStandardMaterial({ color: 0xeceae3, roughness: 0.4, metalness: 0, transparent: true, opacity: 0.92 })),
@@ -738,6 +740,49 @@ export function buildModel(THREE, mergeGeometries, data, { style = 'model', scal
         addTo(d.mat || 'wood', g, d.y0 + 0.5, d.site);
       }
       [d.z0, d.z1].forEach((z) => addTo(d.mat || 'wood', beamGeo([d.x0, d.y0 + 0.1, z], [d.x1, d.y1 + 0.1, z], 0.28, 0.06, [0, 1]), d.y0 + 0.5, d.site));
+      return;
+    }
+    if (d.kind === 'lion') {
+      // inn sign: a rampant gilded lion on a stone console, an oval name plate in front of its feet.
+      // x, z = foot of the console on the facade, y = top of the console, dir = +1/-1 facing +z/-z, s = scale
+      const s = d.s ?? 1, dir = d.dir ?? 1, out = d.out ?? 0.55;
+      const at = (g, px, py, pz) => { g.translate(d.x + px * s, d.y + py * s - roofY, d.z + dir * pz * s); return g; };
+      const ell = (rx, ry, rz, px, py, pz, tilt = 0) => {
+        const g = new THREE.SphereGeometry(1, 14, 10);
+        g.scale(rx * s, ry * s, rz * s);
+        if (tilt) g.rotateX(dir * tilt);
+        return at(g, px, py, pz);
+      };
+      const limb = (a, b, r) => beamGeo([d.x + a[0] * s, d.y + a[1] * s, d.z + dir * a[2] * s], [d.x + b[0] * s, d.y + b[1] * s, d.z + dir * b[2] * s], r * s, r * s, [0, 1]);
+      addTo('stone', at(new THREE.BoxGeometry(0.75 * s, 0.16 * s, out * s), 0, -0.08, out / 2), d.y - 0.1);
+      const gold = [
+        ell(0.21, 0.3, 0.19, 0, 0.42, 0.28, -0.2),           // body, sitting up
+        ell(0.15, 0.12, 0.2, 0, 0.12, 0.36),                  // haunches
+        ell(0.28, 0.28, 0.2, 0, 0.8, 0.34),                   // mane
+        ell(0.14, 0.15, 0.15, 0, 0.82, 0.5),                  // head
+        ell(0.08, 0.065, 0.08, 0, 0.75, 0.63),                // muzzle
+        ell(0.045, 0.05, 0.03, 0.1, 0.97, 0.45),              // ears
+        ell(0.045, 0.05, 0.03, -0.1, 0.97, 0.45),
+        limb([0.13, 0.62, 0.38], [0.22, 0.6, 0.66], 0.07),    // fore legs holding the plate
+        limb([-0.13, 0.62, 0.38], [-0.22, 0.6, 0.66], 0.07),
+        limb([0.1, 0.12, 0.4], [0.12, 0.02, 0.56], 0.08),     // hind paws
+        limb([-0.1, 0.12, 0.4], [-0.12, 0.02, 0.56], 0.08),
+        limb([0, 0.08, 0.16], [0.22, 0.2, 0.08], 0.04),       // tail with tuft
+        limb([0.22, 0.2, 0.08], [0.28, 0.48, 0.1], 0.04),
+        ell(0.05, 0.07, 0.05, 0.28, 0.52, 0.1),
+      ];
+      for (let k = 0; k < 11; k++) {                            // shaggy mane around the face
+        const t = -Math.PI * 0.9 + (k / 10) * Math.PI * 1.8;
+        gold.push(ell(0.09, 0.1, 0.09, 0.27 * Math.sin(t), 0.8 + 0.27 * Math.cos(t), 0.4));
+      }
+      gold.forEach((g) => addTo('gold', g, d.y + 0.3));
+      const plate = new THREE.CylinderGeometry(0.24, 0.24, 0.05, 28);
+      plate.rotateX(Math.PI / 2);
+      plate.scale(s, 1.3 * s, s);
+      addTo('cframe', at(plate, 0, 0.38, 0.7), d.y + 0.3);
+      const rim = new THREE.TorusGeometry(0.24, 0.025, 6, 28);
+      rim.scale(s, 1.3 * s, s);
+      addTo('gold', at(rim, 0, 0.38, 0.73), d.y + 0.3);
       return;
     }
     if (d.kind === 'prism') {
