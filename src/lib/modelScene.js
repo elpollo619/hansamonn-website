@@ -169,7 +169,7 @@ export function buildModel(THREE, mergeGeometries, data, { style = 'model', scal
     const under = pitched.thick ?? 0.3;
     obj.traverse((o) => {
       const pos = o.geometry?.attributes?.position;
-      if (!pos) return;
+      if (!pos || o.userData.keepHeight) return; // railings stay whole: they stand outside the roof
       for (let i = 0; i < pos.count; i++) {
         if (!underRoof(pos.getX(i), pos.getZ(i))) continue;
         const lim = roofTop(pos.getX(i), pos.getZ(i)) - under - base;
@@ -450,14 +450,14 @@ export function buildModel(THREE, mergeGeometries, data, { style = 'model', scal
         }
       });
       const pg = merged(clean(pane));
-      if (pg) content.add(new THREE.Mesh(pg, mats.glass));
+      if (pg) { const m = new THREE.Mesh(pg, mats.glass); m.userData.keepHeight = true; content.add(m); }
       const rg = merged(clean(rail));
       let railMat = bal.style === 'panel' ? mats.cframe : bal.style === 'boards' || bal.style === 'balusters' ? mats.wood : mats.frame;
       // railColor: own colour for the railing, e.g. dark metal that stands out against a white facade
       if (!blueprint && bal.railColor != null) { railMat = keep(railMat.clone()); railMat.color.setHex(bal.railColor); }
-      if (rg) content.add(new THREE.Mesh(rg, railMat));
+      if (rg) { const m = new THREE.Mesh(rg, railMat); m.userData.keepHeight = true; content.add(m); }
       const bg = merged(clean(board));
-      if (bg) { const m = new THREE.Mesh(bg, bal.style === 'panel' ? mats.cframe : mats.wood); m.castShadow = !blueprint; content.add(m); }
+      if (bg) { const m = new THREE.Mesh(bg, bal.style === 'panel' ? mats.cframe : mats.wood); m.castShadow = !blueprint; m.userData.keepHeight = true; content.add(m); }
     });
     // Louvred towers (Reduit) running through the levels
     (data.louvres || []).forEach((l) => {
