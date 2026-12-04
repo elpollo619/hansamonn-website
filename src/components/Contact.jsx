@@ -1,7 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { OFFICE_HOURS } from '@/data/officeHours';
 import FormPrivacyNote from '@/components/FormPrivacyNote';
-import LocationMap from '@/components/LocationMap';
+import ConsentEmbed from '@/components/ConsentEmbed';
 import { motion } from 'framer-motion';
 import { MapPin, Phone, Mail, Clock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -313,7 +313,16 @@ const Contact = () => {
           </motion.div>
 
           <motion.div {...fadeUp} className="bg-white border border-gray-100 overflow-hidden">
-            <LocationMap lat={46.92771} lng={7.47653} label="Hans Amonn AG, Blümlisalpstrasse 4, 3074 Muri bei Bern" zoom={16} height={420} />
+            <ConsentEmbed className="h-[420px]">
+              <iframe
+                title="Google Maps: Hans Amonn AG, Blümlisalpstrasse 4, 3074 Muri bei Bern"
+                src="https://www.google.com/maps/embed?pb=!1m3!2m1!1sHans+Amonn+AG,+Bl%C3%BCmlisalpstrasse+4,+3074+Muri+bei+Bern!6i16!3m1!1sde!5m1!1sde"
+                className="block w-full h-[420px] border-0"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                allowFullScreen
+              />
+            </ConsentEmbed>
 
             {/* Address, directions and route */}
             <div className="grid gap-6 p-6 md:p-8 md:grid-cols-3 md:items-center">
