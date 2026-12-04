@@ -21,6 +21,7 @@ export function buildModel(THREE, mergeGeometries, data, { style = 'model', scal
   const blueprint = style === 'blueprint';
   const disposables = [];
   const keep = (x) => { disposables.push(x); return x; };
+  let disposed = false; // set when the viewer drops this model (late loads are then skipped)
 
   const mats = blueprint
     ? {
@@ -743,51 +744,33 @@ export function buildModel(THREE, mergeGeometries, data, { style = 'model', scal
       return;
     }
     if (d.kind === 'lion') {
-      // inn sign: a gilded lion sitting up, facing the street, with a curly mane, holding a black
-      // shield with the inn's name in gold. x, z = facade point it stands in front of, y = what it
-      // sits on, dir = +1/-1 facing +z/-z, s = scale, text = lines on the shield
+      // inn sign: a gilded seated lion (a 3D scan, d.mesh) holding a black shield with the inn's name
+      // in gold. x, z = facade point behind the lion, y = what it sits on, dir = +1/-1 facing +z/-z,
+      // s = height of the lion in metres, text = lines on the shield
       const s = d.s ?? 1, dir = d.dir ?? 1;
       const P = (px, py, pz) => [d.x + px * s, d.y + py * s, d.z + dir * pz * s];
       const at = (g, px, py, pz) => { const [X, Y, Z] = P(px, py, pz); g.translate(X, Y - roofY, Z); return g; };
-      const ell = (rx, ry, rz, px, py, pz, tilt = 0) => {
-        const g = new THREE.SphereGeometry(1, 12, 9);
-        g.scale(rx * s, ry * s, rz * s);
-        if (tilt) g.rotateX(dir * tilt);
-        return at(g, px, py, pz);
-      };
-      const limb = (a, b, r) => beamGeo(P(...a), P(...b), r * s, r * s, [0, 1]);
-      const gold = [
-        ell(0.25, 0.2, 0.22, 0, 0.18, 0.22),                  // haunches
-        ell(0.2, 0.3, 0.17, 0, 0.46, 0.26, -0.12),            // chest
-        ell(0.3, 0.33, 0.2, 0, 0.8, 0.2),                     // back of the mane
-        ell(0.15, 0.16, 0.13, 0, 0.84, 0.42),                 // face
-        ell(0.09, 0.075, 0.085, 0, 0.77, 0.54),               // muzzle
-        ell(0.04, 0.028, 0.035, 0, 0.81, 0.62),               // nose
-        ell(0.04, 0.045, 0.03, 0.12, 0.99, 0.34),             // ears
-        ell(0.04, 0.045, 0.03, -0.12, 0.99, 0.34),
-        limb([0.15, 0.62, 0.32], [0.22, 0.56, 0.5], 0.065),   // fore legs over the shield's top edge
-        limb([-0.15, 0.62, 0.32], [-0.22, 0.56, 0.5], 0.065),
-        ell(0.055, 0.045, 0.07, 0.22, 0.57, 0.53),            // paws
-        ell(0.055, 0.045, 0.07, -0.22, 0.57, 0.53),
-        ell(0.07, 0.05, 0.1, 0.2, 0.03, 0.42),                // hind paws
-        ell(0.07, 0.05, 0.1, -0.2, 0.03, 0.42),
-        limb([0.2, 0.1, 0.08], [0.33, 0.3, 0.12], 0.035),     // tail curling up at the side
-        limb([0.33, 0.3, 0.12], [0.3, 0.5, 0.16], 0.035),
-        ell(0.05, 0.07, 0.05, 0.3, 0.53, 0.16),
-      ];
-      // curly mane: rings of tufts around the face, falling to the shoulders
-      [[0.19, 0.33], [0.25, 0.27], [0.31, 0.21]].forEach(([r, z]) => {
-        const n = Math.round((2 * Math.PI * r) / 0.075);
-        for (let k = 0; k < n; k++) {
-          const t = (k / n) * 2 * Math.PI, py = 0.83 + r * Math.cos(t) * 1.08;
-          if (py < 0.5) continue;
-          gold.push(ell(0.065, 0.07, 0.065, r * Math.sin(t), py, z + 0.03 * Math.sin(k * 2.1)));
-        }
-      });
-      gold.forEach((g) => addTo('gold', g, d.y + 0.3));
-      [0.06, -0.06].forEach((ex) => addTo('cframe', ell(0.028, 0.022, 0.02, ex, 0.9, 0.53), d.y + 0.3)); // eyes
+      const li = levelAt(d.y + 0.3 * s);
+      const holder = levels[li].content;
+      if (d.mesh && typeof fetch !== 'undefined') {
+        // mesh file: 'LION', vertex count, triangle count, float32 xyz (height 1, back at z = 0, facing +z), uint16 indices
+        fetch(d.mesh).then((r) => (r.ok ? r.arrayBuffer() : null)).then((buf) => {
+          if (!buf || disposed) return;
+          const head = new DataView(buf), nv = head.getUint32(4, true), nt = head.getUint32(8, true);
+          const g = new THREE.BufferGeometry();
+          g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(buf, 12, nv * 3), 3));
+          g.setIndex(new THREE.BufferAttribute(new Uint16Array(buf, 12 + nv * 12, nt * 3), 1));
+          g.scale(s, s, s * dir);
+          if (dir < 0) g.index.array.reverse();
+          g.computeVertexNormals();
+          g.translate(d.x, d.y - levels[li].base, d.z);
+          const m = new THREE.Mesh(keep(g), matOf(blueprint ? 'wall' : 'gold'));
+          m.castShadow = !blueprint;
+          holder.add(m);
+        }).catch(() => {});
+      }
       // shield: flat top, sides curving to a point; black with a gold rim
-      const W = 0.3, top = 0.55, side = 0.42, H = 0.82, zs = 0.56;
+      const W = 0.27, top = 0.6, side = 0.38, H = 0.74, zs = d.shieldZ ?? 0.95;
       const shieldShape = (k) => {
         const sh = new THREE.Shape();
         sh.moveTo(-W * k, 0);
@@ -824,7 +807,7 @@ export function buildModel(THREE, mergeGeometries, data, { style = 'model', scal
         for (let i = 0; i < pos.count; i++) uv.setXY(i, (pos.getX(i) + W) / (2 * W), (pos.getY(i) + H) / H);
         if (dir < 0) face.rotateY(Math.PI);
         face.scale(s, s, s);
-        const li = levelAt(d.y + 0.3), [X, Y, Z] = P(0, top, zs + 0.052);
+        const [X, Y, Z] = P(0, top, zs + 0.052);
         face.translate(X, Y - levels[li].base, Z);
         const m = new THREE.Mesh(keep(face), keep(new THREE.MeshStandardMaterial({ map: tex, roughness: 0.45, metalness: 0.2 })));
         levels[li].content.add(m);
@@ -1039,6 +1022,6 @@ export function buildModel(THREE, mergeGeometries, data, { style = 'model', scal
     plan: { geo: planGeo, mat: planMat, count: segs.length / 3, label: planLevel.label },
     height: (top.base + top.height + 1.2) * scale,
     extent: data.extent * scale,
-    dispose: () => disposables.forEach((d) => d.dispose?.()),
+    dispose: () => { disposed = true; disposables.forEach((d) => d.dispose?.()); },
   };
 }
