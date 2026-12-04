@@ -356,7 +356,7 @@ export default function ModelViewer3D({ ids = ['a14'], className = '', compact =
           <div className="no-scrollbar flex w-full gap-1.5 overflow-x-auto md:flex-wrap md:overflow-visible">
             {ids.map((id) => (
               <button key={id} type="button" onClick={() => setModelId(id)} aria-pressed={modelId === id} className={chip(modelId === id)}>
-                {BUILDING_MODELS[id].short} · <span className="font-medium">{BUILDING_MODELS[id].name}</span>
+                <span className="font-medium">{BUILDING_MODELS[id].name}</span>
               </button>
             ))}
           </div>
