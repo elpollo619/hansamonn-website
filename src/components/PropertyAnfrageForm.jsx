@@ -4,6 +4,7 @@ import { User, Mail, Phone, MessageSquare, Check, Loader2, AlertCircle, Calendar
 import { getSupabase } from '@/lib/db';
 import { useTranslation } from '@/i18n';
 import { escapeHtml as esc } from '@/lib/escapeHtml';
+import { useSpamGuard } from '@/lib/spamGuard';
 
 const inp = 'w-full border border-gray-300 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-gray-400 focus:border-transparent transition';
 const lbl = 'block text-sm font-semibold text-gray-700 mb-1.5';
@@ -25,6 +26,8 @@ export default function PropertyAnfrageForm({ propertyName = '', contactEmail = 
 
   const set = (k, v) => { setForm(f => ({ ...f, [k]: v })); setErrors(e => ({ ...e, [k]: '' })); };
 
+  const spam = useSpamGuard();
+
   function validate() {
     const e = {};
     if (!form.vorname.trim())  e.vorname  = tr('Vorname erforderlich');
@@ -37,6 +40,7 @@ export default function PropertyAnfrageForm({ propertyName = '', contactEmail = 
   async function handleSubmit(e) {
     e.preventDefault();
     if (!validate()) return;
+    if (spam.isSpam()) { setDone(true); return; }
     setLoading(true);
 
     const subject = `Neue Anfrage: ${propertyName} – ${form.vorname} ${form.nachname}`;
@@ -185,6 +189,7 @@ ${form.nachricht ? `<tr><td style="padding:4px 12px 4px 0;color:#666;vertical-al
         {loading ? <><Loader2 size={16} className="animate-spin" /> {tr('Senden…')}</> : <><Check size={16} /> {tr('Anfrage senden')}</>}
       </button>
       <p className="text-xs text-gray-400 text-center">{tr('Sie erhalten automatisch eine Bestätigung per E-Mail.')}</p>
+      {spam.trap}
     </form>
   );
 }

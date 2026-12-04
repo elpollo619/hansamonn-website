@@ -10,6 +10,7 @@ import { useTranslation } from '@/i18n';
 import { getSupabase } from '@/lib/db';
 import { getSetting } from '@/data/settingsStore';
 import PageHero from '@/components/PageHero';
+import { useSpamGuard } from '@/lib/spamGuard';
 import { escapeHtml as esc } from '@/lib/escapeHtml';
 
 const BRAND = 'var(--brand-color, #1F497D)';
@@ -60,9 +61,16 @@ const Contact = () => {
     }
   ];
 
+  const spam = useSpamGuard();
+
   const handleFormSubmit = async (e) => {
     e.preventDefault();
     if (submitting) return;
+    if (spam.isSpam()) {
+      toast({ title: t('contact.form.success'), description: t('contact.form.successDetail') });
+      e.target.reset();
+      return;
+    }
 
     const fd = new FormData(e.target);
     const firstName = fd.get('firstName') || '';
@@ -92,7 +100,7 @@ const Contact = () => {
             <p><strong>Name:</strong> ${esc(name)}</p>
             <p><strong>E-Mail:</strong> ${esc(email)}</p>
             ${telefon ? `<p><strong>Telefon:</strong> ${esc(telefon)}</p>` : ''}
-            ${betreff ? `<p><strong>Betreff:</strong> ${betreff}</p>` : ''}
+            ${betreff ? `<p><strong>Betreff:</strong> ${esc(betreff)}</p>` : ''}
             <p><strong>Nachricht:</strong></p>
             <p>${esc(nachricht).replace(/\n/g, '<br>')}</p>
           `,
@@ -281,6 +289,7 @@ const Contact = () => {
                   >
                     {submitting ? tr('Wird gesendet…') : t('contact.form.submit')}
                   </button>
+                  {spam.trap}
                 </form>
               </div>
             </motion.div>
