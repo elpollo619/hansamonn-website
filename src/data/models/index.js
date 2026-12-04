@@ -44,7 +44,7 @@ export const BUILDING_MODELS = {
   },
   a4: {
     id: 'a4',
-    name: 'Allmendstrasse 4/4a',
+    name: 'Quadrifoglio',
     short: 'A4',
     address: 'Allmendstrasse 4/4a, 3210 Kerzers',
     kind: 'Wohnkomplex',

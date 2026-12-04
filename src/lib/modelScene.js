@@ -452,7 +452,9 @@ export function buildModel(THREE, mergeGeometries, data, { style = 'model', scal
       const pg = merged(clean(pane));
       if (pg) content.add(new THREE.Mesh(pg, mats.glass));
       const rg = merged(clean(rail));
-      const railMat = bal.style === 'panel' ? mats.cframe : bal.style === 'boards' || bal.style === 'balusters' ? mats.wood : mats.frame;
+      let railMat = bal.style === 'panel' ? mats.cframe : bal.style === 'boards' || bal.style === 'balusters' ? mats.wood : mats.frame;
+      // railColor: own colour for the railing, e.g. dark metal that stands out against a white facade
+      if (!blueprint && bal.railColor != null) { railMat = keep(railMat.clone()); railMat.color.setHex(bal.railColor); }
       if (rg) content.add(new THREE.Mesh(rg, railMat));
       const bg = merged(clean(board));
       if (bg) { const m = new THREE.Mesh(bg, bal.style === 'panel' ? mats.cframe : mats.wood); m.castShadow = !blueprint; content.add(m); }
